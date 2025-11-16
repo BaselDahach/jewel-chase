@@ -4,5 +4,6 @@
 public class Tile {
     private int x;
     private int y;
+    private Item item;
 
 }
