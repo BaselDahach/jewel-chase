@@ -7,5 +7,10 @@ public class Level {
     private int timeRemaining;
     private int totalItems;
     private int collectedItems;
+    private Tile[][] board;
+
+    Level(int score, int timeRemaining, int totalItems) {
+
+    }
 
 }

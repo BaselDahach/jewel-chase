@@ -1,7 +1,7 @@
 /**
  * Class to represent the SmartThief
  */
-public class SmartThief extends GroundMover implements Movable{
+public class SmartThief extends GroundMover {
     public SmartThief(Tile position, Level currentLevel, Direction direction) {
         super(position, currentLevel, direction);
     }
