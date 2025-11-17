@@ -53,6 +53,7 @@ public class Main extends Application {
 	// (in this setup) as we need to access it in different methods.
 	// We could use FXML to place code in the controller instead.
 	private Canvas canvas;
+    private Level level;
 		
 	// Loaded images
 	private Image playerImage;
@@ -75,6 +76,7 @@ public class Main extends Application {
 		playerImage = new Image("/assets/player.png");
 		dirtImage = new Image("/assets/dirt.png");
 		iconImage = new Image("/assets/icon.png");
+        level = new Level();
 
 		// Build the GUI 
 		Pane root = buildGUI();
@@ -151,9 +153,35 @@ public class Main extends Application {
 		// Draw row of dirt images
 		// We multiply by the cell width and height to turn a coordinate in our grid into a pixel coordinate.
 		// We draw the row at y value 2.
-		for (int x = 0; x < GRID_WIDTH; x++) {
-			gc.drawImage(dirtImage, x * GRID_CELL_WIDTH, 2 * GRID_CELL_HEIGHT);	
-		}
+        // Draw tiles from the Level
+        Tile[][] board = level.getBoard();
+
+        for (int y = 0; y < board.length; y++) {
+            for (int x = 0; x < board[y].length; x++) {
+
+                Tile tile = board[y][x];
+                Colour[] colours = tile.getColours();
+
+                double tileW = GRID_CELL_WIDTH / 2.0;
+                double tileH = GRID_CELL_HEIGHT / 2.0;
+
+                // Colour 0 (((top-left)))
+                gc.setFill(convert(colours[0]));
+                gc.fillRect(x * GRID_CELL_WIDTH, y * GRID_CELL_HEIGHT, tileW, tileH);
+
+                // Colour 1 (((top-right)))
+                gc.setFill(convert(colours[1]));
+                gc.fillRect(x * GRID_CELL_WIDTH + tileW, y * GRID_CELL_HEIGHT, tileW, tileH);
+
+                // Colour 2 (((bottom-left)))
+                gc.setFill(convert(colours[2]));
+                gc.fillRect(x * GRID_CELL_WIDTH, y * GRID_CELL_HEIGHT + tileH, tileW, tileH);
+
+                // Colour 3 (((bottom-right)))
+                gc.setFill(convert(colours[3]));
+                gc.fillRect(x * GRID_CELL_WIDTH + tileW, y * GRID_CELL_HEIGHT + tileH, tileW, tileH);
+            }
+        }
 		
 		// Draw player at current location
 		gc.drawImage(playerImage, playerX * GRID_CELL_WIDTH, playerY * GRID_CELL_HEIGHT);			
@@ -333,6 +361,25 @@ public class Main extends Application {
 		// Finally, return the border pane we built up.
         return root;
 	}
+
+    /**
+     * helper method for converting Enum to color type that can be drawn
+     *
+     * @param c colours array
+     * @return Color
+     */
+    private Color convert(Colour c) {
+        switch (c) {
+            case RED:     return Color.RED;
+            case GREEN:   return Color.GREEN;
+            case YELLOW:  return Color.YELLOW;
+            case BLUE:    return Color.BLUE;
+            case CYAN:    return Color.CYAN;
+            case MAGENTA: return Color.MAGENTA;
+            default:      return Color.BLACK;
+        }
+    }
+
     // i have arrived guys
 	public static void main(String[] args) {
 		launch(args);

@@ -45,4 +45,10 @@ public class Tile {
     public int getY() {
         return y;
     }
+
+    /**
+     * returns the colours array of the tile
+     * @return colours
+     */
+    public Colour[] getColours() { return colours; }
 }
