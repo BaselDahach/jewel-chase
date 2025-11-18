@@ -40,10 +40,6 @@ public class Main extends Application {
 	private static final int WINDOW_WIDTH = 800;
 	private static final int WINDOW_HEIGHT = 500;
 
-	// The dimensions of the canvas
-	private static final int CANVAS_WIDTH = 600;
-	private static final int CANVAS_HEIGHT = 400;
-
 	// The width and height (in pixels) of each cell that makes up the game.
 	private static final int GRID_CELL_WIDTH = 50;
 	private static final int GRID_CELL_HEIGHT = 50;
@@ -139,18 +135,23 @@ public class Main extends Application {
 		// Get the Graphic Context of the canvas. This is what we draw on.
 		GraphicsContext gc = canvas.getGraphicsContext2D();
 		
-		// Clear canvas
-		gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
-		
-		// Set the background to gray.
-		gc.setFill(Color.GRAY);
-		gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
+
 		
 		// Draw row of dirt images
 		// We multiply by the cell width and height to turn a coordinate in our grid into a pixel coordinate.
 		// We draw the row at y value 2.
         // Draw tiles from the Level
         Tile[][] board = level.getBoard();
+        canvas.setWidth(GRID_CELL_WIDTH * board[0].length);
+        canvas.setHeight(GRID_CELL_HEIGHT * board.length);
+
+        // Clear canvas
+        gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
+
+        // Set the background to gray.
+        gc.setFill(Color.GRAY);
+        gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
+
 
         for (int y = 0; y < board.length; y++) {
             for (int x = 0; x < board[y].length; x++) {
@@ -243,7 +244,7 @@ public class Main extends Application {
 				
 		// Create the canvas that we will draw on.
 		// We store this as a gloabl variable so other methods can access it.
-		canvas = new Canvas(CANVAS_WIDTH, CANVAS_HEIGHT);
+		canvas = new Canvas();
 		root.setCenter(canvas);
 		
 		// Create a toolbar with some nice padding and spacing
