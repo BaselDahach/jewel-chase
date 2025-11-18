@@ -23,6 +23,8 @@ import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
+import java.io.FileNotFoundException;
+
 /**
  * Sample application that demonstrates the use of JavaFX Canvas for a Game.
  * This class is intentionally not structured very well. This is just a starting point to show
@@ -71,12 +73,12 @@ public class Main extends Application {
 	 * Setup the new application.
 	 * @param primaryStage The stage that is to be used for the application.
 	 */
-	public void start(Stage primaryStage) {
+	public void start(Stage primaryStage) throws FileNotFoundException {
 		// Load images. Note we use png images with a transparent background.
 		playerImage = new Image("/assets/player.png");
 		dirtImage = new Image("/assets/dirt.png");
 		iconImage = new Image("/assets/icon.png");
-        level = new Level();
+        level = new Level("Level1.txt");
 
 		// Build the GUI 
 		Pane root = buildGUI();
