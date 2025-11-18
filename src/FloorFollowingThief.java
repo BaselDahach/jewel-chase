@@ -3,12 +3,8 @@
  */
 public class FloorFollowingThief extends GroundMover {
 
-    public FloorFollowingThief(Tile position, Level currentLevel, Direction direction){
-        super(position, currentLevel, direction);
+    public FloorFollowingThief(int x, int y) {
+        super(x, y, "/assets/player.png");
     }
 
-    @Override
-    public void tryMove() {
-        
-    }
 }

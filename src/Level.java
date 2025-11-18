@@ -9,8 +9,6 @@ import java.util.Scanner;
 public class Level {
     private int score;
     private int timeRemaining;
-    private int totalItems;
-    private int collectedItems;
     private Tile[][] board;
 
     /**
@@ -68,6 +66,58 @@ public class Level {
         }
     }
 
+    /**
+     * Check if a move from one position to another is valid
+     * Searches for the first tile in the given direction that shares a color with the current tile
+     * Wraps around edges if necessary
+     * @param current Current position
+     * @param directionX Direction x (-1 for left, 1 for right, 0 for vertical)
+     * @param directionY Direction y (-1 for up, 1 for down, 0 for horizontal)
+     * @return Coord of the next valid position, or null if none found
+     */
+    public Coord isValidMove(Coord current, int directionX, int directionY) {
+        Tile currentTile = board[current.getY()][current.getX()];
+        Colour[] currentColours = currentTile.getColours();
+
+        return searchForMatchingTile(current, directionX, directionY, currentColours);
+    }
+
+    /**
+     * Search for the next tile in a direction that shares a color with the given colors
+     * @param current current position
+     * @param directionX Direction x (-1 for left and +1 for right)
+     * @param directionY Direction y (-1 for up and +1 for down)
+     * @param targetColours Colors to match with
+     * @return Coord of the next valid position, or null if none found
+     */
+    private Coord searchForMatchingTile(Coord current, int directionX, int directionY, Colour[] targetColours) {
+        int boardWidth = board[0].length;
+        int boardHeight = board.length;
+
+        int targetX = current.getX();
+        int targetY = current.getY();
+
+        // Search until we loop back to starting position
+        while (true) {
+            // Move to next tile
+            targetX += directionX;
+            targetY += directionY;
+
+            // Wrap around by adding width and height to our target cords, to ensure that modulo will be positive
+            targetX = (targetX + boardWidth) % boardWidth;
+            targetY = (targetY + boardHeight) % boardHeight;
+
+            // Check if we've ended up at the same pot
+            if (targetX == current.getX() && targetY == current.getY()) {
+                return null;
+            }
+
+            // check if the target tile shares a common colour before finally moving
+            if (board[targetY][targetX].hasCommonColour(targetColours)) {
+                return new Coord(targetX, targetY);
+            }
+        }
+    }
 
     public Tile[][] getBoard() {
         return board;

@@ -1,7 +1,17 @@
 /**
- * Interface for all things that can move, forcing the implementation of a move method
+ * Interface for entities that can move in the game
  */
 public interface Movable {
 
-    public void tryMove();
+    /**
+     * Get the current direction the entity is facing
+     * @return Current direction
+     */
+    Direction getCurrentDirection();
+
+    /**
+     * Set the direction the entity is facing
+     * @param direction The new direction
+     */
+    void setCurrentDirection(Direction direction);
 }

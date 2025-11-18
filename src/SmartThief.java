@@ -2,12 +2,9 @@
  * Class to represent the SmartThief
  */
 public class SmartThief extends GroundMover {
-    public SmartThief(Tile position, Level currentLevel, Direction direction) {
-        super(position, currentLevel, direction);
+
+    public SmartThief(int x, int y) {
+        super(x, y, "/assets/player.png");
     }
 
-    @Override
-    public void tryMove() {
-
-    }
 }

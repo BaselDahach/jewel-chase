@@ -1,17 +1,15 @@
-
 /**
- * Groups together all entities that follow the ground based movement rules, producing methods for
- * all to inherit
+ * Abstract class for entities that move based on tile color matching logic
  */
-public abstract class GroundMover implements Movable {
-    // Testing if I can successfully push a change - James
-    protected Tile position;
-    protected Level currentLevel;
-    protected Direction direction;
+public abstract class GroundMover extends Entity {
 
-    public GroundMover(Tile position, Level currentLevel, Direction direction) {
-        this.position = position;
-        this.currentLevel = currentLevel;
-        this.direction = direction;
+    /**
+     * Constructor for GroundMover
+     * @param x Initial x position on the grid
+     * @param y Initial y position on the grid
+     * @param imagePath Path to the entity's image
+     */
+    public GroundMover(int x, int y, String imagePath) {
+        super(x, y, imagePath);
     }
 }

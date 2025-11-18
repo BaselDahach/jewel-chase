@@ -68,12 +68,11 @@ public class Main extends Application {
 	 */
 	public void start(Stage primaryStage) throws FileNotFoundException {
 		// Load images. Note we use png images with a transparent background.
-		playerImage = new Image("/assets/player.png");
 		dirtImage = new Image("/assets/dirt.png");
 		iconImage = new Image("/assets/icon.png");
         level = new Level("Level1.txt");
 
-        player = new Player(0, 0, playerImage);
+        player = new Player(0, 0);
 
 		// Build the GUI 
 		Pane root = buildGUI();
@@ -97,36 +96,34 @@ public class Main extends Application {
 		primaryStage.setScene(scene);
 		primaryStage.show();
 	}
-	
-	/**
-	 * Process a key event due to a key being pressed, e.g., to move the player.
-	 * @param event The key event that was pressed.
-	 */
-	public void processKeyEvent(KeyEvent event) {
-		// We change the behaviour depending on the actual key that was pressed.
+
+    public void processKeyEvent(KeyEvent event) {
+        Coord newPosition = null;
+
         switch (event.getCode()) {
             case RIGHT:
-                player.moveRight();
+                newPosition = level.isValidMove(player.getPosition(), 1, 0);
                 break;
             case LEFT:
-                player.moveLeft();
+                newPosition = level.isValidMove(player.getPosition(), -1, 0);
                 break;
             case UP:
-                player.moveUp();
+                newPosition = level.isValidMove(player.getPosition(), 0, -1);
                 break;
             case DOWN:
-                player.moveDown();
+                newPosition = level.isValidMove(player.getPosition(), 0, 1);
                 break;
             default:
                 break;
         }
-		
-		// Redraw game as the player may have moved.
-		drawGame();
-		
-		// Consume the event. This means we mark it as dealt with. This stops other GUI nodes (buttons etc) responding to it.
-		event.consume();
-	}
+
+        if (newPosition != null) {
+            player.setPosition(newPosition);
+        }
+
+        drawGame();
+        event.consume();
+    }
 	
 	/**
 	 * Draw the game on the canvas.
@@ -196,7 +193,12 @@ public class Main extends Application {
 	 * Move the player to roughly the center of the grid.
 	 */
     public void movePlayerToCenter() {
-        player.setPosition(5, 2);
+        Tile[][] board = level.getBoard();
+
+        int centerX = board[0].length / 2;
+        int centerY = board.length / 2;
+
+        player.setPosition(new Coord(centerX, centerY)); // pass Coord
         drawGame();
     }
 	
@@ -207,9 +209,9 @@ public class Main extends Application {
 	 * over them all and calling their own tick method). 
 	 */
     public void tick() {
-        player.moveRight();
-        if (player.getX() > 11) {
-            player.setPosition(0, player.getY());
+        Coord newPosition = level.isValidMove(player.getPosition(), 1, 0);
+        if (newPosition != null) {
+            player.setPosition(newPosition);
         }
         drawGame();
     }
@@ -269,7 +271,7 @@ public class Main extends Application {
 		Button centerPlayerLocationButton = new Button("Center Player");
 		toolbar.getChildren().add(centerPlayerLocationButton);		
 
-		// Setup the behaviour of the button.
+		// Set up the behaviour of the button.
 		centerPlayerLocationButton.setOnAction(e -> {
 			// We keep this method short and use a method for the bulk of the work.
 			movePlayerToCenter();
