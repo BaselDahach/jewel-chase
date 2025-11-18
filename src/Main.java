@@ -56,16 +56,13 @@ public class Main extends Application {
 	// We could use FXML to place code in the controller instead.
 	private Canvas canvas;
     private Level level;
+    private Player player;
 		
 	// Loaded images
 	private Image playerImage;
 	private Image dirtImage;
 	private Image iconImage;
-	
-	// X and Y coordinate of player on the grid.
-	private int playerX = 0;
-	private int playerY = 0;
-	
+
 	// Timeline which will cause tick method to be called periodically.
 	private Timeline tickTimeline; 
 	
@@ -79,6 +76,8 @@ public class Main extends Application {
 		dirtImage = new Image("/assets/dirt.png");
 		iconImage = new Image("/assets/icon.png");
         level = new Level("Level1.txt");
+
+        player = new Player(0, 0, playerImage);
 
 		// Build the GUI 
 		Pane root = buildGUI();
@@ -109,27 +108,22 @@ public class Main extends Application {
 	 */
 	public void processKeyEvent(KeyEvent event) {
 		// We change the behaviour depending on the actual key that was pressed.
-		switch (event.getCode()) {			
-		    case RIGHT:
-		    	// Right key was pressed. So move the player right by one cell.
-	        	playerX = playerX + 1;
-	        	break;
+        switch (event.getCode()) {
+            case RIGHT:
+                player.moveRight();
+                break;
             case LEFT:
-                // Left key was pressed. So move the player left by one cell.
-                playerX = playerX - 1;
+                player.moveLeft();
                 break;
             case UP:
-                // Up key was pressed. So move the player up by one cell.
-                playerY = playerY - 1;
+                player.moveUp();
                 break;
             case DOWN:
-                // Down key was pressed. So move the player down by one cell.
-                playerY = playerY + 1;
+                player.moveDown();
                 break;
             default:
-	        	// Do nothing for all other keys.
-	        	break;
-		}
+                break;
+        }
 		
 		// Redraw game as the player may have moved.
 		drawGame();
@@ -186,27 +180,24 @@ public class Main extends Application {
         }
 		
 		// Draw player at current location
-		gc.drawImage(playerImage, playerX * GRID_CELL_WIDTH, playerY * GRID_CELL_HEIGHT);			
+        player.draw(gc, GRID_CELL_WIDTH, GRID_CELL_HEIGHT);
 	}
 	
 	/**
 	 * Reset the player's location and move them back to (0,0). 
 	 */
-	public void resetPlayerLocation() { 
-		playerX = 0;
-		playerY = 0;
-		drawGame();
-	}
+    public void resetPlayerLocation() {
+        player.reset();
+        drawGame();
+    }
 	
 	/**
 	 * Move the player to roughly the center of the grid.
 	 */
-	public void movePlayerToCenter() {
-		// We just move the player to cell (5, 2)
-		playerX = 5;
-		playerY = 2;
-		drawGame();		
-	}
+    public void movePlayerToCenter() {
+        player.setPosition(5, 2);
+        drawGame();
+    }
 	
 	/**
 	 * This method is called periodically by the tick timeline
@@ -214,16 +205,13 @@ public class Main extends Application {
 	 * this might cause the bad guys to move (by e.g., looping
 	 * over them all and calling their own tick method). 
 	 */
-	public void tick() {
-		// Here we move the player right one cell and teleport
-		// them back to the left side when they reach the right side.
-		playerX = playerX + 1;
-		if (playerX > 11) {
-			playerX = 0;
-		}
-		// We then redraw the whole canvas.
-		drawGame();
-	}
+    public void tick() {
+        player.moveRight();
+        if (player.getX() > 11) {
+            player.setPosition(0, player.getY());
+        }
+        drawGame();
+    }
 	
 	/**
 	 * React when an object is dragged onto the canvas. 

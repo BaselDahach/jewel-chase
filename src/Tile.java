@@ -4,8 +4,6 @@ import java.awt.geom.Rectangle2D;
  * Stores items and can be occupied by Entities, holding logic for interactions between them
  */
 public class Tile {
-    private final int x;
-    private final int y;
     private final Item item;
     private Colour[] colours = new Colour[4];
     private GroundMover occupant;
@@ -17,33 +15,12 @@ public class Tile {
 
     /**
      * Constructor for the Tile class
-     * @param x Position on x-axis
-     * @param y Position on y-axis
      * @param item Item stored on the tile
      * @param colours Array of colours used to build up a tile
      */
-    Tile(int x, int y, Item item, Colour[] colours) {
-        this.x = x;
-        this.y = y;
+    Tile(Item item, Colour[] colours) {
         this.item = item;
         this.colours = colours;
-    }
-
-
-    /**
-     * Returns variable X
-     * @return X
-     */
-    public int getX() {
-        return x;
-    }
-
-    /**
-     * Returns variable Y
-     * @return Y
-     */
-    public int getY() {
-        return y;
     }
 
     /**
@@ -51,4 +28,5 @@ public class Tile {
      * @return colours
      */
     public Colour[] getColours() { return colours; }
+
 }
