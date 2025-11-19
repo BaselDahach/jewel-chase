@@ -9,7 +9,7 @@ public class Player extends GroundMover {
      * @param y Initial y position on the grid
      */
     public Player(int x, int y) {
-        super(x, y, "/assets/player.png");
+        super(x, y, "/assets/playerRight.png");
     }
 
     /**

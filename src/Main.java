@@ -70,7 +70,7 @@ public class Main extends Application {
 		// Load images. Note we use png images with a transparent background.
 		dirtImage = new Image("/assets/dirt.png");
 		iconImage = new Image("/assets/icon.png");
-        level = new Level("Level1.txt");
+        level = new Level("Level2.txt");
 
         player = new Player(0, 0);
 
@@ -102,15 +102,19 @@ public class Main extends Application {
 
         switch (event.getCode()) {
             case RIGHT:
+                player.setImage(new Image("/assets/playerRight.png"));
                 newPosition = level.isValidMove(player.getPosition(), 1, 0);
                 break;
             case LEFT:
+                player.setImage(new Image("/assets/playerLeft.png"));
                 newPosition = level.isValidMove(player.getPosition(), -1, 0);
                 break;
             case UP:
+                player.setImage(new Image("/assets/playerUp.png"));
                 newPosition = level.isValidMove(player.getPosition(), 0, -1);
                 break;
             case DOWN:
+                player.setImage(new Image("/assets/playerDown.png"));
                 newPosition = level.isValidMove(player.getPosition(), 0, 1);
                 break;
             default:

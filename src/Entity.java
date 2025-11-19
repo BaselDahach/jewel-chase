@@ -64,4 +64,8 @@ public abstract class Entity implements Movable {
     public void draw(GraphicsContext gc, int cellWidth, int cellHeight) {
         gc.drawImage(image, position.getX() * cellWidth, position.getY() * cellHeight);
     }
+
+    public void setImage(Image image) {
+        this.image = image;
+    }
 }
