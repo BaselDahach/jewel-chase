@@ -13,6 +13,7 @@ public class Level {
 
     /**
      * Constructor to read the tiles from a file
+     *
      * @param filePath Name of file in directory
      * @throws FileNotFoundException Incase file is not found
      */
@@ -44,6 +45,7 @@ public class Level {
 
     /**
      * Helper method to make a character into our Colour enum to be painted on canvas
+     *
      * @param c character of colour
      * @return Enum colour
      */
@@ -70,7 +72,8 @@ public class Level {
      * Check if a move from one position to another is valid
      * Searches for the first tile in the given direction that shares a color with the current tile
      * Wraps around edges if necessary
-     * @param current Current position
+     *
+     * @param current    Current position
      * @param directionX Direction x (-1 for left, 1 for right, 0 for vertical)
      * @param directionY Direction y (-1 for up, 1 for down, 0 for horizontal)
      * @return Coord of the next valid position, or null if none found
@@ -84,9 +87,10 @@ public class Level {
 
     /**
      * Search for the next tile in a direction that shares a color with the given colors
-     * @param current current position
-     * @param directionX Direction x (-1 for left and +1 for right)
-     * @param directionY Direction y (-1 for up and +1 for down)
+     *
+     * @param current       current position
+     * @param directionX    Direction x (-1 for left and +1 for right)
+     * @param directionY    Direction y (-1 for up and +1 for down)
      * @param targetColours Colors to match with
      * @return Coord of the next valid position, or null if none found
      */
@@ -98,7 +102,7 @@ public class Level {
         int targetY = current.getY();
 
         // Search until we loop back to starting position
-        while (true) {
+        do {
             // Move to next tile
             targetX += directionX;
             targetY += directionY;
@@ -107,16 +111,12 @@ public class Level {
             targetX = (targetX + boardWidth) % boardWidth;
             targetY = (targetY + boardHeight) % boardHeight;
 
-            // Check if we've ended up at the same pot
-            if (targetX == current.getX() && targetY == current.getY()) {
-                return null;
-            }
-
             // check if the target tile shares a common colour before finally moving
             if (board[targetY][targetX].hasCommonColour(targetColours)) {
                 return new Coord(targetX, targetY);
             }
-        }
+        } while (!(targetX == current.getX() && targetY == current.getY()));
+        return null;
     }
 
     public Tile[][] getBoard() {

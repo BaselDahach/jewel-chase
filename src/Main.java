@@ -38,7 +38,7 @@ import java.io.FileNotFoundException;
 public class Main extends Application {
 	// The dimensions of the window
 	private static final int WINDOW_WIDTH = 800;
-	private static final int WINDOW_HEIGHT = 500;
+	private static final int WINDOW_HEIGHT = 800;
 
 	// The width and height (in pixels) of each cell that makes up the game.
 	private static final int GRID_CELL_WIDTH = 50;
