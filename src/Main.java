@@ -38,7 +38,7 @@ import java.io.FileNotFoundException;
 public class Main extends Application {
 	// The dimensions of the window
 	private static final int WINDOW_WIDTH = 800;
-	private static final int WINDOW_HEIGHT = 800;
+	private static final int WINDOW_HEIGHT = 600;
 
 	// The width and height (in pixels) of each cell that makes up the game.
 	private static final int GRID_CELL_WIDTH = 50;
@@ -55,8 +55,6 @@ public class Main extends Application {
     private Player player;
 		
 	// Loaded images
-	private Image playerImage;
-	private Image dirtImage;
 	private Image iconImage;
 
 	// Timeline which will cause tick method to be called periodically.
@@ -68,7 +66,6 @@ public class Main extends Application {
 	 */
 	public void start(Stage primaryStage) throws FileNotFoundException {
 		// Load images. Note we use png images with a transparent background.
-		dirtImage = new Image("/assets/dirt.png");
 		iconImage = new Image("/assets/icon.png");
         level = new Level("Level2.txt");
 
@@ -156,28 +153,27 @@ public class Main extends Application {
 
         for (int y = 0; y < board.length; y++) {
             for (int x = 0; x < board[y].length; x++) {
-
                 Tile tile = board[y][x];
                 Colour[] colours = tile.getColours();
 
                 double tileW = GRID_CELL_WIDTH / 2.0;
                 double tileH = GRID_CELL_HEIGHT / 2.0;
 
-                // Colour 0 (((top-left)))
-                gc.setFill(convert(colours[0]));
-                gc.fillRect(x * GRID_CELL_WIDTH, y * GRID_CELL_HEIGHT, tileW, tileH);
+                // Colour 0 (top-left)
+                gc.drawImage(convertColour(colours[0]),
+                        x * GRID_CELL_WIDTH, y * GRID_CELL_HEIGHT, tileW, tileH);
 
-                // Colour 1 (((top-right)))
-                gc.setFill(convert(colours[1]));
-                gc.fillRect(x * GRID_CELL_WIDTH + tileW, y * GRID_CELL_HEIGHT, tileW, tileH);
+                // Colour 1 (top-right)
+                gc.drawImage(convertColour(colours[1]),
+                        x * GRID_CELL_WIDTH + tileW,y * GRID_CELL_HEIGHT, tileW, tileH);
 
-                // Colour 2 (((bottom-left)))
-                gc.setFill(convert(colours[2]));
-                gc.fillRect(x * GRID_CELL_WIDTH, y * GRID_CELL_HEIGHT + tileH, tileW, tileH);
+                // Colour 2 (bottom-left)
+                gc.drawImage(convertColour(colours[2]),
+                        x * GRID_CELL_WIDTH, y * GRID_CELL_HEIGHT + tileH, tileW, tileH);
 
-                // Colour 3 (((bottom-right)))
-                gc.setFill(convert(colours[3]));
-                gc.fillRect(x * GRID_CELL_WIDTH + tileW, y * GRID_CELL_HEIGHT + tileH, tileW, tileH);
+                // Colour 3 (bottom-right)
+                gc.drawImage(convertColour(colours[3]),
+                        x * GRID_CELL_WIDTH + tileW, y * GRID_CELL_HEIGHT + tileH, tileW, tileH);
             }
         }
 		
@@ -360,20 +356,19 @@ public class Main extends Application {
 	}
 
     /**
-     * helper method for converting Enum to color type that can be drawn
-     *
-     * @param c colours array
-     * @return Color
+     * Helper method for converting Enum to image
+     * @param c colour enum
+     * @return Image for that color
      */
-    private Color convert(Colour c) {
+    private Image convertColour(Colour c) {
         switch (c) {
-            case RED:     return Color.RED;
-            case GREEN:   return Color.GREEN;
-            case YELLOW:  return Color.YELLOW;
-            case BLUE:    return Color.BLUE;
-            case CYAN:    return Color.CYAN;
-            case MAGENTA: return Color.MAGENTA;
-            default:      return Color.BLACK;
+            case RED:     return new Image("/assets/Red_Tile.png");
+            case GREEN:   return new Image("/assets/Green_Tile.png");
+            case YELLOW:  return new Image("/assets/Yellow_Tile.png");
+            case BLUE:    return new Image("/assets/Blue_Tile.png");
+            case CYAN:    return new Image("/assets/Cyan_Tile.png");
+            case MAGENTA: return new Image("/assets/Magenta_Tile.png");
+            default:      return null;
         }
     }
 
