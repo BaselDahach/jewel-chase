@@ -362,13 +362,20 @@ public class Main extends Application {
      */
     private Image convertColour(Colour c) {
         switch (c) {
-            case RED:     return new Image("/assets/Red_Tile.png");
-            case GREEN:   return new Image("/assets/Green_Tile.png");
-            case YELLOW:  return new Image("/assets/Yellow_Tile.png");
-            case BLUE:    return new Image("/assets/Blue_Tile.png");
-            case CYAN:    return new Image("/assets/Cyan_Tile.png");
-            case MAGENTA: return new Image("/assets/Magenta_Tile.png");
-            default:      return null;
+            case RED:
+                return new Image("/assets/Red_Tile.png");
+            case GREEN:
+                return new Image("/assets/Green_Tile.png");
+            case YELLOW:
+                return new Image("/assets/Yellow_Tile.png");
+            case BLUE:
+                return new Image("/assets/Blue_Tile.png");
+            case CYAN:
+                return new Image("/assets/Cyan_Tile.png");
+            case MAGENTA:
+                return new Image("/assets/Magenta_Tile.png");
+            default:
+                return null;
         }
     }
 
