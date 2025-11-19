@@ -8,6 +8,7 @@ import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
+import javafx.scene.effect.ColorAdjust;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.ClipboardContent;
@@ -56,6 +57,7 @@ public class Main extends Application {
 		
 	// Loaded images
 	private Image iconImage;
+    private Image tileImage;
 
 	// Timeline which will cause tick method to be called periodically.
 	private Timeline tickTimeline; 
@@ -67,6 +69,7 @@ public class Main extends Application {
 	public void start(Stage primaryStage) throws FileNotFoundException {
 		// Load images. Note we use png images with a transparent background.
 		iconImage = new Image("/assets/icon.png");
+        tileImage = new Image("/assets/tile.png");
         level = new Level("Level2.txt");
 
         player = new Player(0, 0);
@@ -99,19 +102,19 @@ public class Main extends Application {
 
         switch (event.getCode()) {
             case RIGHT:
-                player.setImage(new Image("/assets/playerRight.png"));
+                player.setImage(new Image("/assets/player/playerRight.png"));
                 newPosition = level.isValidMove(player.getPosition(), 1, 0);
                 break;
             case LEFT:
-                player.setImage(new Image("/assets/playerLeft.png"));
+                player.setImage(new Image("/assets/player/playerLeft.png"));
                 newPosition = level.isValidMove(player.getPosition(), -1, 0);
                 break;
             case UP:
-                player.setImage(new Image("/assets/playerUp.png"));
+                player.setImage(new Image("/assets/player/playerUp.png"));
                 newPosition = level.isValidMove(player.getPosition(), 0, -1);
                 break;
             case DOWN:
-                player.setImage(new Image("/assets/playerDown.png"));
+                player.setImage(new Image("/assets/player/playerDown.png"));
                 newPosition = level.isValidMove(player.getPosition(), 0, 1);
                 break;
             default:
@@ -150,7 +153,6 @@ public class Main extends Application {
         gc.setFill(Color.GRAY);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
-
         for (int y = 0; y < board.length; y++) {
             for (int x = 0; x < board[y].length; x++) {
                 Tile tile = board[y][x];
@@ -159,21 +161,11 @@ public class Main extends Application {
                 double tileW = GRID_CELL_WIDTH / 2.0;
                 double tileH = GRID_CELL_HEIGHT / 2.0;
 
-                // Colour 0 (top-left)
-                gc.drawImage(convertColour(colours[0]),
-                        x * GRID_CELL_WIDTH, y * GRID_CELL_HEIGHT, tileW, tileH);
-
-                // Colour 1 (top-right)
-                gc.drawImage(convertColour(colours[1]),
-                        x * GRID_CELL_WIDTH + tileW,y * GRID_CELL_HEIGHT, tileW, tileH);
-
-                // Colour 2 (bottom-left)
-                gc.drawImage(convertColour(colours[2]),
-                        x * GRID_CELL_WIDTH, y * GRID_CELL_HEIGHT + tileH, tileW, tileH);
-
-                // Colour 3 (bottom-right)
-                gc.drawImage(convertColour(colours[3]),
-                        x * GRID_CELL_WIDTH + tileW, y * GRID_CELL_HEIGHT + tileH, tileW, tileH);
+                // Draw each quadrant with color adjustment
+                drawColoredTile(gc, colours[0], x * GRID_CELL_WIDTH, y * GRID_CELL_HEIGHT, tileW, tileH);
+                drawColoredTile(gc, colours[1], x * GRID_CELL_WIDTH + tileW, y * GRID_CELL_HEIGHT, tileW, tileH);
+                drawColoredTile(gc, colours[2], x * GRID_CELL_WIDTH, y * GRID_CELL_HEIGHT + tileH, tileW, tileH);
+                drawColoredTile(gc, colours[3], x * GRID_CELL_WIDTH + tileW, y * GRID_CELL_HEIGHT + tileH, tileW, tileH);
             }
         }
 		
@@ -356,30 +348,39 @@ public class Main extends Application {
 	}
 
     /**
-     * Helper method for converting Enum to image
-     * @param c colour enum
-     * @return Image for that color
+     * Draw a tile with color adjustment applied
      */
-    private Image convertColour(Colour c) {
+    private void drawColoredTile(GraphicsContext gc, Colour colour, double x, double y, double width, double height) {
+        gc.save();
+
+        ColorAdjust colorAdjust = new ColorAdjust();
+        colorAdjust.setHue(getColourHue(colour));
+        colorAdjust.setSaturation(1.0);
+        gc.setEffect(colorAdjust);
+
+        gc.drawImage(tileImage, x, y, width, height);
+
+        gc.restore(); // (removes effect)
+    }
+
+    /**
+     * Get the hue value for a color (range -1.0 to 1.0)
+     * @param c The color enum
+     * @return Hue value
+     */
+    private double getColourHue(Colour c) {
         switch (c) {
-            case RED:
-                return new Image("/assets/Red_Tile.png");
-            case GREEN:
-                return new Image("/assets/Green_Tile.png");
-            case YELLOW:
-                return new Image("/assets/Yellow_Tile.png");
-            case BLUE:
-                return new Image("/assets/Blue_Tile.png");
-            case CYAN:
-                return new Image("/assets/Cyan_Tile.png");
-            case MAGENTA:
-                return new Image("/assets/Magenta_Tile.png");
-            default:
-                return null;
+            case RED:     return 0.0;
+            case YELLOW:  return 0.333;
+            case GREEN:   return 0.667;
+            case CYAN:    return 1.0;
+            case BLUE:    return -0.567;
+            case MAGENTA: return -0.333;
+            default:      return 0;
         }
     }
 
-    // i have arrived guys
+            // i have arrived guys
 	public static void main(String[] args) {
 		launch(args);
 	}
