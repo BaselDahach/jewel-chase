@@ -1,3 +1,5 @@
+import javafx.scene.image.Image;
+
 /**
  * Abstract base class for all collectable items in the game
  */
@@ -9,8 +11,10 @@ public abstract class Collectable extends Item {
      * Constructor for Collectable
      * @param x Initial x position
      * @param y Initial y position
+     * @param imagePath Path to the item's image
      */
-    public Collectable(int x, int y) {
+    public Collectable(int x, int y, String imagePath) {
+        super(new Image(imagePath), true); // collectable设为true
         this.position = new Coord(x, y);
         this.collected = false;
     }
@@ -39,10 +43,19 @@ public abstract class Collectable extends Item {
     }
 
     /**
-     * Abstract method to handle interaction with entities
-     * @param level The current level
-     * @param entity The entity that collected this item
+     * Handle interaction when entity moves onto this item
+     * Overrides parent's onInteraction method
      */
-    public abstract void onCollect(Level level, Entity entity);
+    @Override
+    public void onInteraction() {
+        if (!collected) {
+            collect();
+            onCollect();
+        }
+    }
 
+    /**
+     * Abstract method for specific collection behavior
+     */
+    protected abstract void onCollect();
 }
