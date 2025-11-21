@@ -12,4 +12,7 @@ public abstract class GroundMover extends Entity {
     public GroundMover(int x, int y, String imagePath) {
         super(x, y, imagePath);
     }
+    protected Direction updateAI() {
+        return currentDirection;
+    }
 }

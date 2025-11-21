@@ -1,16 +1,15 @@
 /**
  * Class to represent the FlyingAssassin
  */
-public class FlyingAssassin extends Entity {
+public class FlyingAssassin extends Entity implements AI {
 
     public FlyingAssassin(int x, int y, Direction direction) {
 
         super(x, y, "/assets/Flying_Assassin.png");
         this.currentDirection = direction;
     }
-    private void updateBehaviour(Level level){
-        int boardWidth = level.getWidth();
-        int boardHeight = level.getHeight();
+    @Override
+    public Direction updateAI(Level level) {
 
         int currentX = position.getX();
         int currentY = position.getY();
@@ -24,27 +23,44 @@ public class FlyingAssassin extends Entity {
             case LEFT: nextX--; break;
             case RIGHT: nextX++; break;
         }
-        if (nextX >=0 && nextX < boardWidth && nextY >= 0 && nextY < boardHeight){
-            position.setX(nextX);
-            position.setY(nextY);
+
+        if (nextX >= 0 && nextX < level.getWidth() && nextY >= 0 && nextY < level.getHeight()){
+            return currentDirection;
         }
         else {
-            reverseDirection();
+            return reverseDirection(currentDirection);
         }
     }
-    private void reverseDirection() {
-        switch (currentDirection) {
-            case UP: currentDirection = Direction.DOWN; break;
-            case DOWN: currentDirection = Direction.UP; break;
-            case LEFT: currentDirection = Direction.RIGHT; break;
-            case RIGHT: currentDirection = Direction.LEFT ; break;
+    private void moveDirectly(Direction direction) {
+        int nextX = position.getX();
+        int nextY = position.getY();
+
+        switch (direction) {
+            case UP: nextY--; break;
+            case DOWN: nextY++; break;
+            case LEFT: nextX--; break;
+            case RIGHT: nextX++; break;
         }
+        position.setX(nextX);
+        position.setY(nextY);
+        currentDirection = direction;
+    }
+
+    private Direction reverseDirection(Direction dir) {
+        switch (dir) {
+            case UP: return Direction.DOWN;
+            case DOWN: return Direction.UP;
+            case LEFT: return Direction.RIGHT;
+            case RIGHT: return Direction.LEFT;
+        }
+        return dir;
     }
     public void interactWithItem(Item item){
 
     }
 
     public void update(Level level) {
-        updateBehaviour(level);
+        Direction chosenDirection = updateAI(level);
+        moveDirectly(chosenDirection);
     }
 }
