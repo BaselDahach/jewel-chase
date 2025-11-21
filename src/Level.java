@@ -161,4 +161,7 @@ public class Level {
     public FlyingAssassin getFlyingAssassin() {
         return flyingAssassin;
     }
+    public FloorFollowingThief getFloorFollowingThief() {
+        return floorFollower;
+    }
 }
