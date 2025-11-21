@@ -13,6 +13,8 @@ public class Level {
     private int timeRemaining;
     private Tile[][] board;
     private FlyingAssassin flyingAssassin;
+    private FloorFollowingThief floorFollower;
+    private SmartThief smartThief;
 
     /**
      * Constructor to read the tiles from a file
@@ -42,15 +44,28 @@ public class Level {
                 board[y][x] = new Tile(null, colours);
             }
         }
-        while (in.hasNext()){
+        while (in.hasNext()) {
             String entityToken = in.next();
-            if(entityToken.equals("FlyingAssassin")){
-                int x = in.nextInt();
-                int y = in.nextInt();
-                String directionToken = in.next();
-                Direction direction = Direction.valueOf(directionToken);
-                flyingAssassin = new FlyingAssassin(x, y, direction);
+            int x = in.nextInt();
+            int y = in.nextInt();
+            String directionToken = in.next();
+            Direction direction = Direction.valueOf(directionToken);
+
+            switch (entityToken) {
+                case "FlyingAssassin":
+                    flyingAssassin = new FlyingAssassin(x, y, direction);
+                    break;
+                case "FloorFollowingThief":
+                    String colourToken = in.next();
+                    Colour colour = Colour.valueOf(colourToken);
+                    floorFollower = new FloorFollowingThief(x, y, direction, colour);
+                    break;
+                case "SmartThief":
+                    smartThief = new SmartThief(x, y, direction);
+                    break;
             }
+
+
         }
         in.close();
     }
@@ -134,6 +149,7 @@ public class Level {
     public Tile[][] getBoard() {
         return board;
     }
+
     public int getWidth() {
         return board[0].length;
     }
@@ -141,6 +157,7 @@ public class Level {
     public int getHeight() {
         return board.length;
     }
+
     public FlyingAssassin getFlyingAssassin() {
         return flyingAssassin;
     }
