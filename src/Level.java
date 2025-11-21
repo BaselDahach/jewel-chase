@@ -1,5 +1,7 @@
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
 /**
@@ -10,6 +12,7 @@ public class Level {
     private int score;
     private int timeRemaining;
     private Tile[][] board;
+    private FlyingAssassin flyingAssassin;
 
     /**
      * Constructor to read the tiles from a file
@@ -39,7 +42,16 @@ public class Level {
                 board[y][x] = new Tile(null, colours);
             }
         }
-
+        while (in.hasNext()){
+            String entityToken = in.next();
+            if(entityToken.equals("FlyingAssassin")){
+                int x = in.nextInt();
+                int y = in.nextInt();
+                String directionToken = in.next();
+                Direction direction = Direction.valueOf(directionToken);
+                flyingAssassin = new FlyingAssassin(x, y, direction);
+            }
+        }
         in.close();
     }
 
@@ -121,5 +133,15 @@ public class Level {
 
     public Tile[][] getBoard() {
         return board;
+    }
+    public int getWidth() {
+        return board[0].length;
+    }
+
+    public int getHeight() {
+        return board.length;
+    }
+    public FlyingAssassin getFlyingAssassin() {
+        return flyingAssassin;
     }
 }

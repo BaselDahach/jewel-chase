@@ -9,9 +9,8 @@ public class FlyingAssassin extends Entity {
         this.currentDirection = direction;
     }
     private void updateBehaviour(Level level){
-        Tile[][] board = level.getBoard();
-        int boardWidth = board[0].length;
-        int boardHeight = board.length;
+        int boardWidth = level.getWidth();
+        int boardHeight = level.getHeight();
 
         int currentX = position.getX();
         int currentY = position.getY();
@@ -25,8 +24,7 @@ public class FlyingAssassin extends Entity {
             case LEFT: nextX--; break;
             case RIGHT: nextX++; break;
         }
-        if (nextX >=0 && nextX < boardWidth &&
-                nextY >= 0 && nextY < boardHeight){
+        if (nextX >=0 && nextX < boardWidth && nextY >= 0 && nextY < boardHeight){
             position.setX(nextX);
             position.setY(nextY);
         }
@@ -44,5 +42,9 @@ public class FlyingAssassin extends Entity {
     }
     public void interactWithItem(Item item){
 
+    }
+
+    public void update(Level level) {
+        updateBehaviour(level);
     }
 }

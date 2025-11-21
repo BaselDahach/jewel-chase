@@ -54,6 +54,7 @@ public class Main extends Application {
 	private Canvas canvas;
     private Level level;
     private Player player;
+    private FlyingAssassin flyingAssassin;
 		
 	// Loaded images
 	private Image iconImage;
@@ -73,6 +74,7 @@ public class Main extends Application {
         level = new Level("Level2.txt");
 
         player = new Player(0, 0);
+        flyingAssassin = level.getFlyingAssassin();
 
 		// Build the GUI 
 		Pane root = buildGUI();
@@ -171,6 +173,7 @@ public class Main extends Application {
 		
 		// Draw player at current location
         player.draw(gc, GRID_CELL_WIDTH, GRID_CELL_HEIGHT);
+        flyingAssassin.draw(gc, GRID_CELL_WIDTH, GRID_CELL_HEIGHT);
 	}
 	
 	/**
@@ -205,7 +208,9 @@ public class Main extends Application {
         if (newPosition != null) {
             player.setPosition(newPosition);
         }
+        flyingAssassin.update(level);
         drawGame();
+
     }
 	
 	/**
