@@ -71,7 +71,7 @@ public class Main extends Application {
 		// Load images. Note we use png images with a transparent background.
 		iconImage = new Image("/assets/icon.png");
         tileImage = new Image("/assets/tile.png");
-        level = new Level("Level1.txt");
+        level = new Level("Level2.txt");
 
         player = new Player(0, 0);
         flyingAssassin = level.getFlyingAssassin();
