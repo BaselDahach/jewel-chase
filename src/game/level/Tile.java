@@ -71,4 +71,11 @@ public class Tile {
         return value;
     }
 
+    public GroundMover getOccupant() {
+        return occupant;
+    }
+
+    public void setOccupant(GroundMover occupant) {
+        this.occupant = occupant;
+    }
 }

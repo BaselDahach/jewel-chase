@@ -204,6 +204,7 @@ public class Level {
         }
 
         // NOW check if the valid position has a blocking item
+        Tile oldTile = BOARD[groundMover.getPosition().getY()][groundMover.getPosition().getX()];
         Tile targetTile = BOARD[validPos.getY()][validPos.getX()];
         Item item = targetTile.getItem();
 
@@ -217,7 +218,9 @@ public class Level {
         }
 
         // Move the entity
+        oldTile.setOccupant(null);
         groundMover.setPosition(validPos);
+        targetTile.setOccupant(groundMover);
 
         // Handle item interaction
         if (item instanceof Collectable) {
@@ -382,5 +385,9 @@ public class Level {
             levelStatus = false;
         }
         tickAllBombs();
+    }
+
+    public void setLevelStatus(Boolean levelStatus) {
+        this.levelStatus = levelStatus;
     }
 }

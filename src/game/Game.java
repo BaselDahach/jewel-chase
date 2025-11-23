@@ -216,8 +216,11 @@ public class Game {
         }
 
         // Draw player at current location
-        player.draw(gc, GRID_CELL_WIDTH, GRID_CELL_HEIGHT);
-
+        if (level.getEntities().contains(player)) {
+            player.draw(gc, GRID_CELL_WIDTH, GRID_CELL_HEIGHT);
+        } else {
+            level.setLevelStatus(false);
+        }
         if (flyingAssassin != null) {
             flyingAssassin.draw(gc, GRID_CELL_WIDTH, GRID_CELL_HEIGHT);
         }

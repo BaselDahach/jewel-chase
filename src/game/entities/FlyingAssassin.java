@@ -1,7 +1,9 @@
 package game.entities;
 
 import game.level.*;
-import game.items.Item;
+import javafx.scene.image.Image;
+
+import java.util.function.ToDoubleBiFunction;
 
 /**
  * Class to represent the FlyingAssassin
@@ -9,7 +11,7 @@ import game.items.Item;
 public class FlyingAssassin extends Entity implements AI {
 
     public FlyingAssassin(int x, int y, Direction direction) {
-        super(x, y, "/assets/Flying_Assassin.png", direction);
+        super(x, y, "/assets/flying-assassin/Flying_AssassinResizeUP.png", direction);
     }
 
     /**
@@ -20,26 +22,47 @@ public class FlyingAssassin extends Entity implements AI {
      */
     @Override
     public void updateAI(Level level) {
-        int currentX = this.getPosition().getX();
-        int currentY = this.getPosition().getY();
+        // Check kill
+        Tile[][] board = level.getBOARD();
+        if (board[getPosition().getY()][getPosition().getX()].getOccupant() != null) {
+            level.getEntities().remove(board[getPosition().getY()][getPosition().getX()].getOccupant());
+        }
+        // Direction x and y, 0 = no movement
+        int dx = 0;
+        int dy = 0;
 
-        // Is nextPos within borders
-        if (!(currentX >= 0 && currentX < level.getWidth() - 1 && currentY >= 0 && currentY < level.getHeight() - 1)) {
-            this.setCurrentDirection(Direction.values()[this.getCurrentDirection().ordinal() ^ 1]);
+        // Add movement to directionX/Y
+        switch (getCurrentDirection()) {
+            case UP -> dy = -1;
+            case DOWN -> dy = 1;
+            case LEFT -> dx = -1;
+            case RIGHT -> dx = 1;
         }
 
-        // Make the move to next tile
-        switch (this.getCurrentDirection()) {
-            case UP -> position.setY(currentY - 1);
-            case DOWN -> position.setY(currentY + 1);
-            case LEFT -> position.setX(currentX - 1);
-            case RIGHT -> position.setX(currentX + 1);
+        // Apply movement to nextX/Y
+        int nextX = getPosition().getX() + dx;
+        int nextY = getPosition().getY() + dy;
+
+        // Is nextPos outside of borders
+        if (nextX < 0 || nextX >= level.getWidth()
+                || nextY < 0 || nextY >= level.getHeight()) {
+            // Reverse directions
+            setCurrentDirection(Direction.values()[getCurrentDirection().ordinal() ^ 1]);
+            dx = -dx;
+            dy = -dy;
         }
+
+
+
+        // Update image
+        setImage(new Image("/assets/flying-assassin/Flying_AssassinResize" + getCurrentDirection() + ".png"));
+        // Now set positions + direction movement
+        position.setX(position.getX() + dx);
+        position.setY(position.getY() + dy);
+
 
     }
 
 
-    public void interactWithItem(Item item) {
 
-    }
 }
