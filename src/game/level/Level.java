@@ -5,6 +5,9 @@ import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
+
+import com.sun.source.tree.CatchTree;
+import com.sun.source.tree.TryTree;
 import game.entities.*;
 import game.items.*;
 
@@ -83,45 +86,25 @@ public class Level {
     private void readItemsAndEntities(Scanner in) {
         int totalJewels = 0;
 
-        while (in.hasNextLine()) {
-            String line = in.nextLine().trim();
-            if (line.isEmpty()) continue;
-
-            String[] parts = line.split(" ");
-            if (parts.length < 3) continue; // Need at least name, x, y
-
-            String name = parts[0];
-            int x = Integer.parseInt(parts[1]);
-            int y = Integer.parseInt(parts[2]);
+        while (in.hasNext()) {
+            String name = in.next();
+            int x = in.nextInt();
+            int y = in.nextInt();
 
             // Check if this is an entity
             if (name.equals("player") || name.equals("FlyingAssassin") ||
                     name.equals("FloorFollowingThief") || name.equals("SmartThief")) {
-
-                if (parts.length < 4) continue; // Need direction
-                String directionToken = parts[3];
-
-                try {
-                    Direction direction = Direction.valueOf(directionToken);
-
-                    switch (name) {
-                        case "player":
-                            entities.add(new Player(x, y, direction));
-                            break;
-                        case "FlyingAssassin":
-                            entities.add(new FlyingAssassin(x, y, direction));
-                            break;
-                        case "FloorFollowingThief":
-                            if (parts.length < 5) continue; // Need colour too
-                            Colour colour = Colour.valueOf(parts[4]);
-                            entities.add(new FloorFollowingThief(x, y, direction, colour));
-                            break;
-                        case "SmartThief":
-                            entities.add(new SmartThief(x, y, direction));
-                            break;
+                String directionToken = in.next();
+                Direction direction = Direction.valueOf(directionToken);
+                switch (name) {
+                    case "player" -> entities.add(new Player(x, y, direction));
+                    case "FlyingAssassin" -> entities.add(new FlyingAssassin(x, y, direction));
+                    case "FloorFollowingThief" -> {
+                        String colourToken = in.next();
+                        Colour colour = Colour.valueOf(colourToken);
+                        entities.add(new FloorFollowingThief(x, y, direction, colour));
                     }
-                } catch (IllegalArgumentException e) {
-                    // Skip invalid entity
+                    case "SmartThief" -> entities.add(new SmartThief(x, y, direction));
                 }
             } else {
                 // It's an item
@@ -130,22 +113,17 @@ public class Level {
                         BOARD[y][x].setItem(Jewel.createFromName(name, new Coord(x, y)));
                         totalJewels++;
                     }
-                    case "Clock" ->
-                            BOARD[y][x].setItem(new Clock(new Coord(x, y), 30));
-                    case "Bomb" ->
-                            BOARD[y][x].setItem(new Bomb(new Coord(x, y)));
+                    case "Clock" -> BOARD[y][x].setItem(new Clock(new Coord(x, y), 30));
+                    case "Bomb" -> BOARD[y][x].setItem(new Bomb(new Coord(x, y)));
                     case "Lever" -> {
-                        if (parts.length < 4) continue;
-                        int leverType = Integer.parseInt(parts[3]);
+                        int leverType = in.nextInt();
                         BOARD[y][x].setItem(Lever.createFromType(leverType, new Coord(x, y)));
                     }
                     case "Gate" -> {
-                        if (parts.length < 4) continue;
-                        int gateType = Integer.parseInt(parts[3]);
+                        int gateType = in.nextInt();
                         BOARD[y][x].setItem(Gate.createFromType(gateType, new Coord(x, y)));
                     }
-                    case "Door" ->
-                            BOARD[y][x].setItem(new Door(new Coord(x, y), totalJewels));
+                    case "Door" -> BOARD[y][x].setItem(new Door(new Coord(x, y), totalJewels));
                 }
             }
         }
@@ -364,7 +342,9 @@ public class Level {
         }
     }
 
-    public int getScore() { return score; }
+    public int getScore() {
+        return score;
+    }
 
     public int getWidth() {
         return BOARD[0].length;
