@@ -337,6 +337,25 @@ public class Game {
 
         tickTimeline.stop();
 
+        // Save immediately when level status changes (player reached exit)
+        if (status) {
+            // Add score to high score table
+            HighScoreTable highScoreTable = new HighScoreTable(profile.getLastLevel());
+            highScoreTable.addScore(profile.getPlayerName(), level.getScore());
+
+            // Update profile for next level
+            int nextLevel = profile.getLastLevel() + 1;
+            File nextLevelFile = new File("levels/Level" + nextLevel + ".txt");
+
+            if (!nextLevelFile.exists()) {
+                nextLevel = 1;
+            }
+
+            profile.setLastLevel(nextLevel);
+            Main main = new Main();
+            main.saveProfile(profileNum, profile);
+        }
+
         javafx.application.Platform.runLater(() -> {
             if (status) {
                 showWinScreen();
@@ -369,7 +388,7 @@ public class Game {
 
         mainMenu.setOnAction(e -> {
             winStage.close();
-            saveAndReturn();
+            returnToMainMenu();
         });
 
         menu.getChildren().addAll(title, nextLevel, mainMenu);
@@ -378,18 +397,6 @@ public class Game {
     }
 
     private void loadNextLevel() {
-        int nextLevel = profile.getLastLevel() + 1;
-        File nextLevelFile = new File("levels/Level" + nextLevel + ".txt");
-
-        if (!nextLevelFile.exists()) {
-            nextLevel = 1;
-        }
-
-        profile.setLastLevel(nextLevel);
-
-        Main main = new Main();
-        main.saveProfile(profileNum, profile);
-
         try {
             Game newGame = new Game(stage, profile, profileNum);
             newGame.start();
@@ -399,8 +406,6 @@ public class Game {
     }
 
     private void saveAndReturn() {
-        Main main = new Main();
-        main.saveProfile(profileNum, profile);
         returnToMainMenu();
     }
 

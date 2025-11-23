@@ -5,12 +5,19 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+import javafx.scene.text.Text;
 import javafx.stage.Stage;
 
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.PrintWriter;
+import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
@@ -22,15 +29,117 @@ public class Main extends Application {
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(50));
 
+        // Logo (you'll need to provide the image path)
+        try {
+            Image logo = new Image("/assets/logo.png");
+            ImageView logoView = new ImageView(logo);
+            logoView.setFitWidth(200);
+            logoView.setPreserveRatio(true);
+            root.getChildren().add(logoView);
+        } catch (Exception e) {
+            // If logo doesn't exist, skip it
+            System.out.println("Logo not found at /assets/logo.png");
+        }
+
+        // Title
+        Text title = new Text("Jewel Chase");
+        title.setFont(Font.font("Arial", FontWeight.BOLD, 48));
+
+        Text subtitle = new Text("Group 3");
+        subtitle.setFont(Font.font("Arial", 20));
+
+        // Buttons
+        Button startButton = new Button("Start Game");
+        Button highScoreButton = new Button("High Score Board");
+        Button exitButton = new Button("Exit Game");
+
+        // Button actions
+        startButton.setOnAction(e -> showProfileSelection(stage));
+        highScoreButton.setOnAction(e -> showHighScoreMenu(stage));
+        exitButton.setOnAction(e -> stage.close());
+
+        root.getChildren().addAll(title, subtitle, startButton, highScoreButton, exitButton);
+
+        Scene scene = new Scene(root, 600, 700);
+        stage.setTitle("Jewel Chase - Main Menu");
+        stage.setScene(scene);
+        stage.show();
+    }
+
+    /**
+     * Shows the profile selection screen
+     */
+    private void showProfileSelection(Stage stage) {
+        VBox root = new VBox(20);
+        root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(50));
+
+        Text title = new Text("Select Profile");
+        title.setFont(Font.font("Arial", FontWeight.BOLD, 36));
+        root.getChildren().add(title);
+
         for (int i = 1; i <= 10; i++) {
             int profileNum = i;
-            Button profileButton = new Button("Profile " + i);
-            profileButton.setOnAction(e -> launchGame(stage, loadProfile(profileNum), profileNum));
+            SaveProfile profile = loadProfile(profileNum);
+            Button profileButton = new Button("Profile " + i + ": " + profile.getPlayerName());
+            profileButton.setOnAction(e -> selectProfile(stage, profileNum));
             root.getChildren().add(profileButton);
         }
 
-        stage.setScene(new Scene(root, 400, 600));
-        stage.show();
+        Button backButton = new Button("Back to Main Menu");
+        backButton.setOnAction(e -> start(stage));
+        root.getChildren().add(backButton);
+
+        stage.setScene(new Scene(root, 400, 700));
+    }
+
+    /**
+     * Handles profile selection - prompts for name if new profile
+     */
+    private void selectProfile(Stage stage, int profileNum) {
+        SaveProfile profile = loadProfile(profileNum);
+
+        // Check if this is a new profile (default name)
+        if (profile.getPlayerName().equals("Player" + profileNum)) {
+            showNameInput(stage, profileNum);
+        } else {
+            launchGame(stage, profile, profileNum);
+        }
+    }
+
+    /**
+     * Shows a dialog to enter player name
+     */
+    private void showNameInput(Stage stage, int profileNum) {
+        VBox root = new VBox(20);
+        root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(50));
+
+        Text prompt = new Text("Enter Your Name:");
+        prompt.setFont(Font.font("Arial", FontWeight.BOLD, 24));
+
+        TextField nameField = new TextField();
+        nameField.setPromptText("Player Name");
+        nameField.setMaxWidth(300);
+
+        Button confirmButton = new Button("Start Game");
+        Button cancelButton = new Button("Cancel");
+
+        confirmButton.setOnAction(e -> {
+            String name = nameField.getText().trim();
+            if (name.isEmpty()) {
+                name = "Player" + profileNum;
+            }
+            SaveProfile profile = new SaveProfile(name, 1);
+            saveProfile(profileNum, profile);
+            launchGame(stage, profile, profileNum);
+        });
+
+        cancelButton.setOnAction(e -> showProfileSelection(stage));
+
+        root.getChildren().addAll(prompt, nameField, confirmButton, cancelButton);
+
+        stage.setScene(new Scene(root, 400, 300));
     }
 
     /**
@@ -84,6 +193,77 @@ public class Main extends Application {
                 out.println(entry.getKey() + " " + entry.getValue());
             }
         } catch (Exception ignored) {}
+    }
+
+    /**
+     * Boot up the menu for showing high score tables, which lets you pick a level
+     * @param stage high score stage to display
+     */
+    private void showHighScoreMenu(Stage stage) {
+        VBox root = new VBox(20);
+        root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(50));
+
+        Text title = new Text("High Score Board");
+        title.setFont(Font.font("Arial", FontWeight.BOLD, 36));
+        root.getChildren().add(title);
+
+        Text instruction = new Text("Select a level to view:");
+        instruction.setFont(Font.font("Arial", 16));
+        root.getChildren().add(instruction);
+
+        // Add buttons for each level (you can adjust this range)
+        for (int i = 1; i <= 10; i++) {
+            int levelNum = i;
+            File levelFile = new File("levels/Level" + levelNum + ".txt");
+
+            if (levelFile.exists()) {
+                Button levelButton = new Button("Level " + levelNum);
+                levelButton.setOnAction(e -> showHighScoresForLevel(stage, levelNum));
+                root.getChildren().add(levelButton);
+            }
+        }
+
+        Button backButton = new Button("Back to Main Menu");
+        backButton.setOnAction(e -> start(stage));
+        root.getChildren().add(backButton);
+
+        stage.setScene(new Scene(root, 400, 600));
+    }
+
+    /**
+     * Shows high scores for a specific level
+     */
+    private void showHighScoresForLevel(Stage stage, int levelNum) {
+        VBox root = new VBox(15);
+        root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(50));
+
+        Text title = new Text("Level " + levelNum + " - High Scores");
+        title.setFont(Font.font("Arial", FontWeight.BOLD, 28));
+        root.getChildren().add(title);
+
+        HighScoreTable highScoreTable = new HighScoreTable(levelNum);
+        List<HighScoreTable.ScoreEntry> scores = highScoreTable.getScores();
+
+        if (scores.isEmpty()) {
+            Text noScores = new Text("No scores yet!");
+            noScores.setFont(Font.font("Arial", 16));
+            root.getChildren().add(noScores);
+        } else {
+            for (int i = 0; i < scores.size(); i++) {
+                HighScoreTable.ScoreEntry entry = scores.get(i);
+                Text scoreText = new Text((i + 1) + ". " + entry.getPlayerName() + " - " + entry.getScore());
+                scoreText.setFont(Font.font("Arial", 16));
+                root.getChildren().add(scoreText);
+            }
+        }
+
+        Button backButton = new Button("Back");
+        backButton.setOnAction(e -> showHighScoreMenu(stage));
+        root.getChildren().add(backButton);
+
+        stage.setScene(new Scene(root, 400, 600));
     }
 
     /**

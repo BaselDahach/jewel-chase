@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class SaveProfile {
-
     private String playerName;
     private int lastLevel;
     private Map<String, Integer> levelScores;
