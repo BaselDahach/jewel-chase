@@ -6,8 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
-import com.sun.source.tree.CatchTree;
-import com.sun.source.tree.TryTree;
 import game.entities.*;
 import game.items.*;
 
@@ -20,7 +18,7 @@ public class Level {
     private int timeRemaining;
     private final Tile[][] BOARD;
     private List<Entity> entities = new ArrayList<>();
-    private int jewelsCollected = 0;
+    private int itemsCollected = 0;
     private Boolean levelStatus;
 
     /**
@@ -88,7 +86,7 @@ public class Level {
      * @param in File containing list of Items/entities followed by location
      */
     private void readItemsAndEntities(Scanner in) {
-        int totalJewels = 0;
+        int totalItems = 0;
 
         while (in.hasNext()) {
             String name = in.next();
@@ -115,19 +113,23 @@ public class Level {
                 switch (name) {
                     case "SilverCoin", "GoldCoin", "Ruby", "Diamond" -> {
                         BOARD[y][x].setItem(Jewel.createFromName(name, new Coord(x, y)));
-                        totalJewels++;
+                        totalItems++;
                     }
-                    case "Clock" -> BOARD[y][x].setItem(new Clock(new Coord(x, y), 30));
+                    case "Clock" -> {
+                        BOARD[y][x].setItem(new Clock(new Coord(x, y), 30));
+                        totalItems++;
+                    }
                     case "Bomb" -> BOARD[y][x].setItem(new Bomb(new Coord(x, y)));
                     case "Lever" -> {
                         int leverType = in.nextInt();
                         BOARD[y][x].setItem(Lever.createFromType(leverType, new Coord(x, y)));
+                        totalItems++;
                     }
                     case "Gate" -> {
                         int gateType = in.nextInt();
                         BOARD[y][x].setItem(Gate.createFromType(gateType, new Coord(x, y)));
                     }
-                    case "Door" -> BOARD[y][x].setItem(new Door(new Coord(x, y), totalJewels));
+                    case "Door" -> BOARD[y][x].setItem(new Door(new Coord(x, y), totalItems));
                 }
             }
         }
@@ -244,12 +246,12 @@ public class Level {
     private void handlePlayerCollection(Item item, Tile tile) {
         if (item instanceof Jewel) {
             score += item.getValue();
-            jewelsCollected++;
         } else if (item instanceof Clock) {
             addTime(item.getValue());
         } else if (item instanceof Lever) {
             removeGatesOfType(item.getValue());
         }
+        itemsCollected++;
         tile.removeItem();
     }
 
@@ -257,13 +259,12 @@ public class Level {
      * Handle thief collecting items
      */
     private void handleThiefCollection(Item item, Tile tile) {
-        if (item instanceof Jewel) {
-            jewelsCollected++;
-        } else if (item instanceof Clock) {
+        if (item instanceof Clock) {
             addTime(-item.getValue()); // Remove time
         } else if (item instanceof Lever) {
             removeGatesOfType(item.getValue());
         }
+        itemsCollected++;
         tile.removeItem();
     }
 
@@ -291,7 +292,7 @@ public class Level {
             for (int x = 0; x < BOARD[y].length; x++) {
                 Item item = BOARD[y][x].getItem();
                 if (item instanceof Door) {
-                    ((Door) item).checkOpen(jewelsCollected);
+                    ((Door) item).checkOpen(itemsCollected);
                 }
             }
         }
