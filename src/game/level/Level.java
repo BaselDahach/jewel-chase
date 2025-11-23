@@ -80,6 +80,10 @@ public class Level {
         }
     }
 
+    /**
+     * Takes in txt file and places items and entities on level according to position stored
+     * @param in File containing list of Items/entities followed by location
+     */
     private void readItemsAndEntities(Scanner in) {
         int totalJewels = 0;
 
