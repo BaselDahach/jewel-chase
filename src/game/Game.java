@@ -358,7 +358,7 @@ public class Game {
         menu.setAlignment(javafx.geometry.Pos.CENTER);
         menu.setPadding(new Insets(50));
 
-        Label title = new Label("LEVEL COMPLETE!");
+        Label title = new Label("COMPLETE!");
         title.setStyle("-fx-font-size: 36px;");
 
         Button nextLevel = new Button("Next Level");
