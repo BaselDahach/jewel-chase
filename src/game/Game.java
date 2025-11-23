@@ -80,7 +80,8 @@ public class Game {
         for (Entity entity : entities) {
             if (entity instanceof Player) {
                 player = (Player) entity;
-                break;
+            } else if (entity instanceof FlyingAssassin) {
+                flyingAssassin = (FlyingAssassin) entity;
             }
         }
 
@@ -270,7 +271,7 @@ public class Game {
 
         // Only update flyingAssassin if it exists
         if (flyingAssassin != null) {
-            flyingAssassin.update(level);
+            flyingAssassin.updateAI(level);
         }
 
         drawGame();

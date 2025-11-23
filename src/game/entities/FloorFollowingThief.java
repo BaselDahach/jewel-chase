@@ -15,22 +15,12 @@ public class FloorFollowingThief extends GroundMover implements AI {
         this.currentDirection = direction;
     }
     @Override
-    public Direction updateAI(Level level) {
+    public void updateAI(Level level) {
         Direction leftTurn = getLeftDirection(currentDirection);
         Direction forward = currentDirection;
         Direction rightTurn = getRightDirection(currentDirection);
         Direction backward = getBackwardDirection(currentDirection);
 
-        if (isMovementValid(level, leftTurn)){
-            return leftTurn;
-        } else if (isMovementValid(level, forward)) {
-            return forward;
-        } else if (isMovementValid(level, rightTurn)) {
-            return rightTurn;
-        }
-        else{
-            return backward;
-        }
     }
     private boolean isMovementValid(Level level, Direction direction){
         int directionX = 0;

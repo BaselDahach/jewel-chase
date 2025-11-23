@@ -21,7 +21,7 @@ public abstract class Entity implements Movable {
     public Entity(int x, int y, String imagePath, Direction direction) {
         this.position = new Coord(x, y);
         this.image = new Image(imagePath);
-        this.currentDirection = Direction.RIGHT; // Default direction
+        this.currentDirection = direction;
     }
 
     /**

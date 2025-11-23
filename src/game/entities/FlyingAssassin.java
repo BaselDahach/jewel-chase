@@ -3,70 +3,43 @@ package game.entities;
 import game.level.*;
 import game.items.Item;
 
-
 /**
  * Class to represent the FlyingAssassin
  */
 public class FlyingAssassin extends Entity implements AI {
 
     public FlyingAssassin(int x, int y, Direction direction) {
-
         super(x, y, "/assets/Flying_Assassin.png", direction);
-        this.currentDirection = direction;
     }
+
+    /**
+     * Method implemented from AI interface, makes FlyingAssassin check/update its position based
+     * on ticks in the Main class
+     *
+     * @param level Current level the Game is running
+     */
     @Override
-    public Direction updateAI(Level level) {
+    public void updateAI(Level level) {
+        int currentX = this.getPosition().getX();
+        int currentY = this.getPosition().getY();
 
-        int currentX = position.getX();
-        int currentY = position.getY();
-
-        int nextX = currentX;
-        int nextY = currentY;
-
-        switch (currentDirection){
-            case UP: nextY--; break;
-            case DOWN: nextY++; break;
-            case LEFT: nextX--; break;
-            case RIGHT: nextX++; break;
+        // Is nextPos within borders
+        if (!(currentX >= 0 && currentX < level.getWidth() - 1 && currentY >= 0 && currentY < level.getHeight() - 1)) {
+            this.setCurrentDirection(Direction.values()[this.getCurrentDirection().ordinal() ^ 1]);
         }
 
-        if (nextX >= 0 && nextX < level.getWidth() && nextY >= 0 && nextY < level.getHeight()){
-            return currentDirection;
+        // Make the move to next tile
+        switch (this.getCurrentDirection()) {
+            case UP -> position.setY(currentY - 1);
+            case DOWN -> position.setY(currentY + 1);
+            case LEFT -> position.setX(currentX - 1);
+            case RIGHT -> position.setX(currentX + 1);
         }
-        else {
-            return reverseDirection(currentDirection);
-        }
-    }
-    private void moveDirectly(Direction direction) {
-        int nextX = position.getX();
-        int nextY = position.getY();
-
-        switch (direction) {
-            case UP: nextY--; break;
-            case DOWN: nextY++; break;
-            case LEFT: nextX--; break;
-            case RIGHT: nextX++; break;
-        }
-        position.setX(nextX);
-        position.setY(nextY);
-        currentDirection = direction;
-    }
-
-    private Direction reverseDirection(Direction dir) {
-        switch (dir) {
-            case UP: return Direction.DOWN;
-            case DOWN: return Direction.UP;
-            case LEFT: return Direction.RIGHT;
-            case RIGHT: return Direction.LEFT;
-        }
-        return dir;
-    }
-    public void interactWithItem(Item item){
 
     }
 
-    public void update(Level level) {
-        Direction chosenDirection = updateAI(level);
-        moveDirectly(chosenDirection);
+
+    public void interactWithItem(Item item) {
+
     }
 }
