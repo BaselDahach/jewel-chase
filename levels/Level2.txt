@@ -21,5 +21,5 @@ Bomb 0 0
 Door 9 7
 player 0 7 RIGHT
 FlyingAssassin 5 0 DOWN
-FloorFollowingThief 3 4 UP
+FloorFollowingThief 3 4 UP RED
 SmartThief 7 6 LEFT

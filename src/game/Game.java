@@ -99,12 +99,6 @@ public class Game {
         int directionX = 0;
         int directionY = 0;
 
-        if (event.getCode() == KeyCode.ESCAPE) {
-            showPauseMenu();
-            event.consume();
-            return;
-        }
-
         switch (event.getCode()) {
             case RIGHT:
                 player.setImage(new Image("/assets/player/playerRight.png"));
@@ -121,6 +115,9 @@ public class Game {
             case DOWN:
                 player.setImage(new Image("/assets/player/playerDown.png"));
                 directionY = 1;
+                break;
+            case ESCAPE:
+                showPauseMenu();
                 break;
             default:
                 break;
