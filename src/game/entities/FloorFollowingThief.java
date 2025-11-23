@@ -1,3 +1,8 @@
+package game.entities;
+
+import game.level.*;
+import game.items.Item;
+
 /**
  * Class to represent the Floor Following Thief
  */
@@ -5,7 +10,7 @@ public class FloorFollowingThief extends GroundMover implements AI {
     private Colour colour;
 
     public FloorFollowingThief(int x, int y, Direction direction, Colour colour) {
-        super(x, y, "/assets/Smart_Thief.png");
+        super(x, y, "/assets/Smart_Thief.png", direction);
         this.colour = colour;
         this.currentDirection = direction;
     }
@@ -36,7 +41,7 @@ public class FloorFollowingThief extends GroundMover implements AI {
             case LEFT: directionX = -1; break;
             case RIGHT: directionX = 1; break;
         }
-        return level.isValidMove(position, directionX, directionY) != null;
+        return level.getValidCoord(position, directionX, directionY) != null;
     }
     private Direction getLeftDirection(Direction direction){
         switch (direction){

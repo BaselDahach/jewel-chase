@@ -1,3 +1,6 @@
+package game.entities;
+
+import game.level.Coord;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 
@@ -15,7 +18,7 @@ public abstract class Entity implements Movable {
      * @param y Initial y position on the grid
      * @param imagePath Path to the entity's image
      */
-    public Entity(int x, int y, String imagePath) {
+    public Entity(int x, int y, String imagePath, Direction direction) {
         this.position = new Coord(x, y);
         this.image = new Image(imagePath);
         this.currentDirection = Direction.RIGHT; // Default direction

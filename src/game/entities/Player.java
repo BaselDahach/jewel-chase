@@ -1,3 +1,5 @@
+package game.entities;
+
 /**
  * Represents the player in the game
  */
@@ -8,8 +10,8 @@ public class Player extends GroundMover {
      * @param x Initial x position on the grid
      * @param y Initial y position on the grid
      */
-    public Player(int x, int y) {
-        super(x, y, "/assets/player/playerRight.png");
+    public Player(int x, int y, Direction direction) {
+        super(x, y, "/assets/player/playerRight.png", direction);
     }
 
     /**

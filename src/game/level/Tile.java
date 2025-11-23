@@ -1,8 +1,15 @@
+package game.level;
+
+import game.entities.GroundMover;
+import game.entities.Player;
+import game.items.Collectable;
+import game.items.Item;
+
 /**
  * Stores items and can be occupied by Entities, holding logic for interactions between them
  */
 public class Tile {
-    private final Item item;
+    private Item item;
     private Colour[] colours = new Colour[4];
     private GroundMover occupant;
 
@@ -38,5 +45,30 @@ public class Tile {
      * @return colours
      */
     public Colour[] getColours() { return colours; }
+
+    public Item getItem() { return item; };
+
+    public void setItem(Item item) { this.item = item; }
+
+    public void removeItem() { this.item = null; }
+
+    public boolean hasItem() { return item != null; }
+
+    /**
+     * Handle collection by any entity.
+     * Player collects score, thieves just remove item.
+     * @param collector The entity moving onto this tile
+     * @return score value if Player collected, else null
+     */
+    public int collectItem(GroundMover collector) {
+        if (item == null) return 0;
+
+        int value = 0;
+        if (collector instanceof Player && item instanceof Collectable cItem) {
+            value = cItem.onCollection();
+        }
+        removeItem(); // collected by anyone
+        return value;
+    }
 
 }

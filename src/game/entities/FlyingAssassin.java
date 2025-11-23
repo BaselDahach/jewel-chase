@@ -1,3 +1,9 @@
+package game.entities;
+
+import game.level.*;
+import game.items.Item;
+
+
 /**
  * Class to represent the FlyingAssassin
  */
@@ -5,7 +11,7 @@ public class FlyingAssassin extends Entity implements AI {
 
     public FlyingAssassin(int x, int y, Direction direction) {
 
-        super(x, y, "/assets/Flying_Assassin.png");
+        super(x, y, "/assets/Flying_Assassin.png", direction);
         this.currentDirection = direction;
     }
     @Override

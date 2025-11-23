@@ -1,3 +1,5 @@
+package game.entities;
+
 /**
  * Interface for entities that can move in the game
  */

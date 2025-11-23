@@ -1,3 +1,5 @@
+package game.level;
+
 /**
  * Represents a coordinate position on the game board
  */
