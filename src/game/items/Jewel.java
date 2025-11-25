@@ -15,6 +15,9 @@ public class Jewel extends Collectable {
             "Diamond", 50
     );
 
+    /**
+     * Map containing image paths for each jewel type
+     */
     private static final Map<String, String> JEWEL_IMAGE_PATHS = Map.of(
             "SilverCoin", "/assets/jewel/SilverCoin.png",
             "GoldCoin", "/assets/jewel/GoldCoin.png",
@@ -22,7 +25,12 @@ public class Jewel extends Collectable {
             "Diamond", "/assets/jewel/Diamond.png"
     );
 
-    // Private constructor - can only be called from createFromName()
+    /**
+     * Private constructor - can only be called from createFromName()
+     * @param icon The image icon for the jewel
+     * @param position The coordinate position of the jewel
+     * @param score The score value provided when collected
+     */
     private Jewel(Image icon, Coord position, int score) {
         super(icon, position, score);
     }

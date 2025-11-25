@@ -3,6 +3,10 @@ package game.items;
 import game.level.Coord;
 import javafx.scene.image.Image;
 
+/**
+ * Represents a lever that when collected, removes all gates of the corresponding color
+ * Levers are collectable items that affect gate objects in the level
+ */
 public class Lever extends Collectable {
     private static final String RED_LEVER_IMAGE = "/assets/lever-gate/Lever_Red.png";
     private static final String GREEN_LEVER_IMAGE = "/assets/lever-gate/Lever_Green.png";

@@ -3,8 +3,18 @@ package game.items;
 import javafx.scene.image.Image;
 import game.level.Coord;
 
+/**
+ * Abstract base class for items that cannot be collected but can be interacted with
+ * Uncollectable items block movement or have other interactive effects
+ */
 public abstract class UnCollectable extends Item {
 
+    /**
+     * Constructs an UnCollectable item
+     * @param icon The image icon for the item
+     * @param position The coordinate position of the item
+     * @param value The value or type identifier for the item
+     */
     public UnCollectable(Image icon, Coord position, int value) {
         super(icon, position, value);
     }
