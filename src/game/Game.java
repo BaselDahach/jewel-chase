@@ -47,6 +47,9 @@ public class Game {
     private Stage stage;
     private Canvas canvas;
 
+    // Keyboard variable
+    private boolean keyLock = false;
+
     // GAME variables
     private Level level;
     private Label scoreLabel;
@@ -86,6 +89,7 @@ public class Game {
         Scene scene = new Scene(root, WINDOW_WIDTH, WINDOW_HEIGHT);
 
         scene.addEventFilter(KeyEvent.KEY_PRESSED, this::processKeyEvent);
+        scene.addEventFilter(KeyEvent.KEY_RELEASED, this::keyReleased);
 
         drawGame();
         stage.setScene(scene);
@@ -101,28 +105,34 @@ public class Game {
         int directionX = 0;
         int directionY = 0;
 
-        switch (event.getCode()) {
-            case RIGHT:
-                player.setImage(new Image("/assets/player/playerRight.png"));
-                directionX = 1;
-                break;
-            case LEFT:
-                player.setImage(new Image("/assets/player/playerLeft.png"));
-                directionX = -1;
-                break;
-            case UP:
-                player.setImage(new Image("/assets/player/playerUp.png"));
-                directionY = -1;
-                break;
-            case DOWN:
-                player.setImage(new Image("/assets/player/playerDown.png"));
-                directionY = 1;
-                break;
-            case ESCAPE:
-                showPauseMenu();
-                break;
-            default:
-                break;
+        if (!keyLock) {
+            switch (event.getCode()) {
+                case RIGHT:
+                    player.setImage(new Image("/assets/player/playerRight.png"));
+                    directionX = 1;
+                    keyLock = true;
+                    break;
+                case LEFT:
+                    player.setImage(new Image("/assets/player/playerLeft.png"));
+                    directionX = -1;
+                    keyLock = true;
+                    break;
+                case UP:
+                    player.setImage(new Image("/assets/player/playerUp.png"));
+                    directionY = -1;
+                    keyLock = true;
+                    break;
+                case DOWN:
+                    player.setImage(new Image("/assets/player/playerDown.png"));
+                    directionY = 1;
+                    keyLock = true;
+                    break;
+                case ESCAPE:
+                    showPauseMenu();
+                    break;
+                default:
+                    break;
+            }
         }
 
         if (directionX != 0 || directionY != 0) {
@@ -138,8 +148,15 @@ public class Game {
         event.consume();
     }
 
+
+    public void keyReleased(KeyEvent event) {
+        keyLock = false;
+    }
+
+
     /**
      * Create the GUI.
+     *
      * @return The panel that contains the created GUI.
      */
     private Pane buildGUI() {
@@ -251,18 +268,26 @@ public class Game {
 
     /**
      * Get the hue value for a color (range -1.0 to 1.0)
+     *
      * @param c The color enum
      * @return Hue value
      */
     private double getColourHue(Colour c) {
         switch (c) {
-            case RED:     return 0.0;
-            case YELLOW:  return 0.333;
-            case GREEN:   return 0.667;
-            case CYAN:    return 1.0;
-            case BLUE:    return -0.567;
-            case MAGENTA: return -0.333;
-            default:      return 0;
+            case RED:
+                return 0.0;
+            case YELLOW:
+                return 0.333;
+            case GREEN:
+                return 0.667;
+            case CYAN:
+                return 1.0;
+            case BLUE:
+                return -0.567;
+            case MAGENTA:
+                return -0.333;
+            default:
+                return 0;
         }
     }
 
@@ -308,9 +333,18 @@ public class Game {
         Button restart = new Button("Restart");
         Button mainMenuButton = new Button("Main Menu");
 
-        resume.setOnAction(e -> { pauseStage.close(); tickTimeline.play(); });
-        restart.setOnAction(e -> { pauseStage.close(); restartLevel(); });
-        mainMenuButton.setOnAction(e -> { pauseStage.close(); returnToMainMenu(); });
+        resume.setOnAction(e -> {
+            pauseStage.close();
+            tickTimeline.play();
+        });
+        restart.setOnAction(e -> {
+            pauseStage.close();
+            restartLevel();
+        });
+        mainMenuButton.setOnAction(e -> {
+            pauseStage.close();
+            returnToMainMenu();
+        });
 
         menu.getChildren().addAll(title, resume, restart, mainMenuButton);
         pauseStage.setScene(new Scene(menu, 300, 300));
