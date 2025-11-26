@@ -3,7 +3,7 @@ package game.entities;
 import game.level.*;
 import javafx.scene.image.Image;
 
-import java.util.function.ToDoubleBiFunction;
+
 
 /**
  * Class to represent the FlyingAssassin
@@ -56,14 +56,14 @@ public class FlyingAssassin extends Entity implements AI {
         board[getPosition().getY()][getPosition().getX()].setOccupant(null);
         position.setX(position.getX() + dx);
         position.setY(position.getY() + dy);
-        board[getPosition().getY()][getPosition().getX()].setOccupant(this);
-
-
 
         // Check kill
         if (board[getPosition().getY()][getPosition().getX()].getOccupant() != null) {
             level.getEntities().remove(board[getPosition().getY()][getPosition().getX()].getOccupant());
         }
+
+        //update occupying tile
+        board[getPosition().getY()][getPosition().getX()].setOccupant(this);
 
 
     }
