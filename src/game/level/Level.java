@@ -63,22 +63,15 @@ public class Level {
      * @return Enum colour
      */
     private Colour charToColour(char c) {
-        switch (c) {
-            case 'R':
-                return Colour.RED;
-            case 'G':
-                return Colour.GREEN;
-            case 'Y':
-                return Colour.YELLOW;
-            case 'B':
-                return Colour.BLUE;
-            case 'C':
-                return Colour.CYAN;
-            case 'M':
-                return Colour.MAGENTA;
-            default:
-                return null;
-        }
+        return switch (c) {
+            case 'R' -> Colour.RED;
+            case 'G' -> Colour.GREEN;
+            case 'Y' -> Colour.YELLOW;
+            case 'B' -> Colour.BLUE;
+            case 'C' -> Colour.CYAN;
+            case 'M' -> Colour.MAGENTA;
+            default -> null;
+        };
     }
 
     /**
@@ -334,14 +327,22 @@ public class Level {
         // Destroy items horizontally
         for (int col = 0; col < BOARD[0].length; col++) {
             if (BOARD[y][col].hasItem()) {
+                if (!(BOARD[y][col].getItem() instanceof Bomb)){
+                    itemsCollected++;
+                }
                 BOARD[y][col].removeItem();
+
             }
         }
 
         // Destroy items vertically
         for (int row = 0; row < BOARD.length; row++) {
             if (BOARD[row][x].hasItem()) {
+                if (!(BOARD[row][x].getItem() instanceof Bomb)){
+                    itemsCollected++;
+                }
                 BOARD[row][x].removeItem();
+
             }
         }
     }
