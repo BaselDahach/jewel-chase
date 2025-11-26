@@ -3,20 +3,25 @@ package game.entities;
 import game.level.*;
 import javafx.scene.image.Image;
 
-
-
 /**
  * Class to represent the FlyingAssassin
  */
 public class FlyingAssassin extends Entity implements AI {
 
+    /**
+     * Constructor for Flying Assassin.
+     *
+     * @param x Initial x position on the grid
+     * @param y Initial y position on the grid
+     * @param direction current direction flying assassin is facing.
+     */
     public FlyingAssassin(int x, int y, Direction direction) {
         super(x, y, "/assets/flying-assassin/Flying_AssassinResizeUP.png", direction);
     }
 
     /**
      * Method implemented from AI interface, makes FlyingAssassin check/update its position based
-     * on ticks in the Main class
+     * on ticks in the Main class.
      *
      * @param level Current level the Game is running
      */
@@ -64,10 +69,5 @@ public class FlyingAssassin extends Entity implements AI {
 
         //update occupying tile
         board[getPosition().getY()][getPosition().getX()].setOccupant(this);
-
-
     }
-
-
-
 }

@@ -6,9 +6,11 @@ package game.entities;
 public class Player extends GroundMover {
 
     /**
-     * Constructor for the Player class
+     * Constructor for the Player class.
+     *
      * @param x Initial x position on the grid
      * @param y Initial y position on the grid
+     * @param direction current direction Player is facing.
      */
     public Player(int x, int y, Direction direction) {
         super(x, y, "/assets/player/playerRight.png", direction);

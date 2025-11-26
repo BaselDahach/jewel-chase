@@ -1,5 +1,6 @@
 package game;
 
+import game.entities.AI;
 import game.entities.Entity;
 import game.level.*;
 import game.entities.FlyingAssassin;
@@ -32,6 +33,9 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.List;
 
+/**
+ * Game program that builds GUI, and collaborates with level to draw and update game based on entity and user input.
+ */
 public class Game {
 
     private static final int WINDOW_WIDTH = 800;
@@ -51,11 +55,10 @@ public class Game {
     private Label timeLabel;
     private SaveProfile profile;
     private int profileNum;
+    private Main mainMenu;
 
     // Entities
     private Player player;
-    private FlyingAssassin flyingAssassin;
-    private List<Entity> entities;
 
     // Loaded images
     private Image tileImage;
@@ -63,10 +66,11 @@ public class Game {
     // Timeline which will cause tick method to be called periodically.
     private Timeline tickTimeline;
 
-    public Game(Stage stage, SaveProfile profile, int profileNum) {
+    public Game(Stage stage, SaveProfile profile, int profileNum, Main mainMenu) {
         this.stage = stage;
         this.profile = profile;
         this.profileNum = profileNum;
+        this.mainMenu = mainMenu;
     }
 
     // START GAME
@@ -74,14 +78,9 @@ public class Game {
         tileImage = new Image("/assets/tile.png");
         level = new Level(profile.toString());
 
-        entities = level.getEntities();
-
-        // Find the player from the entities list
-        for (Entity entity : entities) {
+        for (Entity entity : level.getEntities()) {
             if (entity instanceof Player) {
                 player = (Player) entity;
-            } else if (entity instanceof FlyingAssassin) {
-                flyingAssassin = (FlyingAssassin) entity;
             }
         }
 
@@ -95,7 +94,11 @@ public class Game {
         stage.show();
     }
 
-    // PROCESS KEYS
+    /**
+     * process the keys being pressed by the player and turn it to movement logic.
+     *
+     * @param event of button presses
+     */
     public void processKeyEvent(KeyEvent event) {
         int directionX = 0;
         int directionY = 0;
@@ -169,7 +172,6 @@ public class Game {
         return root;
     }
 
-    // DRAW THE SCENE
     /**
      * Draw the game on the canvas.
      */
@@ -216,13 +218,17 @@ public class Game {
         }
 
         // Draw player at current location
-        if (level.getEntities().contains(player)) {
-            player.draw(gc, GRID_CELL_WIDTH, GRID_CELL_HEIGHT);
-        } else {
-            level.setLevelStatus(false);
+        Player player = null;
+        for (Entity entity : level.getEntities()) {
+            entity.draw(gc, GRID_CELL_WIDTH, GRID_CELL_HEIGHT);
+            if (entity instanceof Player) {
+                player = (Player) entity;
+            }
         }
-        if (flyingAssassin != null) {
-            flyingAssassin.draw(gc, GRID_CELL_WIDTH, GRID_CELL_HEIGHT);
+
+        // Check if player is still alive
+        if (player == null) {
+            level.setLevelStatus(false);
         }
 
         scoreLabel.setText("Score: " + level.getScore());
@@ -262,7 +268,6 @@ public class Game {
         }
     }
 
-    // WIP !!!!!!!!!!!!!!!!!!!!!!!!!! OLD VERSION LIAM PROVIDED
     /**
      * This method is called periodically by the tick timeline
      * and would for, example move, perform logic in the game,
@@ -272,15 +277,20 @@ public class Game {
     public void tick() {
         level.decrementTime();
 
-        // Only update flyingAssassin if it exists
-        if (flyingAssassin != null) {
-            flyingAssassin.updateAI(level);
+        // Update all AI entities
+        for (Entity entity : level.getEntities()) {
+            if (entity instanceof AI) {
+                ((AI) entity).updateAI(level);
+            }
         }
 
         drawGame();
         checkLevelStatus();
     }
 
+    /**
+     * load the pause interface and give the player the choice to restart or exit.
+     */
     private void showPauseMenu() {
         tickTimeline.stop();
 
@@ -298,53 +308,65 @@ public class Game {
 
         Button resume = new Button("Resume");
         Button restart = new Button("Restart");
-        Button mainMenu = new Button("Main Menu");
+        Button mainMenuButton = new Button("Main Menu");
 
         resume.setOnAction(e -> { pauseStage.close(); tickTimeline.play(); });
         restart.setOnAction(e -> { pauseStage.close(); restartLevel(); });
-        mainMenu.setOnAction(e -> { pauseStage.close(); returnToMainMenu(); });
+        mainMenuButton.setOnAction(e -> { pauseStage.close(); returnToMainMenu(); });
 
-        menu.getChildren().addAll(title, resume, restart, mainMenu);
+        menu.getChildren().addAll(title, resume, restart, mainMenuButton);
         pauseStage.setScene(new Scene(menu, 300, 300));
         pauseStage.showAndWait();
     }
 
+    /**
+     * Restart by starting a new instance of game with the same fields.
+     */
     private void restartLevel() {
         try {
             // Stop the current timeline
             tickTimeline.stop();
 
             // Create a new game instance with the same profile
-            Game newGame = new Game(stage, profile, profileNum);
+            Game newGame = new Game(stage, profile, profileNum, mainMenu);
             newGame.start();
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         }
     }
 
+    /**
+     * Go back to Main interface.
+     */
     private void returnToMainMenu() {
         try {
-            Main menu = new Main();
-            menu.start(stage);
+            mainMenu.start(stage);
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
+    /**
+     * Check status of the game via win/loss condition from level.
+     */
     private void checkLevelStatus() {
         Boolean status = level.getLevelStatus();
-
         if (status == null) {
             return;
         }
-
         tickTimeline.stop();
 
         // Save immediately when level status changes (player reached exit)
         if (status) {
-            // Add score to high score table
-            HighScoreTable highScoreTable = new HighScoreTable(profile.getLastLevel());
-            highScoreTable.addScore(profile.getPlayerName(), level.getScore());
+            // Update the profile's score for this level
+            String levelName = "Level" + profile.getLastLevel();
+            int currentScore = level.getScore();
+            int previousScore = profile.getLevelScore(levelName);
+
+            // Only update if this is a better score
+            if (currentScore > previousScore) {
+                profile.setLevelScore(levelName, currentScore);
+            }
 
             // Update profile for next level
             int nextLevel = profile.getLastLevel() + 1;
@@ -355,8 +377,7 @@ public class Game {
             }
 
             profile.setLastLevel(nextLevel);
-            Main main = new Main();
-            main.saveProfile(profileNum, profile);
+            mainMenu.saveProfile(profileNum, profile);
         }
 
         javafx.application.Platform.runLater(() -> {
@@ -368,6 +389,9 @@ public class Game {
         });
     }
 
+    /**
+     * Winning interface, which gives the option of either going back to menu or continuing to the next level.
+     */
     private void showWinScreen() {
         Stage winStage = new Stage();
         winStage.initOwner(stage);
@@ -382,36 +406,38 @@ public class Game {
         title.setStyle("-fx-font-size: 36px;");
 
         Button nextLevel = new Button("Next Level");
-        Button mainMenu = new Button("Main Menu");
+        Button mainMenuButton = new Button("Main Menu");
 
         nextLevel.setOnAction(e -> {
             winStage.close();
             loadNextLevel();
         });
 
-        mainMenu.setOnAction(e -> {
+        mainMenuButton.setOnAction(e -> {
             winStage.close();
             returnToMainMenu();
         });
 
-        menu.getChildren().addAll(title, nextLevel, mainMenu);
+        menu.getChildren().addAll(title, nextLevel, mainMenuButton);
         winStage.setScene(new Scene(menu, 300, 300));
         winStage.showAndWait();
     }
 
+    /**
+     * Load the next level by passing profile, which has a lastLevel field, within the parameters of game.
+     */
     private void loadNextLevel() {
         try {
-            Game newGame = new Game(stage, profile, profileNum);
+            Game newGame = new Game(stage, profile, profileNum, mainMenu);
             newGame.start();
         } catch (FileNotFoundException e) {
             returnToMainMenu();
         }
     }
 
-    private void saveAndReturn() {
-        returnToMainMenu();
-    }
-
+    /**
+     * Loss screen which gives the option to either exit or restart.
+     */
     private void showLoseScreen() {
         Stage loseStage = new Stage();
         loseStage.initOwner(stage);
@@ -426,19 +452,19 @@ public class Game {
         title.setStyle("-fx-font-size: 36px;");
 
         Button restart = new Button("Restart");
-        Button mainMenu = new Button("Main Menu");
+        Button mainMenuButton = new Button("Main Menu");
 
         restart.setOnAction(e -> {
             loseStage.close();
             restartLevel();
         });
 
-        mainMenu.setOnAction(e -> {
+        mainMenuButton.setOnAction(e -> {
             loseStage.close();
             returnToMainMenu();
         });
 
-        menu.getChildren().addAll(title, restart, mainMenu);
+        menu.getChildren().addAll(title, restart, mainMenuButton);
         loseStage.setScene(new Scene(menu, 300, 300));
         loseStage.showAndWait();
     }

@@ -5,7 +5,7 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 
 /**
- * Abstract base class for all entities in the game
+ * Abstract base class for all entities in the game.
  */
 public abstract class Entity implements Movable {
     protected Coord position;
@@ -13,10 +13,12 @@ public abstract class Entity implements Movable {
     protected Direction currentDirection;
 
     /**
-     * Constructor for Entity
+     * Constructor for Entity.
+     *
      * @param x Initial x position on the grid
      * @param y Initial y position on the grid
      * @param imagePath Path to the entity's image
+     * @param direction current direction entity is facing.
      */
     public Entity(int x, int y, String imagePath, Direction direction) {
         this.position = new Coord(x, y);
@@ -26,6 +28,7 @@ public abstract class Entity implements Movable {
 
     /**
      * Get the entity's position
+     *
      * @return Coord object representing position
      */
     public Coord getPosition() {
@@ -50,7 +53,8 @@ public abstract class Entity implements Movable {
     }
 
     /**
-     * Set the entity's current direction
+     * Set the entity's current direction.
+     *
      * @param direction The new direction
      */
     @Override
@@ -59,7 +63,8 @@ public abstract class Entity implements Movable {
     }
 
     /**
-     * Draw the entity on the canvas
+     * Draw the entity on the canvas.
+     *
      * @param gc GraphicsContext to draw on
      * @param cellWidth Width of each grid cell in pixels
      * @param cellHeight Height of each grid cell in pixels
@@ -68,6 +73,11 @@ public abstract class Entity implements Movable {
         gc.drawImage(image, position.getX() * cellWidth, position.getY() * cellHeight);
     }
 
+    /**
+     * Sets image.
+     *
+     * @param image the image
+     */
     public void setImage(Image image) {
         this.image = image;
     }

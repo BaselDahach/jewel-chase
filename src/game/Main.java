@@ -17,14 +17,31 @@ import javafx.stage.Stage;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.PrintWriter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
+/**
+ * JavaFX Main menu layout that navigates through the save profiles and handles initialising the game
+ */
 public class Main extends Application {
+    private List<SaveProfile> allProfiles;
 
+    /**
+     * Setups the main menu stage, and gives the 3 options of either starting the game, booting up the high
+     * score table, or exiting.
+     *
+     * @param stage the primary stage for this application, onto which
+     * the application scene can be set.
+     * Applications may create other stages, if needed, but they will not be
+     * primary stages.
+     */
     @Override
     public void start(Stage stage) {
+        // Load all profiles at startup
+        loadAllProfiles();
+
         VBox root = new VBox(20);
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(50));
@@ -67,6 +84,33 @@ public class Main extends Application {
     }
 
     /**
+     * Load all profiles into memory
+     */
+    private void loadAllProfiles() {
+        allProfiles = new ArrayList<>();
+        for (int i = 1; i <= 10; i++) {
+            allProfiles.add(loadProfile(i));
+        }
+    }
+
+    /**
+     * Get all profiles
+     */
+    public List<SaveProfile> getAllProfiles() {
+        return new ArrayList<>(allProfiles);
+    }
+
+    /**
+     * Get a specific profile by number (1-indexed)
+     */
+    public SaveProfile getProfile(int profileNum) {
+        if (profileNum >= 1 && profileNum <= allProfiles.size()) {
+            return allProfiles.get(profileNum - 1);
+        }
+        return new SaveProfile("Player" + profileNum, 1);
+    }
+
+    /**
      * Shows the profile selection screen
      */
     private void showProfileSelection(Stage stage) {
@@ -80,7 +124,7 @@ public class Main extends Application {
 
         for (int i = 1; i <= 10; i++) {
             int profileNum = i;
-            SaveProfile profile = loadProfile(profileNum);
+            SaveProfile profile = getProfile(profileNum);
             Button profileButton = new Button("Profile " + i + ": " + profile.getPlayerName());
             profileButton.setOnAction(e -> selectProfile(stage, profileNum));
             root.getChildren().add(profileButton);
@@ -97,7 +141,7 @@ public class Main extends Application {
      * Handles profile selection - prompts for name if new profile
      */
     private void selectProfile(Stage stage, int profileNum) {
-        SaveProfile profile = loadProfile(profileNum);
+        SaveProfile profile = getProfile(profileNum);
 
         // Check if this is a new profile (default name)
         if (profile.getPlayerName().equals("Player" + profileNum)) {
@@ -132,6 +176,8 @@ public class Main extends Application {
             }
             SaveProfile profile = new SaveProfile(name, 1);
             saveProfile(profileNum, profile);
+            // Update in-memory list
+            allProfiles.set(profileNum - 1, profile);
             launchGame(stage, profile, profileNum);
         });
 
@@ -192,6 +238,11 @@ public class Main extends Application {
             for (Map.Entry<String, Integer> entry : profile.getLevelScores().entrySet()) {
                 out.println(entry.getKey() + " " + entry.getValue());
             }
+
+            // Update in-memory list
+            if (num >= 1 && num <= allProfiles.size()) {
+                allProfiles.set(num - 1, profile);
+            }
         } catch (Exception ignored) {}
     }
 
@@ -243,17 +294,19 @@ public class Main extends Application {
         title.setFont(Font.font("Arial", FontWeight.BOLD, 28));
         root.getChildren().add(title);
 
-        HighScoreTable highScoreTable = new HighScoreTable(levelNum);
-        List<HighScoreTable.ScoreEntry> scores = highScoreTable.getScores();
+        HighScoreTable highScoreTable = new HighScoreTable(levelNum, allProfiles);
+        List<SaveProfile> topProfiles = highScoreTable.getTopProfiles();
+        String levelKey = "Level" + levelNum;
 
-        if (scores.isEmpty()) {
+        if (topProfiles.isEmpty()) {
             Text noScores = new Text("No scores yet!");
             noScores.setFont(Font.font("Arial", 16));
             root.getChildren().add(noScores);
         } else {
-            for (int i = 0; i < scores.size(); i++) {
-                HighScoreTable.ScoreEntry entry = scores.get(i);
-                Text scoreText = new Text((i + 1) + ". " + entry.getPlayerName() + " - " + entry.getScore());
+            for (int i = 0; i < topProfiles.size(); i++) {
+                SaveProfile profile = topProfiles.get(i);
+                Text scoreText = new Text((i + 1) + ". " + profile.getPlayerName() +
+                        " - " + profile.getLevelScore(levelKey));
                 scoreText.setFont(Font.font("Arial", 16));
                 root.getChildren().add(scoreText);
             }
@@ -271,13 +324,16 @@ public class Main extends Application {
      */
     private void launchGame(Stage stage, SaveProfile profile, int profileNum) {
         try {
-            Game game = new Game(stage, profile, profileNum);
+            Game game = new Game(stage, profile, profileNum, this);
             game.start();
         } catch (FileNotFoundException e) {
             throw new RuntimeException(e);
         }
     }
 
+    /**
+     * Launch the main menu.
+     */
     public static void main(String[] args) {
         launch();
     }
