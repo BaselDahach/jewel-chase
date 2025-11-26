@@ -13,7 +13,7 @@ public class Player extends GroundMover {
      * @param direction current direction Player is facing.
      */
     public Player(int x, int y, Direction direction) {
-        super(x, y, "/assets/player/playerRight.png", direction);
+        super(x, y, "/assets/player/playerRIGHT.png", direction);
     }
 
     /**

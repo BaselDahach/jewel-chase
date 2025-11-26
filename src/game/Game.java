@@ -1,6 +1,7 @@
 package game;
 
 import game.entities.AI;
+import game.entities.Direction;
 import game.entities.Entity;
 import game.level.*;
 import game.entities.Player;
@@ -108,22 +109,22 @@ public class Game {
         if (!keyLock) {
             switch (event.getCode()) {
                 case RIGHT:
-                    player.setImage(new Image("/assets/player/playerRight.png"));
+                    player.setCurrentDirection(Direction.RIGHT);
                     directionX = 1;
                     keyLock = true;
                     break;
                 case LEFT:
-                    player.setImage(new Image("/assets/player/playerLeft.png"));
+                    player.setCurrentDirection(Direction.LEFT);
                     directionX = -1;
                     keyLock = true;
                     break;
                 case UP:
-                    player.setImage(new Image("/assets/player/playerUp.png"));
+                    player.setCurrentDirection(Direction.UP);
                     directionY = -1;
                     keyLock = true;
                     break;
                 case DOWN:
-                    player.setImage(new Image("/assets/player/playerDown.png"));
+                    player.setCurrentDirection(Direction.DOWN);
                     directionY = 1;
                     keyLock = true;
                     break;
