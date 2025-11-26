@@ -1,5 +1,6 @@
 package game.level;
 
+import game.entities.Entity;
 import game.entities.GroundMover;
 import game.entities.Player;
 import game.items.Collectable;
@@ -11,7 +12,7 @@ import game.items.Item;
 public class Tile {
     private Item item;
     private Colour[] colours = new Colour[4];
-    private GroundMover occupant;
+    private Entity occupant;
 
     /**
      * Constructor for the Tile class
@@ -71,11 +72,11 @@ public class Tile {
         return value;
     }
 
-    public GroundMover getOccupant() {
+    public Entity getOccupant() {
         return occupant;
     }
 
-    public void setOccupant(GroundMover occupant) {
+    public void setOccupant(Entity occupant) {
         this.occupant = occupant;
     }
 }

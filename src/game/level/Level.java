@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Scanner;
 
 import game.entities.*;
@@ -207,6 +208,16 @@ public class Level {
         Tile oldTile = BOARD[groundMover.getPosition().getY()][groundMover.getPosition().getX()];
         Tile targetTile = BOARD[validPos.getY()][validPos.getX()];
         Item item = targetTile.getItem();
+        Entity occupant = targetTile.getOccupant();
+
+        //check for occupying entity
+        if (targetTile.getOccupant() != null) {
+            if (occupant instanceof FlyingAssassin) {
+                this.getEntities().remove(groundMover);
+            }
+            return;
+
+        }
 
         if (item instanceof Gate || item instanceof Bomb) {
             return; // Blocked by gate or bomb

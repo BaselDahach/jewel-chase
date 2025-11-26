@@ -22,11 +22,6 @@ public class FlyingAssassin extends Entity implements AI {
      */
     @Override
     public void updateAI(Level level) {
-        // Check kill
-        Tile[][] board = level.getBOARD();
-        if (board[getPosition().getY()][getPosition().getX()].getOccupant() != null) {
-            level.getEntities().remove(board[getPosition().getY()][getPosition().getX()].getOccupant());
-        }
         // Direction x and y, 0 = no movement
         int dx = 0;
         int dy = 0;
@@ -52,13 +47,23 @@ public class FlyingAssassin extends Entity implements AI {
             dy = -dy;
         }
 
-
-
         // Update image
         setImage(new Image("/assets/flying-assassin/Flying_AssassinResize" + getCurrentDirection() + ".png"));
+
+        Tile[][] board = level.getBOARD();
         // Now set positions + direction movement
+        // adjusted so it also occupies a tile
+        board[getPosition().getY()][getPosition().getX()].setOccupant(null);
         position.setX(position.getX() + dx);
         position.setY(position.getY() + dy);
+        board[getPosition().getY()][getPosition().getX()].setOccupant(this);
+
+
+
+        // Check kill
+        if (board[getPosition().getY()][getPosition().getX()].getOccupant() != null) {
+            level.getEntities().remove(board[getPosition().getY()][getPosition().getX()].getOccupant());
+        }
 
 
     }
