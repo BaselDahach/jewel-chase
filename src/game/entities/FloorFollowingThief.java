@@ -8,10 +8,8 @@ import game.items.Item;
  */
 public class FloorFollowingThief extends GroundMover implements AI {
     private Colour colour;
-
     /**
      * Constructs a FloorFollowingThief at the specified position
-     *
      * @param x The x-coordinate of the starting position
      * @param y The y-coordinate of the starting position
      * @param direction The initial direction the thief is facing
@@ -23,103 +21,70 @@ public class FloorFollowingThief extends GroundMover implements AI {
         this.currentDirection = direction;
     }
 
-    /**
-     * Updates the thief's AI behavior based on the left-hand wall following rule
-     *
-     * @param level The current level state
-     */
     @Override
     public void updateAI(Level level) {
-        Direction leftTurn = getLeftDirection(currentDirection);
-        Direction forward = currentDirection;
-        Direction rightTurn = getRightDirection(currentDirection);
-        Direction backward = getBackwardDirection(currentDirection);
-
-    }
-
-    /**
-     * Checks if movement in the specified direction is valid.
-     *
-     * @param level The current level
-     * @param direction The direction to check for movement
-     * @return true if movement in the direction is valid, false otherwise
-     */
-    private boolean isMovementValid(Level level, Direction direction){
-        int directionX = 0;
-        int directionY = 0;
-        switch (direction){
-            case UP: directionY = -1; break;
-            case DOWN: directionY = 1; break;
-            case LEFT: directionX = -1; break;
-            case RIGHT: directionX = 1; break;
+        Direction[] leftHandRuleOrder = getLeftHandRuleOrder(); // figures out which directions to try
+        for(Direction dir : leftHandRuleOrder) { //tries each direction in the order they should be attempted
+            if (canMoveInDirection(level, dir)) { // checks if movement is possible
+                moveInDirection(level, dir); //executes the movement
+                currentDirection = dir;//updates the direction of thief
+                break; //stops searching after a valid move is found
+            }
         }
-        Coord targetPos = new Coord(position.getX() + directionX, position.getY() + directionY);
-        return level.getValidCoord(position, targetPos) != null;
     }
-
-    /**
-     * Gets the direction to the left of the current direction.
-     *
-     * @param direction The current direction
-     * @return The direction to the left
-     */
-    private Direction getLeftDirection(Direction direction){
-        switch (direction){
-            case UP: return Direction.LEFT;
-            case DOWN: return Direction.RIGHT;
-            case LEFT: return Direction.DOWN;
-            case RIGHT: return Direction.UP;
+    private Direction[] getLeftHandRuleOrder() { //ensures thief always keeps to the left
+        switch (currentDirection) {
+            case UP:    return new Direction[]{Direction.LEFT, Direction.UP, Direction.RIGHT, Direction.DOWN};
+            case RIGHT: return new Direction[]{Direction.UP, Direction.RIGHT, Direction.DOWN, Direction.LEFT};
+            case DOWN:  return new Direction[]{Direction.RIGHT, Direction.DOWN, Direction.LEFT, Direction.UP};
+            case LEFT:  return new Direction[]{Direction.DOWN, Direction.LEFT, Direction.UP, Direction.RIGHT};
+            default:    return new Direction[]{currentDirection};
         }
-        return direction;
+    }
+    private Coord calculateStep(Direction direction) {
+        return switch (direction) {
+            case UP -> new Coord(0, -1); //Moves up so y decreases
+            case DOWN -> new Coord(0, 1); //Moves down so y increases
+            case LEFT -> new Coord(-1, 0);//Moves left so x decreases
+            case RIGHT -> new Coord(1, 0); //Moves right so x increases
+        };
+    }
+    private boolean canMoveInDirection(Level level, Direction direction) { //checks if thief can move in a specific direction
+        Coord step = calculateStep(direction); //we get the coords of the direction and it gets stored in step
+        Coord targetPos = new Coord(getPosition().getX() + step.getX(), getPosition().getY() + step.getY());
+        Coord nextPosition = level.getValidCoord(getPosition(), targetPos); //finds where we would end up if we moved
+
+        if (nextPosition == null) return false; //can't move off the board
+
+        Tile nextTile = level.getBOARD()[nextPosition.getY()][nextPosition.getX()]; //accesses the next tile from the game board
+        return nextTile.hasCommonColour(new Colour[]{colour}); //checks if the tile has the right colour
     }
 
-    /**
-     * Gets the direction to the right of the current direction.
-     *
-     * @param direction The current direction
-     * @return The direction to the right
-     */
-    private Direction getRightDirection(Direction direction){
-        switch (direction){
-            case UP: return Direction.RIGHT;
-            case DOWN: return Direction.LEFT;
-            case LEFT: return Direction.UP;
-            case RIGHT: return Direction.DOWN;
+    private void moveInDirection(Level level, Direction direction) {
+        Coord step = calculateStep(direction); //step contains how much to change x and y since calculateStep calls the direction
+        Coord targetPos = new Coord(getPosition().getX() + step.getX(), getPosition().getY() + step.getY());
+        Coord nextPosition = level.getValidCoord(getPosition(), targetPos); //finds a valid destination and uses colour matching and nextPosition ends up with coords of where we can move.
+
+        if (nextPosition != null) {
+            updatePosition(level, nextPosition); //moves
         }
-        return direction;
     }
 
-    /**
-     * Gets the direction opposite to the current direction.
-     *
-     * @param direction The current direction
-     * @return The opposite direction
-     */
-    private Direction getBackwardDirection(Direction direction){
-        switch (direction){
-            case UP: return Direction.DOWN;
-            case DOWN: return Direction.UP;
-            case LEFT: return Direction.RIGHT;
-            case RIGHT: return Direction.LEFT;
+    private void updatePosition(Level level, Coord newPosition) {
+        level.getBOARD()[getPosition().getY()][getPosition().getX()].setOccupant(null); //leaves the old tiles
+        setPosition(newPosition); //Updates the coords
+        Tile newTile = level.getBOARD()[getPosition().getY()][getPosition().getX()];
+        newTile.setOccupant(this); //Occupies new tile
+
+        if (newTile.hasItem()) {
+            newTile.removeItem();
         }
-        return direction;
     }
-
     /**
-     * Gets the color that this thief follows.
-     *
+     * Gets the color that this thief follows
      * @return The color assigned to this thief
      */
     public Colour getColour() {
         return colour;
-    }
-
-    /**
-     * Handles interaction with items (to be implemented).
-     *
-     * @param item The item to interact with
-     */
-    public void interactWithItem(Item item){
-
     }
 }
