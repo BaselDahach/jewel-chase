@@ -183,6 +183,8 @@ public class Level {
 
     /**
      * Move a ground mover (player or thief) and handle item collection.
+     * @param groundMover Ground moving entity to move
+     * @param newPos position Entity wishes to move to
      */
     public void moveGroundMover(GroundMover groundMover, Coord newPos) {
         Coord currentPos = groundMover.getPosition();
@@ -224,6 +226,8 @@ public class Level {
 
     /**
      * Handle interaction between entity and items on a tile
+     * @param entity Entity picking up the item
+     * @param tile Tile with item to be collected
      */
     private void handleItemInteraction(GroundMover entity, Tile tile) {
         Item item = tile.getItem();
@@ -237,6 +241,8 @@ public class Level {
 
     /**
      * Handle player collecting items
+     * @param item Collectible item type
+     * @param tile tile containing the item
      */
     private void handlePlayerCollection(Item item, Tile tile) {
         if (item instanceof Jewel) {
@@ -252,6 +258,8 @@ public class Level {
 
     /**
      * Handle thief collecting items
+     * @param item Collectible item type
+     * @param tile tile containing the item
      */
     private void handleThiefCollection(Item item, Tile tile) {
         if (item instanceof Clock) {
@@ -265,6 +273,7 @@ public class Level {
 
     /**
      * Remove all gates of a specific type from the board
+     * @param gateType Gate colour to be removed (0 or 1)
      */
     private void removeGatesOfType(int gateType) {
         for (int y = 0; y < BOARD.length; y++) {
@@ -295,7 +304,6 @@ public class Level {
 
     /**
      * Trigger all neighboring bombs each time a GroundMover commits a move
-     *
      * @param pos of player
      */
     private void triggerNeighboringBombs(Coord pos) {
@@ -316,7 +324,6 @@ public class Level {
 
     /**
      * Remove all items in horizontal and vertical range, trigger any bombs in the way too.
-     *
      * @param bombPos Position of bomb
      */
     private void detonateBomb(Coord bombPos) {
