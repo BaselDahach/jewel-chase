@@ -27,13 +27,12 @@ import javafx.scene.paint.Color;
 import javafx.scene.control.Label;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.util.List;
 
 /**
- * Game program that builds GUI, and collaborates with level to draw and update game based on entity and user input.
+ * Game program that builds GUI,
+ * Collaborates with level to draw and update game based on entity and user input.
  */
 public class Game {
 
@@ -68,6 +67,13 @@ public class Game {
     // Timeline which will cause tick method to be called periodically.
     private Timeline tickTimeline;
 
+    /**
+     * Constructor for game.
+     * @param stage Level to be drawn
+     * @param profile User profile selected
+     * @param profileNum Profile numbering
+     * @param mainMenu Main menu to return to
+     */
     public Game(Stage stage, SaveProfile profile, int profileNum, Main mainMenu) {
         this.stage = stage;
         this.profile = profile;
@@ -75,7 +81,10 @@ public class Game {
         this.mainMenu = mainMenu;
     }
 
-    // START GAME
+    /**
+     * Starts the game
+     * @throws FileNotFoundException level file not found
+     */
     public void start() throws FileNotFoundException {
         tileImage = new Image("/assets/tile.png");
         level = new Level(profile.toString());
@@ -99,7 +108,6 @@ public class Game {
 
     /**
      * process the keys being pressed by the player and turn it to movement logic.
-     *
      * @param event of button presses
      */
     public void processKeyEvent(KeyEvent event) {
@@ -157,7 +165,6 @@ public class Game {
 
     /**
      * Create the GUI.
-     *
      * @return The panel that contains the created GUI.
      */
     private Pane buildGUI() {
@@ -165,7 +172,7 @@ public class Game {
         BorderPane root = new BorderPane();
 
         // Create the canvas that we will draw on.
-        // We store this as a gloabl variable so other methods can access it.
+        // We store this as a global variable so other methods can access it.
         canvas = new Canvas();
         root.setCenter(canvas);
 
@@ -269,7 +276,6 @@ public class Game {
 
     /**
      * Get the hue value for a color (range -1.0 to 1.0)
-     *
      * @param c The color enum
      * @return Hue value
      */
