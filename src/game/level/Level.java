@@ -169,9 +169,10 @@ public class Level {
             targetX += directionX;
             targetY += directionY;
 
-            // Wrap around by adding width and height to our target cords, to ensure that modulo will be positive
-            targetX = (targetX + boardWidth) % boardWidth;
-            targetY = (targetY + boardHeight) % boardHeight;
+            // Prevent walking off edge
+            if (targetX >= boardWidth  || targetX < 0 || targetY >= boardHeight || targetY < 0) {
+                return null;
+            }
 
             // check if the target tile shares a common colour before finally moving
             if (BOARD[targetY][targetX].hasCommonColour(targetColours)) {

@@ -11,7 +11,7 @@ import game.items.Item;
  */
 public class Tile {
     private Item item;
-    private Colour[] colours = new Colour[4];
+    private Colour[] colours;
     private Entity occupant;
 
     /**

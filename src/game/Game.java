@@ -308,7 +308,8 @@ public class Game {
         level.decrementTime();
 
         // Update all AI entities
-        for (Entity entity : level.getEntities()) {
+        for (int i = level.getEntities().size() - 1; i >= 0; i--) {
+            Entity entity = level.getEntities().get(i);
             if (entity instanceof AI) {
                 ((AI) entity).updateAI(level);
             }
