@@ -27,5 +27,5 @@ Door 13 9
 Door 13 0
 player 0 7 RIGHT
 FlyingAssassin 5 0 DOWN
-FloorFollowingThief 3 4 UP RED
+FloorFollowingThief 0 4 UP RED
 SmartThief 7 6 LEFT

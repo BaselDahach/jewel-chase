@@ -138,9 +138,13 @@ public class Level {
      * @param targetPos Intended target position
      * @return Coord of the next valid position, or null if none found
      */
-    public Coord getValidCoord(Coord currentPos, Coord targetPos) {
+    public Coord getValidCoord(Coord currentPos, Coord targetPos, GroundMover groundMover) {
         Tile currentTile = BOARD[currentPos.getY()][currentPos.getX()];
         Colour[] currentColours = currentTile.getColours();
+        if (groundMover instanceof FloorFollowingThief) {
+            currentColours = new Colour[]{((FloorFollowingThief) groundMover).getCOLOUR()};
+        }
+
         int directionX = targetPos.getX() - currentPos.getX();
         int directionY = targetPos.getY() - currentPos.getY();
 
@@ -189,7 +193,7 @@ public class Level {
      */
     public void moveGroundMover(GroundMover groundMover, Coord newPos) {
         Coord currentPos = groundMover.getPosition();
-        Coord validPos = getValidCoord(currentPos, newPos);
+        Coord validPos = getValidCoord(currentPos, newPos, groundMover);
         if (validPos == null) {
             return; // No valid move found
         }

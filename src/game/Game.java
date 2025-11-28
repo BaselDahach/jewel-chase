@@ -144,6 +144,7 @@ public class Game {
             }
         }
 
+        player.setImage(new Image("/assets/player/player" + player.getCurrentDirection() + ".png"));
         if (directionX != 0 || directionY != 0) {
             Coord newPosition = new Coord(
                     player.getPosition().getX() + directionX,
