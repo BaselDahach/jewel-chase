@@ -3,7 +3,7 @@ package game;
 import java.util.*;
 
 /**
- * Manages high scores for each level by reading from all player profiles
+ * Manages high scores for each level by reading from all player profiles.
  */
 public class HighScoreTable {
     private static final int MAX_SCORES = 10;
@@ -11,6 +11,11 @@ public class HighScoreTable {
     private int levelNumber;
     private List<SaveProfile> topProfiles;
 
+    /**
+     * Constructor for Highscore table.
+     * @param levelNumber Level receiving the scores
+     * @param allProfiles list of user profiles
+     */
     public HighScoreTable(int levelNumber, List<SaveProfile> allProfiles) {
         this.levelNumber = levelNumber;
         this.topProfiles = new ArrayList<>();
@@ -18,7 +23,8 @@ public class HighScoreTable {
     }
 
     /**
-     * Load scores from all player profiles
+     * Load scores from all player profiles.
+     * @param allProfiles list of profiles
      */
     private void loadScoresFromProfiles(List<SaveProfile> allProfiles) {
         String levelKey = "Level" + levelNumber;
@@ -35,7 +41,8 @@ public class HighScoreTable {
 
         // Sort by score for this level (highest first) and keep only top 10
         topProfiles.sort((a, b) ->
-                Integer.compare(b.getLevelScore(levelKey), a.getLevelScore(levelKey))
+                Integer.compare(b.getLevelScore(levelKey),
+                        a.getLevelScore(levelKey))
         );
 
         if (topProfiles.size() > MAX_SCORES) {
@@ -44,14 +51,16 @@ public class HighScoreTable {
     }
 
     /**
-     * Get the list of top profiles
+     * Get the list of top profiles.
+     * @return list of profiles
      */
     public List<SaveProfile> getTopProfiles() {
         return new ArrayList<>(topProfiles);
     }
 
     /**
-     * Get the level number this table is for
+     * Get the level number this table is for.
+     * @return level number
      */
     public int getLevelNumber() {
         return levelNumber;
