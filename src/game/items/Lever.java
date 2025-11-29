@@ -8,8 +8,10 @@ import javafx.scene.image.Image;
  * Levers are collectable items that affect gate objects in the level
  */
 public class Lever extends Collectable {
-    private static final String RED_LEVER_IMAGE = "/assets/lever-gate/Lever_Red.png";
-    private static final String GREEN_LEVER_IMAGE = "/assets/lever-gate/Lever_Green.png";
+    private static final String RED_LEVER_IMAGE =
+            "/assets/lever-gate/Lever_Red.png";
+    private static final String GREEN_LEVER_IMAGE =
+            "/assets/lever-gate/Lever_Green.png";
 
     private Lever(Image icon, Coord position, int leverType) {
         super(icon, position, leverType);

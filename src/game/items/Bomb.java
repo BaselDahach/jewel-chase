@@ -4,7 +4,7 @@ import javafx.scene.image.Image;
 import game.level.Coord;
 
 /**
- * Bomb that explodes when triggered
+ * Bomb that explodes when triggered.
  */
 public class Bomb extends UnCollectable {
 
@@ -13,16 +13,17 @@ public class Bomb extends UnCollectable {
     private int countdown;
 
     /**
-     * Constructs a Bomb at the specified position
+     * Constructs a Bomb at the specified position.
      * @param position The coordinate position of the bomb
      */
     public Bomb(Coord position) {
-        super(new Image("/assets/bomb/Bomb_Unarmed.png"), position, COUNTDOWN_TIME);
+        super(new Image("/assets/bomb/Bomb_Unarmed.png"),
+                position, COUNTDOWN_TIME);
         this.countdown = COUNTDOWN_TIME;
     }
 
     /**
-     * Updates the bomb's countdown timer when called each game tick
+     * Updates the bomb's countdown timer when called each game tick.
      * Decrements the countdown if the bomb is armed and countdown is active
      */
     public void tick() {
@@ -33,7 +34,7 @@ public class Bomb extends UnCollectable {
     }
 
     /**
-     * Updates the bomb's visual representation based on its current state
+     * Updates the bomb's visual representation based on its current state.
      * Shows different images for unarmed, countdown stages, and explosion
      */
     private void updateImage() {
@@ -58,7 +59,7 @@ public class Bomb extends UnCollectable {
     }
 
     /**
-     * Handles interaction when an entity triggers the bomb
+     * Handles interaction when an entity triggers the bomb.
      * Arms the bomb and starts the countdown sequence
      * @return false indicating the bomb blocks movement like a gate
      */
@@ -70,7 +71,7 @@ public class Bomb extends UnCollectable {
     }
 
     /**
-     * Checks if the bomb is currently armed and counting down
+     * Checks if the bomb is currently armed and counting down.
      * @return true if the bomb is armed, false otherwise
      */
     public boolean isArmed() {
@@ -78,7 +79,7 @@ public class Bomb extends UnCollectable {
     }
 
     /**
-     * Gets the current countdown value of the bomb
+     * Gets the current countdown value of the bomb.
      * @return The remaining countdown ticks before explosion
      */
     public int getCountdown() {

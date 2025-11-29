@@ -5,7 +5,7 @@ import javafx.scene.image.Image;
 import java.util.Map;
 
 /**
- * Represents jewels that can be collected by GroundMovers with score values depending on jewel
+ * Represents jewels that can be collected by GroundMovers with score values depending on jewel.
  */
 public class Jewel extends Collectable {
     private static final Map<String, Integer> JEWEL_SCORES = Map.of(
@@ -16,7 +16,7 @@ public class Jewel extends Collectable {
     );
 
     /**
-     * Map containing image paths for each jewel type
+     * Map containing image paths for each jewel type.
      */
     private static final Map<String, String> JEWEL_IMAGE_PATHS = Map.of(
             "SilverCoin", "/assets/jewel/SilverCoin.png",
@@ -26,7 +26,7 @@ public class Jewel extends Collectable {
     );
 
     /**
-     * Private constructor - can only be called from createFromName()
+     * Private constructor - can only be called from createFromName().
      * @param icon The image icon for the jewel
      * @param position The coordinate position of the jewel
      * @param score The score value provided when collected
@@ -36,7 +36,7 @@ public class Jewel extends Collectable {
     }
 
     /**
-     * Factory method to create a jewel based on the name read from file
+     * Factory method to create a jewel based on the name read from file.
      * @param name The jewel type name (e.g., "SilverCoin")
      * @param position The position on the board
      * @return A new Jewel instance, or null if the name doesn't match

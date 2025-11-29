@@ -4,7 +4,7 @@ import javafx.scene.image.Image;
 import game.level.Coord;
 
 /**
- * Abstract class that represents items held by tiles
+ * Abstract class that represents items held by tiles.
  */
 public abstract class Item {
     protected Image icon;
@@ -12,7 +12,7 @@ public abstract class Item {
     protected int value;
 
     /**
-     * Constructs an Item with the specified properties
+     * Constructs an Item with the specified properties.
      * @param icon The image icon representing the item
      * @param position The coordinate position on the game board
      * @param value The value or type identifier for the item
@@ -24,20 +24,26 @@ public abstract class Item {
     }
 
     /**
-     * Gets the image icon of this item
+     * Gets the image icon of this item.
      * @return The Image object representing this item
      */
-    public Image getIcon() { return icon; }
+    public Image getIcon() {
+        return icon;
+    }
 
     /**
-     * Gets the value of this item
+     * Gets the value of this item.
      * @return The value or type identifier for this item
      */
-    public int getValue() { return value; }
+    public int getValue() {
+        return value;
+    }
 
     /**
-     * Gets the coordinate position of this item
+     * Gets the coordinate position of this item.
      * @return The Coord object representing this item's position
      */
-    public Coord getCoord() { return position; }
+    public Coord getCoord() {
+        return position;
+    }
 }

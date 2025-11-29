@@ -1,6 +1,6 @@
 package game.level;
 
-/**
+/**.
  * Represents a coordinate position on the game board
  */
 public class Coord {
@@ -8,7 +8,7 @@ public class Coord {
     private int y;
 
     /**
-     * Constructor for Coord class
+     * Constructor for Coord class.
      * @param x The x coordinate
      * @param y The y coordinate
      */
@@ -18,7 +18,7 @@ public class Coord {
     }
 
     /**
-     * Get the x coordinate
+     * Get the x coordinate.
      * @return x coordinate
      */
     public int getX() {
@@ -26,7 +26,7 @@ public class Coord {
     }
 
     /**
-     * Get the y coordinate
+     * Get the y coordinate.
      * @return y coordinate
      */
     public int getY() {
@@ -34,7 +34,7 @@ public class Coord {
     }
 
     /**
-     * Set the x coordinate
+     * Set the x coordinate.
      * @param x The new x coordinate
      */
     public void setX(int x) {
@@ -42,7 +42,7 @@ public class Coord {
     }
 
     /**
-     * Set the y coordinate
+     * Set the y coordinate.
      * @param y The new y coordinate
      */
     public void setY(int y) {
@@ -50,7 +50,7 @@ public class Coord {
     }
 
     /**
-     * Set both coordinates
+     * Set both coordinates.
      * @param x The new x coordinate
      * @param y The new y coordinate
      */

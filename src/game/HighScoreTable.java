@@ -12,7 +12,7 @@ public class HighScoreTable {
     private List<SaveProfile> topProfiles;
 
     /**
-     * Constructor for Highscore table.
+     * Constructor for High score table.
      * @param levelNumber Level receiving the scores
      * @param allProfiles list of user profiles
      */

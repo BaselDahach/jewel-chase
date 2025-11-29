@@ -7,7 +7,7 @@ import game.items.Collectable;
 import game.items.Item;
 
 /**
- * Stores items and can be occupied by Entities, holding logic for interactions between them
+ * Stores items and can be occupied by Entities, holding logic for interactions between them.
  */
 public class Tile {
     private Item item;
@@ -15,7 +15,7 @@ public class Tile {
     private Entity occupant;
 
     /**
-     * Constructor for the Tile class
+     * Constructor for the Tile class.
      * @param item Item stored on the tile
      * @param colours Array of colours used to build up a tile
      */
@@ -25,7 +25,7 @@ public class Tile {
     }
 
     /**
-     * Check if this tile shares at least one color with another set of colors
+     * Check if this tile shares at least one color with another set of colors.
      * @param otherColours The colors to compare with
      * @return true if at least one color matches, false otherwise
      */
@@ -42,18 +42,43 @@ public class Tile {
     }
 
     /**
-     * returns the colours array of the tile
+     * returns the colours array of the tile.
      * @return colours
      */
-    public Colour[] getColours() { return colours; }
+    public Colour[] getColours() {
+        return colours;
+    }
 
-    public Item getItem() { return item; };
+    /**
+     * Gets item.
+     * @return item
+     */
+    public Item getItem() {
+        return item;
+    };
 
-    public void setItem(Item item) { this.item = item; }
+    /**
+     * sets item.
+     * @param item value to change to
+     */
+    public void setItem(Item item) {
+        this.item = item;
+    }
 
-    public void removeItem() { this.item = null; }
+    /**
+     * removes item on tile.
+     */
+    public void removeItem() {
+        this.item = null;
+    }
 
-    public boolean hasItem() { return item != null; }
+    /**
+     * Checks if the tile has an item.
+     * @return Bool for if there is an item
+     */
+    public boolean hasItem() {
+        return item != null;
+    }
 
     /**
      * Handle collection by any entity.
@@ -62,7 +87,9 @@ public class Tile {
      * @return score value if Player collected, else null
      */
     public int collectItem(GroundMover collector) {
-        if (item == null) return 0;
+        if (item == null) {
+            return 0;
+        }
 
         int value = 0;
         if (collector instanceof Player && item instanceof Collectable cItem) {
@@ -72,10 +99,19 @@ public class Tile {
         return value;
     }
 
+    /**
+     * Gets occupying entity.
+     * @return entity on the tile
+     */
     public Entity getOccupant() {
         return occupant;
     }
 
+
+    /**
+     * Sets tiles occupant.
+     * @param occupant new occupant
+     */
     public void setOccupant(Entity occupant) {
         this.occupant = occupant;
     }
