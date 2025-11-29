@@ -11,6 +11,7 @@ import game.level.Tile;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.event.Event;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
@@ -31,40 +32,56 @@ import java.io.File;
 import java.io.FileNotFoundException;
 
 /**
- * Game program that builds GUI,
- * Collaborates with level to draw and update game based on entity and user input.
+ * Game program that builds GUI.
+ * Collaborates with level to draw and update game.
+ * Based on entity and user input.
  */
 public class Game {
 
+    /** width and height of window. */
     private static final int WINDOW_WIDTH = 800;
     private static final int WINDOW_HEIGHT = 550;
 
-    // The width and height (in pixels) of each cell that makes up the game.
+    /** The width and height (in pixels) of each cell that makes up the game. */
     private static final int GRID_CELL_WIDTH = 50;
     private static final int GRID_CELL_HEIGHT = 50;
 
-    // The canvas and stage in the GUI. This needs to be a global variable
-    private Stage stage;
+    /** Padding size for GUI. */
+    private static final int PADDING = 10;
+    /** spacing size. */
+    private static final int SPACING = 10;
+
+    /** The canvas and stage in the GUI. This needs to be a global variable. */
+    private final Stage stage;
     private Canvas canvas;
 
-    // Keyboard variable
+    /** Tick length. */
+    private static final int TICK = 1000;
+    /** Win/loss Screen. */
+    private static final int POPUP_VBOX = 20;
+    /** Win/loss Screen. */
+    private static final int POPUP_INSET = 50;
+    /** Win/loss Screen. */
+    private static final int POPUP_XY = 300;
+
+    /** Keyboard variable. */
     private boolean keyLock = false;
 
-    // GAME variables
+    /** GAME variables. */
     private Level level;
     private Label scoreLabel;
     private Label timeLabel;
-    private SaveProfile profile;
-    private int profileNum;
-    private Main mainMenu;
+    private final SaveProfile profile;
+    private final int profileNum;
+    private final Main mainMenu;
 
-    // Entities
+    /** Entities. */
     private Player player;
 
-    // Loaded images
+    /** Loaded images. */
     private Image tileImage;
 
-    // Timeline which will cause tick method to be called periodically.
+    /** Timeline which will cause tick method to be called periodically. */
     private Timeline tickTimeline;
 
     /**
@@ -74,7 +91,8 @@ public class Game {
      * @param profileNum Profile numbering
      * @param mainMenu Main menu to return to
      */
-    public Game(Stage stage, SaveProfile profile, int profileNum, Main mainMenu) {
+    public Game(Stage stage, SaveProfile profile,
+                int profileNum, Main mainMenu) {
         this.stage = stage;
         this.profile = profile;
         this.profileNum = profileNum;
@@ -82,7 +100,7 @@ public class Game {
     }
 
     /**
-     * Starts the game
+     * Starts the game.
      * @throws FileNotFoundException level file not found
      */
     public void start() throws FileNotFoundException {
@@ -107,7 +125,8 @@ public class Game {
     }
 
     /**
-     * process the keys being pressed by the player and turn it to movement logic.
+     * process the keys being pressed by the player
+     * turns it into movement logic.
      * @param event of button presses
      */
     public void processKeyEvent(KeyEvent event) {
@@ -144,7 +163,8 @@ public class Game {
             }
         }
 
-        player.setImage(new Image("/assets/player/player" + player.getCurrentDirection() + ".png"));
+        player.setImage(new Image("/assets/player/player"
+                + player.getCurrentDirection() + ".png"));
         if (directionX != 0 || directionY != 0) {
             Coord newPosition = new Coord(
                     player.getPosition().getX() + directionX,
@@ -159,6 +179,9 @@ public class Game {
     }
 
 
+    /** Removes the keylock.
+     * @param event unsure of purpose
+     */
     public void keyReleased(KeyEvent event) {
         keyLock = false;
     }
@@ -179,8 +202,8 @@ public class Game {
 
         // Create a toolbar with some nice padding and spacing
         HBox toolbar = new HBox();
-        toolbar.setSpacing(10);
-        toolbar.setPadding(new Insets(10, 10, 10, 10));
+        toolbar.setSpacing(SPACING);
+        toolbar.setPadding(new Insets(PADDING, PADDING, PADDING, PADDING));
         root.setTop(toolbar);
 
         // Create the toolbar content
@@ -188,7 +211,8 @@ public class Game {
         timeLabel = new Label("Time: 0");
         toolbar.getChildren().addAll(scoreLabel, timeLabel);
 
-        tickTimeline = new Timeline(new KeyFrame(Duration.millis(1000), e -> tick()));
+        tickTimeline = new Timeline(new KeyFrame(Duration.millis(TICK),
+                _ -> tick()));
         tickTimeline.setCycleCount(Animation.INDEFINITE);
         tickTimeline.play();
 
@@ -203,7 +227,8 @@ public class Game {
         // Get the Graphic Context of the canvas. This is what we draw on.
         GraphicsContext gc = canvas.getGraphicsContext2D();
 
-        // We multiply by the cell width and height to turn a coordinate in our grid into a pixel coordinate.
+        // We multiply by the cell width and height to turn a coordinate
+        // in our grid into a pixel coordinate.
         // We draw the row at y value 2.
         // Draw tiles from the Level
         Tile[][] board = level.getBOARD();
@@ -226,10 +251,14 @@ public class Game {
                 double tileH = GRID_CELL_HEIGHT / 2.0;
 
                 // Draw each quadrant with color adjustment
-                drawColoredTile(gc, colours[0], x * GRID_CELL_WIDTH, y * GRID_CELL_HEIGHT, tileW, tileH);
-                drawColoredTile(gc, colours[1], x * GRID_CELL_WIDTH + tileW, y * GRID_CELL_HEIGHT, tileW, tileH);
-                drawColoredTile(gc, colours[2], x * GRID_CELL_WIDTH, y * GRID_CELL_HEIGHT + tileH, tileW, tileH);
-                drawColoredTile(gc, colours[3], x * GRID_CELL_WIDTH + tileW, y * GRID_CELL_HEIGHT + tileH, tileW, tileH);
+                drawColoredTile(gc, colours[0], x * GRID_CELL_WIDTH,
+                        y * GRID_CELL_HEIGHT, tileW, tileH);
+                drawColoredTile(gc, colours[1], x * GRID_CELL_WIDTH + tileW,
+                        y * GRID_CELL_HEIGHT, tileW, tileH);
+                drawColoredTile(gc, colours[2], x * GRID_CELL_WIDTH,
+                        y * GRID_CELL_HEIGHT + tileH, tileW, tileH);
+                drawColoredTile(gc, colours[3], x * GRID_CELL_WIDTH + tileW,
+                        y * GRID_CELL_HEIGHT + tileH, tileW, tileH);
 
                 if (tile.hasItem()) {
                     gc.drawImage(tile.getItem().getIcon(),
@@ -260,9 +289,17 @@ public class Game {
     }
 
     /**
-     * Draw a tile with color adjustment applied
+     * Draw a tile with color adjustment applied.
+     * @param gc Canvas Graphics context
+     * @param colour Colour of the tile
+     * @param x X coordinate of the tile
+     * @param y Y coordinate of the tile
+     * @param width Tile width
+     * @param height Tile height
      */
-    private void drawColoredTile(GraphicsContext gc, Colour colour, double x, double y, double width, double height) {
+    private void drawColoredTile(GraphicsContext gc, Colour colour,
+                                 double x, double y,
+                                 double width, double height) {
         gc.save();
 
         ColorAdjust colorAdjust = new ColorAdjust();
@@ -276,27 +313,19 @@ public class Game {
     }
 
     /**
-     * Get the hue value for a color (range -1.0 to 1.0)
+     * Get the hue value for a color (range -1.0 to 1.0).
      * @param c The color enum
      * @return Hue value
      */
     private double getColourHue(Colour c) {
-        switch (c) {
-            case RED:
-                return 0.0;
-            case YELLOW:
-                return 0.333;
-            case GREEN:
-                return 0.667;
-            case CYAN:
-                return 1.0;
-            case BLUE:
-                return -0.567;
-            case MAGENTA:
-                return -0.333;
-            default:
-                return 0;
-        }
+        return switch (c) {
+            case RED -> 0.0;
+            case YELLOW -> 0.333;
+            case GREEN -> 0.667;
+            case CYAN -> 1.0;
+            case BLUE -> -0.567;
+            case MAGENTA -> -0.333;
+        };
     }
 
     /**
@@ -321,7 +350,8 @@ public class Game {
     }
 
     /**
-     * load the pause interface and give the player the choice to restart or exit.
+     * load the pause interface.
+     * gives the player the choice to restart or exit.
      */
     private void showPauseMenu() {
         tickTimeline.stop();
@@ -329,11 +359,12 @@ public class Game {
         Stage pauseStage = new Stage();
         pauseStage.initOwner(stage);
         pauseStage.initModality(javafx.stage.Modality.APPLICATION_MODAL);
-        pauseStage.setOnCloseRequest(e -> e.consume()); // Prevent closing with X
+        // Prevent closing with X
+        pauseStage.setOnCloseRequest(Event::consume);
 
-        VBox menu = new VBox(20);
+        VBox menu = new VBox(POPUP_VBOX);
         menu.setAlignment(javafx.geometry.Pos.CENTER);
-        menu.setPadding(new Insets(50));
+        menu.setPadding(new Insets(POPUP_INSET));
 
         Label title = new Label("PAUSED");
         title.setStyle("-fx-font-size: 36px;");
@@ -342,21 +373,21 @@ public class Game {
         Button restart = new Button("Restart");
         Button mainMenuButton = new Button("Main Menu");
 
-        resume.setOnAction(e -> {
+        resume.setOnAction(_ -> {
             pauseStage.close();
             tickTimeline.play();
         });
-        restart.setOnAction(e -> {
+        restart.setOnAction(_ -> {
             pauseStage.close();
             restartLevel();
         });
-        mainMenuButton.setOnAction(e -> {
+        mainMenuButton.setOnAction(_ -> {
             pauseStage.close();
             returnToMainMenu();
         });
 
         menu.getChildren().addAll(title, resume, restart, mainMenuButton);
-        pauseStage.setScene(new Scene(menu, 300, 300));
+        pauseStage.setScene(new Scene(menu, POPUP_XY, POPUP_XY));
         pauseStage.showAndWait();
     }
 
@@ -431,17 +462,18 @@ public class Game {
     }
 
     /**
-     * Winning interface, which gives the option of either going back to menu or continuing to the next level.
+     * Winning interface which gives the option of either going back to menu,
+     * or continuing to the next level.
      */
     private void showWinScreen() {
         Stage winStage = new Stage();
         winStage.initOwner(stage);
         winStage.initModality(javafx.stage.Modality.APPLICATION_MODAL);
-        winStage.setOnCloseRequest(e -> e.consume());
+        winStage.setOnCloseRequest(Event::consume);
 
-        VBox menu = new VBox(20);
+        VBox menu = new VBox(POPUP_VBOX);
         menu.setAlignment(javafx.geometry.Pos.CENTER);
-        menu.setPadding(new Insets(50));
+        menu.setPadding(new Insets(POPUP_INSET));
 
         Label title = new Label("COMPLETE!");
         title.setStyle("-fx-font-size: 36px;");
@@ -449,23 +481,25 @@ public class Game {
         Button nextLevel = new Button("Next Level");
         Button mainMenuButton = new Button("Main Menu");
 
-        nextLevel.setOnAction(e -> {
+        nextLevel.setOnAction(_ -> {
             winStage.close();
             loadNextLevel();
         });
 
-        mainMenuButton.setOnAction(e -> {
+        mainMenuButton.setOnAction(_ -> {
             winStage.close();
             returnToMainMenu();
         });
 
         menu.getChildren().addAll(title, nextLevel, mainMenuButton);
-        winStage.setScene(new Scene(menu, 300, 300));
+        winStage.setScene(new Scene(menu, POPUP_XY, POPUP_XY));
         winStage.showAndWait();
     }
 
     /**
-     * Load the next level by passing profile, which has a lastLevel field, within the parameters of game.
+     * Load the next level by passing profile,
+     * which has a lastLevel field,
+     * within the parameters of game.
      */
     private void loadNextLevel() {
         try {
@@ -483,11 +517,11 @@ public class Game {
         Stage loseStage = new Stage();
         loseStage.initOwner(stage);
         loseStage.initModality(javafx.stage.Modality.APPLICATION_MODAL);
-        loseStage.setOnCloseRequest(e -> e.consume());
+        loseStage.setOnCloseRequest(Event::consume);
 
-        VBox menu = new VBox(20);
+        VBox menu = new VBox(POPUP_VBOX);
         menu.setAlignment(javafx.geometry.Pos.CENTER);
-        menu.setPadding(new Insets(50));
+        menu.setPadding(new Insets(POPUP_INSET));
 
         Label title = new Label("GAME OVER");
         title.setStyle("-fx-font-size: 36px;");
@@ -495,18 +529,18 @@ public class Game {
         Button restart = new Button("Restart");
         Button mainMenuButton = new Button("Main Menu");
 
-        restart.setOnAction(e -> {
+        restart.setOnAction(_ -> {
             loseStage.close();
             restartLevel();
         });
 
-        mainMenuButton.setOnAction(e -> {
+        mainMenuButton.setOnAction(_ -> {
             loseStage.close();
             returnToMainMenu();
         });
 
         menu.getChildren().addAll(title, restart, mainMenuButton);
-        loseStage.setScene(new Scene(menu, 300, 300));
+        loseStage.setScene(new Scene(menu, POPUP_XY, POPUP_XY));
         loseStage.showAndWait();
     }
 }
