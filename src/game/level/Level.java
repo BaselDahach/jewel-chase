@@ -10,20 +10,20 @@ import game.entities.*;
 import game.items.*;
 
 /**
- * The class sets out a stage of the game using a 2D tile array and handles the win condition,
+ * The class sets out a stage of the game using a 2D tile array.
+ * handles the win condition,
  * timer, and score of the level.
  */
 public class Level {
     private int score;
     private int timeRemaining;
     private final Tile[][] BOARD;
-    private List<Entity> entities = new ArrayList<>();
+    private final List<Entity> entities = new ArrayList<>();
     private int itemsCollected = 0;
     private Boolean levelStatus;
 
     /**
-     * Constructor to read the tiles from a file
-     *
+     * Constructor to read the tiles from a file.
      * @param filePath Name of file in directory
      * @throws FileNotFoundException In case file is not found
      */
@@ -57,8 +57,8 @@ public class Level {
     }
 
     /**
-     * Helper method to make a character into our Colour enum to be painted on canvas.
-     *
+     * Helper method to make a character into our Colour enum,
+     * to then be painted on canvas.
      * @param c character of colour
      * @return Enum colour
      */
@@ -75,8 +75,8 @@ public class Level {
     }
 
     /**
-     * Takes in txt file and places items and entities on level according to position stored.
-     *
+     * Takes in txt file and places items and entities on level,
+     * according to position stored.
      * @param in File containing list of Items/entities followed by location
      */
     private void readItemsAndEntities(Scanner in) {
@@ -88,79 +88,100 @@ public class Level {
             int y = in.nextInt();
 
             // Check if this is an entity
-            if (name.equals("player") || name.equals("FlyingAssassin") ||
-                    name.equals("FloorFollowingThief") || name.equals("SmartThief")) {
+            if (name.equals("player")
+                    || name.equals("FlyingAssassin")
+                    || name.equals("FloorFollowingThief")
+                    || name.equals("SmartThief")) {
                 String directionToken = in.next();
                 Direction direction = Direction.valueOf(directionToken);
                 switch (name) {
-                    case "player" -> entities.add(new Player(x, y, direction));
-                    case "FlyingAssassin" -> entities.add(new FlyingAssassin(x, y, direction));
-                    case "FloorFollowingThief" -> {
+                    case "player":
+                        entities.add(new Player(x, y, direction));
+                        break;
+                    case "FlyingAssassin":
+                        entities.add(new FlyingAssassin(x, y, direction));
+                        break;
+                    case "FloorFollowingThief":
                         String colourToken = in.next();
                         Colour colour = Colour.valueOf(colourToken);
-                        entities.add(new FloorFollowingThief(x, y, direction, colour));
-                    }
-                    case "SmartThief" -> entities.add(new SmartThief(x, y, direction));
+                        entities.add(new FloorFollowingThief(x, y,
+                                direction, colour));
+                        break;
+                    // changed case "SmartThief" to satisfy checkstyle
+                    default:
+                        entities.add(new SmartThief(x, y, direction));
+                        break;
                 }
             } else {
                 // It's an item
                 switch (name) {
                     case "SilverCoin", "GoldCoin", "Ruby", "Diamond" -> {
-                        BOARD[y][x].setItem(Jewel.createFromName(name, new Coord(x, y)));
+                        BOARD[y][x].setItem(Jewel.createFromName(
+                                name, new Coord(x, y)));
                         totalItems++;
                     }
                     case "Clock" -> {
-                        BOARD[y][x].setItem(new Clock(new Coord(x, y), 30));
+                        BOARD[y][x].setItem(new Clock(
+                                new Coord(x, y), 30));
                         totalItems++;
                     }
-                    case "Bomb" -> BOARD[y][x].setItem(new Bomb(new Coord(x, y)));
+                    case "Bomb" -> BOARD[y][x].setItem(new Bomb(
+                            new Coord(x, y)));
                     case "Lever" -> {
                         int leverType = in.nextInt();
-                        BOARD[y][x].setItem(Lever.createFromType(leverType, new Coord(x, y)));
+                        BOARD[y][x].setItem(Lever.createFromType(
+                                leverType, new Coord(x, y)));
                         totalItems++;
                     }
                     case "Gate" -> {
                         int gateType = in.nextInt();
-                        BOARD[y][x].setItem(Gate.createFromType(gateType, new Coord(x, y)));
+                        BOARD[y][x].setItem(Gate.createFromType(
+                                gateType, new Coord(x, y)));
                     }
-                    case "Door" -> BOARD[y][x].setItem(new Door(new Coord(x, y), totalItems));
+                    // changed case "Door" to satisfy checkstyle
+                    default -> BOARD[y][x].setItem(new Door(
+                            new Coord(x, y), totalItems));
                 }
             }
         }
     }
 
     /**
-     * Check if a move from one position to another is valid
-     * Searches for the first tile in the given direction that shares a color with the current tile
+     * Check if a move from one position to another is valid.
+     * Searches for the first tile in the given direction that shares a color
      * Wraps around edges if necessary
-     *
      * @param currentPos Current position
      * @param targetPos Intended target position
      * @return Coord of the next valid position, or null if none found
+     * @param groundMover Entity that is moving
      */
-    public Coord getValidCoord(Coord currentPos, Coord targetPos, GroundMover groundMover) {
+    public Coord getValidCoord(Coord currentPos, Coord targetPos,
+                               GroundMover groundMover) {
         Tile currentTile = BOARD[currentPos.getY()][currentPos.getX()];
         Colour[] currentColours = currentTile.getColours();
         if (groundMover instanceof FloorFollowingThief) {
-            currentColours = new Colour[]{((FloorFollowingThief) groundMover).getCOLOUR()};
+            currentColours = new Colour[]{((FloorFollowingThief)
+                    groundMover).getCOLOUR()};
         }
 
         int directionX = targetPos.getX() - currentPos.getX();
         int directionY = targetPos.getY() - currentPos.getY();
 
-        return searchForMatchingTile(currentPos, directionX, directionY, currentColours);
+        return searchForMatchingTile(currentPos, directionX,
+                directionY, currentColours);
     }
 
     /**
-     * Search for the next tile in a direction that shares a color with the given colors
-     *
+     * Search for the next tile in a direction,
+     * that shares a color with the given colors.
      * @param current       current position
      * @param directionX    Direction x (-1 for left and +1 for right)
      * @param directionY    Direction y (-1 for up and +1 for down)
      * @param targetColours Colors to match with
      * @return Coord of the next valid position, or null if none found
      */
-    private Coord searchForMatchingTile(Coord current, int directionX, int directionY, Colour[] targetColours) {
+    private Coord searchForMatchingTile(Coord current, int directionX,
+                                   int directionY, Colour[] targetColours) {
         int boardWidth = BOARD[0].length;
         int boardHeight = BOARD.length;
 
@@ -174,11 +195,11 @@ public class Level {
             targetY += directionY;
 
             // Prevent walking off edge
-            if (targetX >= boardWidth  || targetX < 0 || targetY >= boardHeight || targetY < 0) {
+            if (targetX >= boardWidth  || targetX < 0
+                    || targetY >= boardHeight || targetY < 0) {
                 return null;
             }
-
-            // check if the target tile shares a common colour before finally moving
+            // check if the target tile shares a common colour before moving
             if (BOARD[targetY][targetX].hasCommonColour(targetColours)) {
                 return new Coord(targetX, targetY);
             }
@@ -203,11 +224,15 @@ public class Level {
         Entity occupant = targetTile.getOccupant();
 
         // Check tile inhabitants
-        if (occupant != null && !(occupant instanceof FlyingAssassin) // if occupied by a GroundMover
-            || item instanceof Gate || item instanceof Bomb) { // or tile has a gate or bomb
+        if (occupant != null && !(occupant instanceof FlyingAssassin)
+                // if occupied by a GroundMover
+            || item instanceof Gate || item instanceof Bomb) {
+            // or tile has a gate or bomb
             return; // block movement
-        } else if (item instanceof Door door && door.onInteraction()) { // CHECK WIN CONDITION AND DOOR
-            levelStatus = (groundMover instanceof Player); // True if player (win), false otherwise (lose)
+        } else if (item instanceof Door door && door.onInteraction()) {
+            // CHECK WIN CONDITION AND DOOR
+            levelStatus = (groundMover instanceof Player);
+            // True if player (win), false otherwise (lose)
         }
 
         // Move the entity
@@ -230,7 +255,7 @@ public class Level {
     }
 
     /**
-     * Handle interaction between entity and items on a tile
+     * Handle interaction between entity and items on a tile.
      * @param entity Entity picking up the item
      * @param tile Tile with item to be collected
      */
@@ -245,7 +270,7 @@ public class Level {
     }
 
     /**
-     * Handle player collecting items
+     * Handle player collecting items.
      * @param item Collectible item type
      * @param tile tile containing the item
      */
@@ -262,7 +287,7 @@ public class Level {
     }
 
     /**
-     * Handle thief collecting items
+     * Handle thief collecting items.
      * @param item Collectible item type
      * @param tile tile containing the item
      */
@@ -277,7 +302,7 @@ public class Level {
     }
 
     /**
-     * Remove all gates of a specific type from the board
+     * Remove all gates of a specific type from the board.
      * @param gateType Gate colour to be removed (0 or 1)
      */
     private void removeGatesOfType(int gateType) {
@@ -294,7 +319,7 @@ public class Level {
     }
 
     /**
-     * check to open all doors
+     * check to open all doors.
      */
     private void checkAllDoors() {
         for (int y = 0; y < BOARD.length; y++) {
@@ -308,7 +333,7 @@ public class Level {
     }
 
     /**
-     * Trigger all neighboring bombs each time a GroundMover commits a move
+     * Trigger all neighboring bombs each time a GroundMover commits a move.
      * @param pos of player
      */
     private void triggerNeighboringBombs(Coord pos) {
@@ -318,7 +343,8 @@ public class Level {
             int nx = pos.getX() + offset[0];
             int ny = pos.getY() + offset[1];
 
-            if (nx >= 0 && nx < BOARD[0].length && ny >= 0 && ny < BOARD.length) {
+            if (nx >= 0 && nx < BOARD[0].length
+                    && ny >= 0 && ny < BOARD.length) {
                 Item item = BOARD[ny][nx].getItem();
                 if (item instanceof Bomb bomb && !bomb.isArmed()) {
                     bomb.onInteraction(); // Arms the bomb
@@ -328,7 +354,8 @@ public class Level {
     }
 
     /**
-     * Remove all items in horizontal and vertical range, trigger any bombs in the way too.
+     * Remove all items in horizontal and vertical range,
+     * trigger any bombs in the way too.
      * @param bombPos Position of bomb
      */
     private void detonateBomb(Coord bombPos) {
@@ -339,7 +366,7 @@ public class Level {
         for (int col = 0; col < BOARD[0].length; col++) {
             if (BOARD[y][col].hasItem()) {
                 Item item = BOARD[y][col].getItem();
-                if (item instanceof Collectable){
+                if (item instanceof Collectable) {
                     BOARD[y][col].removeItem();
                     itemsCollected++;
                 } else if (item instanceof Bomb) {
@@ -352,7 +379,7 @@ public class Level {
         for (int row = 0; row < BOARD.length; row++) {
             if (BOARD[row][x].hasItem()) {
                 Item item = BOARD[row][x].getItem();
-                if (item instanceof Collectable){
+                if (item instanceof Collectable) {
                     BOARD[row][x].removeItem();
                     itemsCollected++;
                 } else if (item instanceof Bomb) {
@@ -369,11 +396,13 @@ public class Level {
         for (int y = 0; y < BOARD.length; y++) {
             for (int x = 0; x < BOARD[y].length; x++) {
                 Item item = BOARD[y][x].getItem();
-                if (item instanceof Bomb bomb && bomb.isArmed()) {
+                if (item instanceof Bomb bomb
+                        && bomb.isArmed()) {
                     bomb.tick();
                     if (bomb.getCountdown() == 0) {  // Detonate at 0
                         detonateBomb(new Coord(x, y));
-                    } else if (bomb.getCountdown() == -1) {  // Remove after explosion shown
+                    } else if (bomb.getCountdown() == -1) {
+                        // Remove after explosion shown
                         BOARD[y][x].removeItem();
                     }
                 }
@@ -455,7 +484,8 @@ public class Level {
     }
 
     /**
-     * Decrement time, and when timer hits 0 then player loses. Tick all bombs with each passing second.
+     * Decrement time, and when timer hits 0 then player loses.
+     * Tick all bombs with each passing second.
      */
     public void decrementTime() {
         if (timeRemaining > 0) {
