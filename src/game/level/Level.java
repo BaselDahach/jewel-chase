@@ -15,6 +15,8 @@ import game.items.*;
  * timer, and score of the level.
  */
 public class Level {
+    private static final int TIME_ADDED = 30;
+
     private int score;
     private int timeRemaining;
     private final Tile[][] BOARD;
@@ -27,13 +29,14 @@ public class Level {
      * @param filePath Name of file in directory
      * @throws FileNotFoundException In case file is not found
      */
-    public Level(String filePath) throws FileNotFoundException {
+    public Level(final String filePath) throws FileNotFoundException {
         Scanner in = new Scanner(new File(filePath));
 
         // Read width and height for board
         int width = in.nextInt();
         int height = in.nextInt();
         in.nextLine();
+        int tileSquares = 4;
 
         // Max boundaries for board
         BOARD = new Tile[height][width];
@@ -42,8 +45,8 @@ public class Level {
             for (int x = 0; x < width; x++) {
                 String tileToken = in.next();
                 char[] tileChars = tileToken.toCharArray();
-                Colour[] colours = new Colour[4];
-                for (int i = 0; i < 4; i++) {
+                Colour[] colours = new Colour[tileSquares];
+                for (int i = 0; i < tileSquares; i++) {
                     colours[i] = charToColour(tileChars[i]);
                 }
                 BOARD[y][x] = new Tile(null, colours);
@@ -62,7 +65,7 @@ public class Level {
      * @param c character of colour
      * @return Enum colour
      */
-    private Colour charToColour(char c) {
+    private Colour charToColour(final char c) {
         return switch (c) {
             case 'R' -> Colour.RED;
             case 'G' -> Colour.GREEN;
@@ -79,7 +82,7 @@ public class Level {
      * according to position stored.
      * @param in File containing list of Items/entities followed by location
      */
-    private void readItemsAndEntities(Scanner in) {
+    private void readItemsAndEntities(final Scanner in) {
         int totalItems = 0;
 
         while (in.hasNext()) {
@@ -122,7 +125,7 @@ public class Level {
                     }
                     case "Clock" -> {
                         BOARD[y][x].setItem(new Clock(
-                                new Coord(x, y), 30));
+                                new Coord(x, y), TIME_ADDED));
                         totalItems++;
                     }
                     case "Bomb" -> BOARD[y][x].setItem(new Bomb(
@@ -155,8 +158,8 @@ public class Level {
      * @return Coord of the next valid position, or null if none found
      * @param groundMover Entity that is moving
      */
-    public Coord getValidCoord(Coord currentPos, Coord targetPos,
-                               GroundMover groundMover) {
+    public Coord getValidCoord(final Coord currentPos, final Coord targetPos,
+                               final GroundMover groundMover) {
         Tile currentTile = BOARD[currentPos.getY()][currentPos.getX()];
         Colour[] currentColours = currentTile.getColours();
         if (groundMover instanceof FloorFollowingThief) {
@@ -180,8 +183,10 @@ public class Level {
      * @param targetColours Colors to match with
      * @return Coord of the next valid position, or null if none found
      */
-    private Coord searchForMatchingTile(Coord current, int directionX,
-                                   int directionY, Colour[] targetColours) {
+    private Coord searchForMatchingTile(final Coord current,
+                                        final int directionX,
+                                        final int directionY,
+                                        final Colour[] targetColours) {
         int boardWidth = BOARD[0].length;
         int boardHeight = BOARD.length;
 
@@ -212,7 +217,8 @@ public class Level {
      * @param groundMover Ground moving entity to move
      * @param newPos position Entity wishes to move to
      */
-    public void moveGroundMover(GroundMover groundMover, Coord newPos) {
+    public void moveGroundMover(final GroundMover groundMover,
+                                final Coord newPos) {
         Coord currentPos = groundMover.getPosition();
         Coord validPos = getValidCoord(currentPos, newPos, groundMover);
         if (validPos == null) {
@@ -259,7 +265,8 @@ public class Level {
      * @param entity Entity picking up the item
      * @param tile Tile with item to be collected
      */
-    private void handleItemInteraction(GroundMover entity, Tile tile) {
+    private void handleItemInteraction(final GroundMover entity,
+                                       final Tile tile) {
         Item item = tile.getItem();
 
         if (entity instanceof Player) {
@@ -274,7 +281,7 @@ public class Level {
      * @param item Collectible item type
      * @param tile tile containing the item
      */
-    private void handlePlayerCollection(Item item, Tile tile) {
+    private void handlePlayerCollection(final Item item, final Tile tile) {
         if (item instanceof Jewel) {
             score += item.getValue();
         } else if (item instanceof Clock) {
@@ -291,7 +298,7 @@ public class Level {
      * @param item Collectible item type
      * @param tile tile containing the item
      */
-    private void handleThiefCollection(Item item, Tile tile) {
+    private void handleThiefCollection(final Item item, final Tile tile) {
         if (item instanceof Clock) {
             addTime(-item.getValue()); // Remove time
         } else if (item instanceof Lever) {
@@ -305,7 +312,7 @@ public class Level {
      * Remove all gates of a specific type from the board.
      * @param gateType Gate colour to be removed (0 or 1)
      */
-    private void removeGatesOfType(int gateType) {
+    private void removeGatesOfType(final int gateType) {
         for (int y = 0; y < BOARD.length; y++) {
             for (int x = 0; x < BOARD[y].length; x++) {
                 Item item = BOARD[y][x].getItem();
@@ -336,7 +343,7 @@ public class Level {
      * Trigger all neighboring bombs each time a GroundMover commits a move.
      * @param pos of player
      */
-    private void triggerNeighboringBombs(Coord pos) {
+    private void triggerNeighboringBombs(final Coord pos) {
         int[][] neighbors = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
 
         for (int[] offset : neighbors) {
@@ -358,7 +365,7 @@ public class Level {
      * trigger any bombs in the way too.
      * @param bombPos Position of bomb
      */
-    private void detonateBomb(Coord bombPos) {
+    private void detonateBomb(final Coord bombPos) {
         int x = bombPos.getX();
         int y = bombPos.getY();
 
@@ -452,7 +459,7 @@ public class Level {
      *
      * @param seconds the seconds
      */
-    public void addTime(int seconds) {
+    public void addTime(final int seconds) {
         timeRemaining += seconds;
     }
 
@@ -502,7 +509,7 @@ public class Level {
      *
      * @param levelStatus the level status
      */
-    public void setLevelStatus(Boolean levelStatus) {
+    public void setLevelStatus(final Boolean levelStatus) {
         this.levelStatus = levelStatus;
     }
 }
