@@ -4,7 +4,7 @@ import game.level.*;
 import javafx.scene.image.Image;
 
 /**
- * Class to represent the Floor Following Thief
+ * Class to represent the Floor Following Thief.
  */
 public class FloorFollowingThief extends GroundMover implements AI {
     private final Colour COLOUR;
@@ -16,12 +16,18 @@ public class FloorFollowingThief extends GroundMover implements AI {
      * @param direction The initial direction the thief is facing
      * @param colour The color that this thief must follow
      */
-    public FloorFollowingThief(int x, int y, Direction direction, Colour colour) {
-        super(x, y, "assets/floor-following-thief/FloorThief" + direction + ".png", direction);
+    public FloorFollowingThief(int x, int y,
+                               Direction direction, Colour colour) {
+        super(x, y, "assets/floor-following-thief/FloorThief"
+                + direction + ".png", direction);
         this.COLOUR = colour;
         this.currentDirection = direction;
     }
 
+    /**
+     * Moves thief upon receiving update.
+     * @param level The current level containing game state information
+     */
     @Override
     public void updateAI(Level level) {
         Direction[] leftHandRuleOrder = getLeftHandRuleOrder(); // figures out which directions to try
@@ -35,7 +41,8 @@ public class FloorFollowingThief extends GroundMover implements AI {
                 case LEFT -> dx = -1;
                 case RIGHT -> dx = 1;
             }
-            Coord newPos = new Coord(getPosition().getX() + dx, getPosition().getY() + dy);
+            Coord newPos = new Coord(getPosition().getX() + dx,
+                                    getPosition().getY() + dy);
             Coord currentPos = this.getPosition();
 
             // Move according to rules
@@ -47,8 +54,9 @@ public class FloorFollowingThief extends GroundMover implements AI {
                 dy = 0;
                 dx = 0;
             } else {
-                this.setImage(new Image("assets/floor-following-thief/FloorThief" +
-                        this.getCurrentDirection() + ".png"));
+                this.setImage(new Image(
+                        "assets/floor-following-thief/FloorThief"
+                        + this.getCurrentDirection() + ".png"));
                 return;
             }
         }
@@ -57,19 +65,23 @@ public class FloorFollowingThief extends GroundMover implements AI {
     private Direction[] getLeftHandRuleOrder() { //ensures thief always keeps to the left
         return switch (currentDirection) {
             case UP ->
-                    new Direction[]{Direction.UP, Direction.RIGHT, Direction.LEFT, Direction.DOWN};
+                    new Direction[]{Direction.UP, Direction.RIGHT,
+                            Direction.LEFT, Direction.DOWN};
             case RIGHT ->
-                    new Direction[]{Direction.RIGHT, Direction.DOWN, Direction.LEFT, Direction.UP};
+                    new Direction[]{Direction.RIGHT, Direction.DOWN,
+                            Direction.LEFT, Direction.UP};
             case DOWN ->
-                    new Direction[]{Direction.DOWN, Direction.LEFT, Direction.RIGHT, Direction.UP};
+                    new Direction[]{Direction.DOWN, Direction.LEFT,
+                            Direction.RIGHT, Direction.UP};
             case LEFT ->
-                    new Direction[]{Direction.LEFT, Direction.UP, Direction.DOWN, Direction.RIGHT};
+                    new Direction[]{Direction.LEFT, Direction.UP,
+                            Direction.DOWN, Direction.RIGHT};
         };
     }
 
 
     /**
-     * Gets the color that this thief follows
+     * Gets the color that this thief follows.
      *
      * @return The color assigned to this thief
      */
