@@ -1,3 +1,4 @@
 BrandNew
 2
+Level2 40
 Level1 90

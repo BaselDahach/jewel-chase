@@ -21,7 +21,6 @@ public class FloorFollowingThief extends GroundMover implements AI {
         super(x, y, "assets/floor-following-thief/FloorThief"
                 + direction + ".png", direction);
         this.COLOUR = colour;
-        this.currentDirection = direction;
     }
 
     /**
@@ -30,27 +29,28 @@ public class FloorFollowingThief extends GroundMover implements AI {
      */
     @Override
     public void updateAI(Level level) {
-        Direction[] leftHandRuleOrder = getLeftHandRuleOrder(); // figures out which directions to try
+        // figures out which directions to try
+        Direction[] leftHandRuleOrder = getLeftHandRuleOrder();
         int dx = 0;
         int dy = 0;
 
-        for (Direction dir : leftHandRuleOrder) { //tries each direction in the order they should be attempted
+        //tries each direction in the order they should be attempted
+        for (Direction dir : leftHandRuleOrder) {
             switch (dir) {
                 case UP -> dy = -1;
                 case DOWN -> dy = 1;
                 case LEFT -> dx = -1;
                 case RIGHT -> dx = 1;
             }
-            Coord newPos = new Coord(getPosition().getX() + dx,
-                                    getPosition().getY() + dy);
-            Coord currentPos = this.getPosition();
+            Coord newPos = new Coord(position.getX() + dx,
+                                    position.getY() + dy);
 
             // Move according to rules
             level.moveGroundMover(this, newPos);
             this.setCurrentDirection(dir);
 
             // If it hasn't actually moved...
-            if (getPosition().equals(currentPos)) {
+            if (getPosition().equals(position)) {
                 dy = 0;
                 dx = 0;
             } else {
@@ -62,7 +62,11 @@ public class FloorFollowingThief extends GroundMover implements AI {
         }
     }
 
-    private Direction[] getLeftHandRuleOrder() { //ensures thief always keeps to the left
+    /**
+     * Ensures thief follows the left hand rule in functional specification
+     * @return array of directions for the movement method to try in order
+     */
+    private Direction[] getLeftHandRuleOrder() {
         return switch (currentDirection) {
             case UP ->
                     new Direction[]{Direction.UP, Direction.RIGHT,
