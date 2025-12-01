@@ -42,6 +42,7 @@ public class FloorFollowingThief extends GroundMover implements AI {
                 case LEFT -> dx = -1;
                 case RIGHT -> dx = 1;
             }
+            Coord currentPos = position;
             Coord newPos = new Coord(position.getX() + dx,
                                     position.getY() + dy);
 
@@ -50,7 +51,7 @@ public class FloorFollowingThief extends GroundMover implements AI {
             this.setCurrentDirection(dir);
 
             // If it hasn't actually moved...
-            if (getPosition().equals(position)) {
+            if (getPosition().equals(currentPos)) {
                 dy = 0;
                 dx = 0;
             } else {

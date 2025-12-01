@@ -8,6 +8,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
@@ -30,7 +31,7 @@ import java.util.Scanner;
 public class Main extends Application {
     private static final int VBOX_INIT = 20;
     private static final int VBOX_INSET = 50;
-    private static final int VBOX_X = 400;
+    private static final int VBOX_X = 600;
     private static final int VBOX_Y1 = 600;
     private static final int VBOX_Y2 = 700;
     private static final int TITLE_FONT = 36;
@@ -129,7 +130,7 @@ public class Main extends Application {
     }
 
     /**
-     * Shows the profile selection screen.
+     * Shows the profile selection screen with delete buttons.
      * @param stage primary stage for this application
      */
     private void showProfileSelection(Stage stage) {
@@ -144,10 +145,20 @@ public class Main extends Application {
         for (int i = 1; i <= NUM_PROFILES; i++) {
             int profileNum = i;
             SaveProfile profile = getProfile(profileNum);
+
+            HBox profileRow = new HBox(10);
+            profileRow.setAlignment(Pos.CENTER);
+
             Button profileButton = new Button("Profile "
                     + i + ": " + profile.getPlayerName());
+            profileButton.setPrefWidth(250);
             profileButton.setOnAction(e -> selectProfile(stage, profileNum));
-            root.getChildren().add(profileButton);
+
+            Button deleteButton = new Button("Delete");
+            deleteButton.setOnAction(e -> deleteProfile(stage, profileNum));
+
+            profileRow.getChildren().addAll(profileButton, deleteButton);
+            root.getChildren().add(profileRow);
         }
 
         Button backButton = new Button("Back to Main Menu");
@@ -158,18 +169,110 @@ public class Main extends Application {
     }
 
     /**
-     * Handles profile selection - prompts for name if new profile.
+     * Deletes a profile and resets it to default.
+     * @param stage primary stage for this application
+     * @param profileNum profile number to delete
+     */
+    private void deleteProfile(Stage stage, int profileNum) {
+        // Delete the save file
+        File saveFile = new File("saves/profile" + profileNum + ".txt");
+        if (saveFile.exists()) {
+            saveFile.delete();
+        }
+
+        // Also delete any save game files for this profile
+        File savesDir = new File("saves");
+        if (savesDir.exists()) {
+            File[] saveFiles = savesDir.listFiles((dir, name) ->
+                    name.startsWith("profile" + profileNum + "_level") && name.endsWith("_save.txt"));
+            if (saveFiles != null) {
+                for (File file : saveFiles) {
+                    file.delete();
+                }
+            }
+        }
+
+        // Reset to default profile in memory
+        SaveProfile defaultProfile = new SaveProfile("Player" + profileNum, 1);
+        allProfiles.set(profileNum - 1, defaultProfile);
+
+        // Refresh the profile selection screen
+        showProfileSelection(stage);
+    }
+
+    /**
+     * Handles profile selection - prompts for name if new profile, shows level selection otherwise.
      * @param stage primary stage for this application
      * @param profileNum Profile that was selected
      */
     private void selectProfile(Stage stage, int profileNum) {
+        File saveFile = new File("saves/profile" + profileNum + ".txt");
         SaveProfile profile = getProfile(profileNum);
 
-        // Check if this is a new profile (default name)
-        if (profile.getPlayerName().equals("Player" + profileNum)) {
+        if (!saveFile.exists()) {
             showNameInput(stage, profileNum);
         } else {
-            launchGame(stage, profile, profileNum);
+            showLevelSelection(stage, profile, profileNum);
+        }
+    }
+
+    /**
+     * Shows level selection screen for a profile.
+     * @param stage primary stage for this application
+     * @param profile selected profile
+     * @param profileNum profile number
+     */
+    private void showLevelSelection(Stage stage, SaveProfile profile, int profileNum) {
+        VBox root = new VBox(VBOX_INIT);
+        root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(VBOX_INSET));
+
+        Text title = new Text(profile.getPlayerName() + " - Select Level");
+        title.setFont(Font.font("Arial", FontWeight.BOLD, TITLE_FONT));
+        root.getChildren().add(title);
+
+        Text instruction = new Text("Choose a level to play:");
+        instruction.setFont(Font.font("Arial", FONT_SIZE));
+        root.getChildren().add(instruction);
+
+        // Add buttons for each unlocked level
+        int lastLevel = profile.getLastLevel();
+        for (int i = 1; i <= lastLevel; i++) {
+            int levelNum = i;
+            File levelFile = new File("levels/Level" + levelNum + ".txt");
+
+            if (levelFile.exists()) {
+                String levelKey = "Level" + levelNum;
+                int levelScore = profile.getLevelScore(levelKey);
+
+                Button levelButton = new Button("Level " + levelNum +
+                        " (High Score: " + levelScore + ")");
+                levelButton.setOnAction(e -> launchGameAtLevel(stage, profile, profileNum, levelNum));
+                root.getChildren().add(levelButton);
+            }
+        }
+
+        Button backButton = new Button("Back to Profile Selection");
+        backButton.setOnAction(e -> showProfileSelection(stage));
+        root.getChildren().add(backButton);
+
+        stage.setScene(new Scene(root, VBOX_X, VBOX_Y2));
+    }
+
+    /**
+     * Launch the game at a specific level.
+     * @param stage primary stage for this application
+     * @param profile player profile
+     * @param profileNum profile number
+     * @param levelNum level to start at
+     */
+    private void launchGameAtLevel(Stage stage, SaveProfile profile, int profileNum, int levelNum) {
+        File saveFile = new File("saves/profile" + profileNum + "_level" + levelNum + "_save.txt");
+
+        if (saveFile.exists()) {
+            showContinueDialog(stage, profile, profileNum, levelNum, saveFile);
+        } else {
+            startGame(stage, profile, profileNum, levelNum, null);
         }
     }
 
@@ -353,6 +456,55 @@ public class Main extends Application {
         root.getChildren().add(backButton);
 
         stage.setScene(new Scene(root, VBOX_X, VBOX_Y1));
+    }
+
+    private void showContinueDialog(Stage stage, SaveProfile profile, int profileNum, int levelNum, File saveFile) {
+        Stage dialogStage = new Stage();
+        dialogStage.initOwner(stage);
+        dialogStage.initModality(javafx.stage.Modality.APPLICATION_MODAL);
+
+        VBox menu = new VBox(20);
+        menu.setAlignment(Pos.CENTER);
+        menu.setPadding(new Insets(50));
+
+        Text title = new Text("Continue or Start New?");
+        title.setFont(Font.font("Arial", FontWeight.BOLD, 24));
+
+        Button continueButton = new Button("Continue Saved Game");
+        Button newGameButton = new Button("Start New Game");
+        Button cancelButton = new Button("Cancel");
+
+        continueButton.setOnAction(e -> {
+            dialogStage.close();
+            startGame(stage, profile, profileNum, levelNum, saveFile.getPath());
+        });
+
+        newGameButton.setOnAction(e -> {
+            dialogStage.close();
+            saveFile.delete();
+            startGame(stage, profile, profileNum, levelNum, null);
+        });
+
+        cancelButton.setOnAction(e -> dialogStage.close());
+
+        menu.getChildren().addAll(title, continueButton, newGameButton, cancelButton);
+        dialogStage.setScene(new Scene(menu, 400, 300));
+        dialogStage.showAndWait();
+    }
+
+    private void startGame(Stage stage, SaveProfile profile, int profileNum, int levelNum, String saveFilePath) {
+        try {
+            int originalLastLevel = profile.getLastLevel();
+            profile.setLastLevel(levelNum);
+
+            Game game = new Game(stage, profile, profileNum, this);
+            game.setSaveFilePath(saveFilePath);
+            game.start();
+
+            profile.setLastLevel(originalLastLevel);
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        }
     }
 
     /**

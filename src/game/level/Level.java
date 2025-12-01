@@ -1,7 +1,7 @@
 package game.level;
 
-import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -18,45 +18,25 @@ public class Level {
 
     private int score;
     private int timeRemaining;
-    private final Tile[][] BOARD;
+    private Tile[][] board;
     private final List<Entity> entities = new ArrayList<>();
     private int itemsCollected = 0;
     private Boolean levelStatus;
 
     /**
-     * Constructor to read the tiles from a file.
+     * Constructor to read the tiles from a file using LevelLoader.
      * @param filePath Name of file in directory
      * @throws FileNotFoundException In case file is not found
      */
     public Level(final String filePath) throws FileNotFoundException {
-        Scanner in = new Scanner(new File(filePath));
-
-        // Read width and height for board
-        int width = in.nextInt();
-        int height = in.nextInt();
-        in.nextLine();
-        int tileSquares = 4;
-
-        // Max boundaries for board
-        BOARD = new Tile[height][width];
-
-        for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) {
-                String tileToken = in.next();
-                char[] tileChars = tileToken.toCharArray();
-                Colour[] colours = new Colour[tileSquares];
-                for (int i = 0; i < tileSquares; i++) {
-                    colours[i] = charToColour(tileChars[i]);
-                }
-                BOARD[y][x] = new Tile(null, colours);
-            }
-        }
-        in.nextLine();
-
-        timeRemaining = Integer.parseInt(in.nextLine());
-        readItemsAndEntities(in);
-        in.close();
+        LevelLoader.loadLevel(filePath, this);
+        this.itemsCollected = 0;
     }
+
+    /**
+     * Overloaded constructor for loading saves
+     */
+    public Level() {}
 
     /**
      * Helper method to make a character into our Colour enum,
@@ -118,30 +98,30 @@ public class Level {
                 // It's an item
                 switch (name) {
                     case "SilverCoin", "GoldCoin", "Ruby", "Diamond" -> {
-                        BOARD[y][x].setItem(Jewel.createFromName(
+                        board[y][x].setItem(Jewel.createFromName(
                                 name, new Coord(x, y)));
                         totalItems++;
                     }
                     case "Clock" -> {
-                        BOARD[y][x].setItem(new Clock(
+                        board[y][x].setItem(new Clock(
                                 new Coord(x, y), TIME_ADDED));
                         totalItems++;
                     }
-                    case "Bomb" -> BOARD[y][x].setItem(new Bomb(
+                    case "Bomb" -> board[y][x].setItem(new Bomb(
                             new Coord(x, y)));
                     case "Lever" -> {
                         int leverType = in.nextInt();
-                        BOARD[y][x].setItem(Lever.createFromType(
+                        board[y][x].setItem(Lever.createFromType(
                                 leverType, new Coord(x, y)));
                         totalItems++;
                     }
                     case "Gate" -> {
                         int gateType = in.nextInt();
-                        BOARD[y][x].setItem(Gate.createFromType(
+                        board[y][x].setItem(Gate.createFromType(
                                 gateType, new Coord(x, y)));
                     }
                     // changed case "Door" to satisfy checkstyle
-                    default -> BOARD[y][x].setItem(new Door(
+                    default -> board[y][x].setItem(new Door(
                             new Coord(x, y), totalItems));
                 }
             }
@@ -159,7 +139,7 @@ public class Level {
      */
     public Coord getValidCoord(final Coord currentPos, final Coord targetPos,
                                final GroundMover groundMover) {
-        Tile currentTile = BOARD[currentPos.getY()][currentPos.getX()];
+        Tile currentTile = board[currentPos.getY()][currentPos.getX()];
         Colour[] currentColours = currentTile.getColours();
         if (groundMover instanceof FloorFollowingThief) {
             currentColours = new Colour[]{((FloorFollowingThief)
@@ -186,8 +166,8 @@ public class Level {
                                         final int directionX,
                                         final int directionY,
                                         final Colour[] targetColours) {
-        int boardWidth = BOARD[0].length;
-        int boardHeight = BOARD.length;
+        int boardWidth = board[0].length;
+        int boardHeight = board.length;
 
         int targetX = current.getX();
         int targetY = current.getY();
@@ -204,7 +184,7 @@ public class Level {
                 return null;
             }
             // check if the target tile shares a common colour before moving
-            if (BOARD[targetY][targetX].hasCommonColour(targetColours)) {
+            if (board[targetY][targetX].hasCommonColour(targetColours)) {
                 return new Coord(targetX, targetY);
             }
         } while (!(targetX == current.getX() && targetY == current.getY()));
@@ -224,7 +204,7 @@ public class Level {
             return; // No valid move found
         }
 
-        Tile targetTile = BOARD[validPos.getY()][validPos.getX()];
+        Tile targetTile = board[validPos.getY()][validPos.getX()];
         Item item = targetTile.getItem();
         Entity occupant = targetTile.getOccupant();
 
@@ -241,7 +221,7 @@ public class Level {
         }
 
         // Move the entity
-        BOARD[currentPos.getY()][currentPos.getX()].setOccupant(null);
+        board[currentPos.getY()][currentPos.getX()].setOccupant(null);
         groundMover.setPosition(validPos);
         targetTile.setOccupant(groundMover);
 
@@ -312,12 +292,12 @@ public class Level {
      * @param gateType Gate colour to be removed (0 or 1)
      */
     private void removeGatesOfType(final int gateType) {
-        for (int y = 0; y < BOARD.length; y++) {
-            for (int x = 0; x < BOARD[y].length; x++) {
-                Item item = BOARD[y][x].getItem();
+        for (int y = 0; y < board.length; y++) {
+            for (int x = 0; x < board[y].length; x++) {
+                Item item = board[y][x].getItem();
                 if (item instanceof Gate gate) {
                     if (gate.getGateType() == gateType) {
-                        BOARD[y][x].removeItem();
+                        board[y][x].removeItem();
                     }
                 }
             }
@@ -328,9 +308,9 @@ public class Level {
      * check to open all doors.
      */
     private void checkAllDoors() {
-        for (int y = 0; y < BOARD.length; y++) {
-            for (int x = 0; x < BOARD[y].length; x++) {
-                Item item = BOARD[y][x].getItem();
+        for (int y = 0; y < board.length; y++) {
+            for (int x = 0; x < board[y].length; x++) {
+                Item item = board[y][x].getItem();
                 if (item instanceof Door) {
                     ((Door) item).checkOpen(itemsCollected);
                 }
@@ -349,9 +329,9 @@ public class Level {
             int nx = pos.getX() + offset[0];
             int ny = pos.getY() + offset[1];
 
-            if (nx >= 0 && nx < BOARD[0].length
-                    && ny >= 0 && ny < BOARD.length) {
-                Item item = BOARD[ny][nx].getItem();
+            if (nx >= 0 && nx < board[0].length
+                    && ny >= 0 && ny < board.length) {
+                Item item = board[ny][nx].getItem();
                 if (item instanceof Bomb bomb && !bomb.isArmed()) {
                     bomb.onInteraction(); // Arms the bomb
                 }
@@ -369,11 +349,11 @@ public class Level {
         int y = bombPos.getY();
 
         // Destroy items horizontally
-        for (int col = 0; col < BOARD[0].length; col++) {
-            if (BOARD[y][col].hasItem()) {
-                Item item = BOARD[y][col].getItem();
+        for (int col = 0; col < board[0].length; col++) {
+            if (board[y][col].hasItem()) {
+                Item item = board[y][col].getItem();
                 if (item instanceof Collectable) {
-                    BOARD[y][col].removeItem();
+                    board[y][col].removeItem();
                     itemsCollected++;
                 } else if (item instanceof Bomb) {
                     ((Bomb) item).onInteraction();
@@ -382,11 +362,11 @@ public class Level {
         }
 
         // Destroy items vertically
-        for (int row = 0; row < BOARD.length; row++) {
-            if (BOARD[row][x].hasItem()) {
-                Item item = BOARD[row][x].getItem();
+        for (int row = 0; row < board.length; row++) {
+            if (board[row][x].hasItem()) {
+                Item item = board[row][x].getItem();
                 if (item instanceof Collectable) {
-                    BOARD[row][x].removeItem();
+                    board[row][x].removeItem();
                     itemsCollected++;
                 } else if (item instanceof Bomb) {
                     ((Bomb) item).onInteraction();
@@ -399,9 +379,9 @@ public class Level {
      * tick the timer of all armed bombs as the game's timer ticks.
      */
     public void tickAllBombs() {
-        for (int y = 0; y < BOARD.length; y++) {
-            for (int x = 0; x < BOARD[y].length; x++) {
-                Item item = BOARD[y][x].getItem();
+        for (int y = 0; y < board.length; y++) {
+            for (int x = 0; x < board[y].length; x++) {
+                Item item = board[y][x].getItem();
                 if (item instanceof Bomb bomb
                         && bomb.isArmed()) {
                     bomb.tick();
@@ -409,7 +389,7 @@ public class Level {
                         detonateBomb(new Coord(x, y));
                     } else if (bomb.getCountdown() == -1) {
                         // Remove after explosion shown
-                        BOARD[y][x].removeItem();
+                        board[y][x].removeItem();
                     }
                 }
             }
@@ -432,7 +412,7 @@ public class Level {
      * @return the width
      */
     public int getWidth() {
-        return BOARD[0].length;
+        return board[0].length;
     }
 
     /**
@@ -441,7 +421,7 @@ public class Level {
      * @return the height
      */
     public int getHeight() {
-        return BOARD.length;
+        return board.length;
     }
 
     /**
@@ -485,8 +465,8 @@ public class Level {
      *
      * @return the tile[][] array
      */
-    public Tile[][] getBOARD() {
-        return BOARD;
+    public Tile[][] getBoard() {
+        return board;
     }
 
     /**
@@ -511,4 +491,107 @@ public class Level {
     public void setLevelStatus(final Boolean levelStatus) {
         this.levelStatus = levelStatus;
     }
+
+    /**
+     * Get the tile at a specific position.
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @return The tile at the given position
+     */
+    public Tile getTile(int x, int y) {
+        return board[y][x];
+    }
+
+    /**
+     * Set the board (called by LevelLoader).
+     * @param board the tile board
+     */
+    public void setBoard(Tile[][] board) {
+        this.board = board;
+    }
+
+    /**
+     * Set time remaining (called by LevelLoader).
+     * @param time time in seconds
+     */
+    public void setTimeRemaining(int time) {
+        this.timeRemaining = time;
+    }
+
+    /**
+     * Add an entity (called by LevelLoader).
+     * @param entity entity to add
+     */
+    public void addEntity(Entity entity) {
+        this.entities.add(entity);
+    }
+
+    /**
+     * Set the score (called by LevelLoader).
+     * @param score initial score
+     */
+    void setScore(int score) {
+        this.score = score;
+    }
+
+    public void saveGameState(String saveFilePath) {
+        try {
+            PrintWriter out = new PrintWriter(saveFilePath);
+
+            out.println(score);
+            out.println(timeRemaining);
+            out.println(itemsCollected);
+
+            // Save entities
+            for (Entity entity : entities) {
+                String type = entity.getClass().getSimpleName();
+                int x = entity.getPosition().getX();
+                int y = entity.getPosition().getY();
+                Direction dir = null;
+
+                if (entity instanceof Player) dir = ((Player) entity).getCurrentDirection();
+                else if (entity instanceof FlyingAssassin) dir = ((FlyingAssassin) entity).getCurrentDirection();
+                else if (entity instanceof FloorFollowingThief) dir = ((FloorFollowingThief) entity).getCurrentDirection();
+                else if (entity instanceof SmartThief) dir = ((SmartThief) entity).getCurrentDirection();
+
+                if (entity instanceof FloorFollowingThief) {
+                    out.println(type + " " + x + " " + y + " " + dir + " " + ((FloorFollowingThief) entity).getCOLOUR());
+                } else {
+                    out.println(type + " " + x + " " + y + " " + dir);
+                }
+            }
+            out.println("ENTITIES_END");
+
+            // Save items
+            for (int y = 0; y < board.length; y++) {
+                for (int x = 0; x < board[y].length; x++) {
+                    Item item = board[y][x].getItem();
+                    if (item != null) {
+                        String type = item.getClass().getSimpleName();
+                        if (item instanceof Lever) {
+                            out.println(type + " " + x + " " + y + " " + item.getValue());
+                        } else if (item instanceof Gate) {
+                            out.println(type + " " + x + " " + y + " " + ((Gate) item).getGateType());
+                        } else {
+                            out.println(type + " " + x + " " + y);
+                        }
+                    }
+                }
+            }
+
+            out.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public int getItemsCollected() {
+        return itemsCollected;
+    }
+
+    public void setItemsCollected(int count) {
+        this.itemsCollected = count;
+    }
 }
+
+

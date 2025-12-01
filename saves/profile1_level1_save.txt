@@ -1,0 +1,13 @@
+25
+325
+3
+Player 2 4 UP
+FlyingAssassin 5 5 DOWN
+SmartThief 6 6 UP
+ENTITIES_END
+Bomb 0 0
+Bomb 8 0
+Jewel 8 1
+Jewel 1 2
+Lever 6 3 1
+Door 8 7

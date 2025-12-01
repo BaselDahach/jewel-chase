@@ -55,7 +55,7 @@ public class FlyingAssassin extends Entity implements AI {
         // Update image
         setImage(new Image("/assets/flying-assassin/Flying_AssassinResize" + getCurrentDirection() + ".png"));
 
-        Tile[][] board = level.getBOARD();
+        Tile[][] board = level.getBoard();
         // Now set positions + direction movement
         // adjusted so it also occupies a tile
         board[getPosition().getY()][getPosition().getX()].setOccupant(null);

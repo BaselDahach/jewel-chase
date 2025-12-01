@@ -74,6 +74,7 @@ public class Game {
     private final SaveProfile profile;
     private final int profileNum;
     private final Main mainMenu;
+    private String saveFilePath = null;
 
     /** Entities. */
     private Player player;
@@ -105,7 +106,12 @@ public class Game {
      */
     public void start() throws FileNotFoundException {
         tileImage = new Image("/assets/tile.png");
-        level = new Level(profile.toString());
+
+        if (saveFilePath != null) {
+            level = LevelLoader.loadFromSave(saveFilePath);
+        } else {
+            level = new Level(profile.toString());
+        }
 
         for (Entity entity : level.getEntities()) {
             if (entity instanceof Player) {
@@ -114,7 +120,11 @@ public class Game {
         }
 
         Pane root = buildGUI();
-        Scene scene = new Scene(root, WINDOW_WIDTH, WINDOW_HEIGHT);
+
+        int windowWidth = level.getWidth() * GRID_CELL_WIDTH + 15;
+        int windowHeight = level.getHeight() * GRID_CELL_HEIGHT + 50;
+
+        Scene scene = new Scene(root, windowWidth, windowHeight);
 
         scene.addEventFilter(KeyEvent.KEY_PRESSED, this::processKeyEvent);
         scene.addEventFilter(KeyEvent.KEY_RELEASED, this::keyReleased);
@@ -231,7 +241,7 @@ public class Game {
         // in our grid into a pixel coordinate.
         // We draw the row at y value 2.
         // Draw tiles from the Level
-        Tile[][] board = level.getBOARD();
+        Tile[][] board = level.getBoard();
         canvas.setWidth(GRID_CELL_WIDTH * board[0].length);
         canvas.setHeight(GRID_CELL_HEIGHT * board.length);
 
@@ -359,7 +369,6 @@ public class Game {
         Stage pauseStage = new Stage();
         pauseStage.initOwner(stage);
         pauseStage.initModality(javafx.stage.Modality.APPLICATION_MODAL);
-        // Prevent closing with X
         pauseStage.setOnCloseRequest(Event::consume);
 
         VBox menu = new VBox(POPUP_VBOX);
@@ -370,6 +379,7 @@ public class Game {
         title.setStyle("-fx-font-size: 36px;");
 
         Button resume = new Button("Resume");
+        Button saveAndExit = new Button("Save & Exit");
         Button restart = new Button("Restart");
         Button mainMenuButton = new Button("Main Menu");
 
@@ -377,16 +387,24 @@ public class Game {
             pauseStage.close();
             tickTimeline.play();
         });
+
+        saveAndExit.setOnAction(_ -> {
+            pauseStage.close();
+            level.saveGameState("saves/profile" + profileNum + "_level" + profile.getLastLevel() + "_save.txt");
+            returnToMainMenu();
+        });
+
         restart.setOnAction(_ -> {
             pauseStage.close();
             restartLevel();
         });
+
         mainMenuButton.setOnAction(_ -> {
             pauseStage.close();
             returnToMainMenu();
         });
 
-        menu.getChildren().addAll(title, resume, restart, mainMenuButton);
+        menu.getChildren().addAll(title, resume, restart, saveAndExit, mainMenuButton);
         pauseStage.setScene(new Scene(menu, POPUP_XY, POPUP_XY));
         pauseStage.showAndWait();
     }
@@ -542,5 +560,14 @@ public class Game {
         menu.getChildren().addAll(title, restart, mainMenuButton);
         loseStage.setScene(new Scene(menu, POPUP_XY, POPUP_XY));
         loseStage.showAndWait();
+    }
+
+    /**
+     * Sets save file path.
+     *
+     * @param path the path
+     */
+    public void setSaveFilePath(String path) {
+        this.saveFilePath = path;
     }
 }
