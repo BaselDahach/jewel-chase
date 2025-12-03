@@ -88,7 +88,8 @@ public class SmartThief extends GroundMover implements AI {
 
             // Check if we found a target
             for (Coord target : targets) {
-                if (current.getX() == target.getX() && current.getY() == target.getY()) {
+                if (current.getX() == target.getX()
+                        && current.getY() == target.getY()) {
                     // Found target - reconstruct first direction
                     return getFirstMoveDirection(parent, position, target);
                 }
@@ -98,23 +99,26 @@ public class SmartThief extends GroundMover implements AI {
             for (Direction dir : Direction.values()) {
                 Coord neighbor = getPositionInDirection(current, dir);
 
-                Coord validNeighbor = level.getValidCoord(current, neighbor, this);
+                Coord validNeighbor = level.getValidCoord(
+                        current, neighbor, this);
                 boolean isValidNeighbor = validNeighbor != null;
 
-                if (isValidNeighbor && !visited[validNeighbor.getY()][validNeighbor.getX()]) {
+                if (isValidNeighbor && !visited[validNeighbor.getY()]
+                        [validNeighbor.getX()]) {
                     // Check if it's a target or passable
                     boolean isTarget = false;
                     for (Coord target : targets) {
-                        if (validNeighbor.getX() == target.getX() &&
-                                validNeighbor.getY() == target.getY()) {
+                        if (validNeighbor.getX() == target.getX()
+                                && validNeighbor.getY() == target.getY()) {
                             isTarget = true;
                             break;
                         }
                     }
-
                     if (isTilePassable(level, validNeighbor) || isTarget) {
-                        visited[validNeighbor.getY()][validNeighbor.getX()] = true;
-                        parent[validNeighbor.getY()][validNeighbor.getX()] = current;
+                        visited[validNeighbor.getY()][validNeighbor.getX()]
+                                = true;
+                        parent[validNeighbor.getY()][validNeighbor.getX()]
+                                = current;
                         queue.add(validNeighbor);
                     }
                 }
@@ -130,7 +134,9 @@ public class SmartThief extends GroundMover implements AI {
      * @param target Target position
      * @return First direction to move
      */
-    private Direction getFirstMoveDirection(Coord[][] parent, Coord start, Coord target) {
+    private Direction getFirstMoveDirection(Coord[][] parent,
+                                            Coord start,
+                                            Coord target) {
         Coord current = target;
         Coord previous = parent[current.getY()][current.getX()];
 
@@ -140,7 +146,8 @@ public class SmartThief extends GroundMover implements AI {
             if (grandparent == null) {
                 break; // previous is start
             }
-            if (grandparent.getX() == start.getX() && grandparent.getY() == start.getY()) {
+            if (grandparent.getX() == start.getX()
+                    && grandparent.getY() == start.getY()) {
                 current = previous;
                 break;
             }
@@ -152,10 +159,18 @@ public class SmartThief extends GroundMover implements AI {
         int dx = current.getX() - start.getX();
         int dy = current.getY() - start.getY();
 
-        if (dx > 0) return Direction.RIGHT;
-        if (dx < 0) return Direction.LEFT;
-        if (dy > 0) return Direction.DOWN;
-        if (dy < 0) return Direction.UP;
+        if (dx > 0) {
+            return Direction.RIGHT;
+        }
+        if (dx < 0) {
+            return Direction.LEFT;
+        }
+        if (dy > 0) {
+            return Direction.DOWN;
+        }
+        if (dy < 0) {
+            return Direction.UP;
+        }
 
         return null;
     }
@@ -187,7 +202,8 @@ public class SmartThief extends GroundMover implements AI {
         List<Direction> validDirections = new ArrayList<>();
         for (Direction dir : Direction.values()) {
             Coord neighbor = getPositionInDirection(currentPos, dir);
-            boolean isValid = level.getValidCoord(currentPos, neighbor, this) != null;
+            boolean isValid = level.getValidCoord(currentPos,
+                    neighbor, this) != null;
 
             if (isValid && isTilePassable(level, neighbor)) {
                 validDirections.add(dir);
@@ -197,7 +213,8 @@ public class SmartThief extends GroundMover implements AI {
         if (validDirections.isEmpty()) {
             return null;
         } else {
-            return validDirections.get(new Random().nextInt(validDirections.size()));
+            return validDirections.get(new Random()
+                    .nextInt(validDirections.size()));
         }
     }
 
