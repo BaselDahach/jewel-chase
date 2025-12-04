@@ -5,6 +5,8 @@ import javafx.scene.image.Image;
 
 /**
  * Class to represent the Floor Following Thief.
+ * @author Haotian Zhao
+ * @author Jacob Langley
  */
 public class FloorFollowingThief extends GroundMover implements AI {
     private final Colour COLOUR;

@@ -2,6 +2,7 @@ package game.entities;
 
 /**
  * Abstract class for entities that move based on tile color matching logic
+ * @author Basel Dahach
  */
 public abstract class GroundMover extends Entity {
 

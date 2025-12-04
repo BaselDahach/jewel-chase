@@ -6,6 +6,7 @@ import java.util.Map;
 
 /**
  * Represents jewels that can be collected by GroundMovers with score values depending on jewel.
+ * @author Haotian Zhao
  */
 public class Jewel extends Collectable {
     private static final Map<String, Integer> JEWEL_SCORES = Map.of(

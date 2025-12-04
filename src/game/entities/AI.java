@@ -4,6 +4,7 @@ import game.level.*;
 /**
  * Interface for entities that have artificial intelligence behavior.
  * AI entities can update their state based on the current level
+ * @author Allen Joshy
  */
 public interface AI {
     /**

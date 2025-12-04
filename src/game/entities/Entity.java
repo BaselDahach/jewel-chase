@@ -6,6 +6,7 @@ import javafx.scene.image.Image;
 
 /**
  * Abstract base class for all entities in the game.
+ * @author Basel Dahach
  */
 public abstract class Entity implements Movable {
     protected Coord position;

@@ -9,6 +9,7 @@ import java.util.Scanner;
 
 /**
  * Handles loading level data from files.
+ * @author Jacob Langley
  */
 public class LevelLoader {
     private static final int TIME_ADDED = 30;

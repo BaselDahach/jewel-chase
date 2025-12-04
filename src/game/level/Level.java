@@ -4,7 +4,6 @@ import java.io.FileNotFoundException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Scanner;
 import game.entities.*;
 import game.items.*;
 
@@ -12,6 +11,8 @@ import game.items.*;
  * The class sets out a stage of the game using a 2D tile array.
  * handles the win condition,
  * timer, and score of the level.
+ * @author Basel Dahach
+ * @author Jacob Langley
  */
 public class Level {
     private static final int TIME_ADDED = 30;

@@ -4,6 +4,7 @@ import java.util.*;
 
 /**
  * Manages high scores for each level by reading from all player profiles.
+ * @author Basel Dahach
  */
 public class HighScoreTable {
     private static final int MAX_SCORES = 10;

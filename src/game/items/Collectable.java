@@ -5,6 +5,7 @@ import javafx.scene.image.Image;
 
 /**
  * Abstract class that represents collectable items by GroundMovers.
+ * @author Haotian Zhao
  */
 public abstract class Collectable extends Item {
 

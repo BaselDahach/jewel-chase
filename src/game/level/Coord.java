@@ -2,6 +2,7 @@ package game.level;
 
 /**.
  * Represents a coordinate position on the game board
+ * @author Basel Dahach
  */
 public class Coord {
     private int x;

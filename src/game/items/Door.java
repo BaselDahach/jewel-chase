@@ -6,6 +6,7 @@ import game.level.Coord;
 /**
  * Represents an exit door that can be opened when all required items are collected.
  * The door blocks movement until the required number of items are collected
+ * @author Mohammed Almarri
  */
 public class Door extends UnCollectable {
     private boolean open = false;

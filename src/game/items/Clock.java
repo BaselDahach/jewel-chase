@@ -4,6 +4,7 @@ import game.level.Coord;
 import javafx.scene.image.Image;
 /**
  * Represents a clock item that adds time when collected by the player.
+ * @author Haotian Zhao
  */
 public class Clock extends Collectable {
 

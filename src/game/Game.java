@@ -35,6 +35,7 @@ import java.io.FileNotFoundException;
  * Game program that builds GUI.
  * Collaborates with level to draw and update game.
  * Based on entity and user input.
+ * @author Basel Dahach
  */
 public class Game {
 

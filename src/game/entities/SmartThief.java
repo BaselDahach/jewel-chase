@@ -7,6 +7,8 @@ import java.util.*;
 /**
  * Smart Thief NPC that uses pathfinding to collect loot and reach the exit.
  * Prioritizes collecting loot/levers, then moves toward the door.
+ * @author Oliver James
+ * @author Allen Joshy
  */
 public class SmartThief extends GroundMover implements AI {
 

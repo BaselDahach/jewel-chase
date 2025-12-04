@@ -5,6 +5,7 @@ import game.level.Coord;
 
 /**
  * Bomb that explodes when triggered.
+ * @author Haotian Zhao
  */
 public class Bomb extends UnCollectable {
 

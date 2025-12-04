@@ -26,6 +26,7 @@ import java.util.Scanner;
 /**
  * JavaFX Main menu layout that navigates through the save profiles,
  * and handles initializing the game.
+ * @author Basel Dahach
  */
 
 public class Main extends Application {

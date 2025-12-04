@@ -5,6 +5,8 @@ import javafx.scene.image.Image;
 
 /**
  * Class to represent the FlyingAssassin
+ * @author Jacob Langley
+ * @author Allen Joshy
  */
 public class FlyingAssassin extends Entity implements AI {
 

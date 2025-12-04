@@ -2,6 +2,7 @@ package game.entities;
 
 /**
  * Represents the player in the game
+ * @author Basel Dahach
  */
 public class Player extends GroundMover {
 
