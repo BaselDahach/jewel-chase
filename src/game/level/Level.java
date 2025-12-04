@@ -39,93 +39,19 @@ public class Level {
     public Level() {}
 
     /**
-     * Helper method to make a character into our Colour enum,
-     * to then be painted on canvas.
-     * @param c character of colour
-     * @return Enum colour
+     * Helper method to convert Colour enum to character.
+     * @param colour the colour enum
+     * @return character representation
      */
-    private Colour charToColour(final char c) {
-        return switch (c) {
-            case 'R' -> Colour.RED;
-            case 'G' -> Colour.GREEN;
-            case 'Y' -> Colour.YELLOW;
-            case 'B' -> Colour.BLUE;
-            case 'C' -> Colour.CYAN;
-            case 'M' -> Colour.MAGENTA;
-            default -> null;
+    private char colourToChar(Colour colour) {
+        return switch (colour) {
+            case RED -> 'R';
+            case GREEN -> 'G';
+            case YELLOW -> 'Y';
+            case BLUE -> 'B';
+            case CYAN -> 'C';
+            case MAGENTA -> 'M';
         };
-    }
-
-    /**
-     * Takes in txt file and places items and entities on level,
-     * according to position stored.
-     * @param in File containing list of Items/entities followed by location
-     */
-    private void readItemsAndEntities(final Scanner in) {
-        int totalItems = 0;
-
-        while (in.hasNext()) {
-            String name = in.next();
-            int x = in.nextInt();
-            int y = in.nextInt();
-
-            // Check if this is an entity
-            if (name.equals("player")
-                    || name.equals("FlyingAssassin")
-                    || name.equals("FloorFollowingThief")
-                    || name.equals("SmartThief")) {
-                String directionToken = in.next();
-                Direction direction = Direction.valueOf(directionToken);
-                switch (name) {
-                    case "player":
-                        entities.add(new Player(x, y, direction));
-                        break;
-                    case "FlyingAssassin":
-                        entities.add(new FlyingAssassin(x, y, direction));
-                        break;
-                    case "FloorFollowingThief":
-                        String colourToken = in.next();
-                        Colour colour = Colour.valueOf(colourToken);
-                        entities.add(new FloorFollowingThief(x, y,
-                                direction, colour));
-                        break;
-                    // changed case "SmartThief" to satisfy checkstyle
-                    default:
-                        entities.add(new SmartThief(x, y, direction));
-                        break;
-                }
-            } else {
-                // It's an item
-                switch (name) {
-                    case "SilverCoin", "GoldCoin", "Ruby", "Diamond" -> {
-                        board[y][x].setItem(Jewel.createFromName(
-                                name, new Coord(x, y)));
-                        totalItems++;
-                    }
-                    case "Clock" -> {
-                        board[y][x].setItem(new Clock(
-                                new Coord(x, y), TIME_ADDED));
-                        totalItems++;
-                    }
-                    case "Bomb" -> board[y][x].setItem(new Bomb(
-                            new Coord(x, y)));
-                    case "Lever" -> {
-                        int leverType = in.nextInt();
-                        board[y][x].setItem(Lever.createFromType(
-                                leverType, new Coord(x, y)));
-                        totalItems++;
-                    }
-                    case "Gate" -> {
-                        int gateType = in.nextInt();
-                        board[y][x].setItem(Gate.createFromType(
-                                gateType, new Coord(x, y)));
-                    }
-                    // changed case "Door" to satisfy checkstyle
-                    default -> board[y][x].setItem(new Door(
-                            new Coord(x, y), totalItems));
-                }
-            }
-        }
     }
 
     /**
@@ -538,50 +464,91 @@ public class Level {
         try {
             PrintWriter out = new PrintWriter(saveFilePath);
 
-            out.println(score);
+            // Board
+            out.println(board[0].length + " " + board.length);
+            saveBoardStructure(out);
+
+            // Game State
             out.println(timeRemaining);
+            out.println(score);
             out.println(itemsCollected);
 
-            // Save entities
-            for (Entity entity : entities) {
-                String type = entity.getClass().getSimpleName();
-                int x = entity.getPosition().getX();
-                int y = entity.getPosition().getY();
-                Direction dir = null;
-
-                if (entity instanceof Player) dir = ((Player) entity).getCurrentDirection();
-                else if (entity instanceof FlyingAssassin) dir = ((FlyingAssassin) entity).getCurrentDirection();
-                else if (entity instanceof FloorFollowingThief) dir = ((FloorFollowingThief) entity).getCurrentDirection();
-                else if (entity instanceof SmartThief) dir = ((SmartThief) entity).getCurrentDirection();
-
-                if (entity instanceof FloorFollowingThief) {
-                    out.println(type + " " + x + " " + y + " " + dir + " " + ((FloorFollowingThief) entity).getCOLOUR());
-                } else {
-                    out.println(type + " " + x + " " + y + " " + dir);
-                }
-            }
-            out.println("ENTITIES_END");
-
-            // Save items
-            for (int y = 0; y < board.length; y++) {
-                for (int x = 0; x < board[y].length; x++) {
-                    Item item = board[y][x].getItem();
-                    if (item != null) {
-                        String type = item.getClass().getSimpleName();
-                        if (item instanceof Lever) {
-                            out.println(type + " " + x + " " + y + " " + item.getValue());
-                        } else if (item instanceof Gate) {
-                            out.println(type + " " + x + " " + y + " " + ((Gate) item).getGateType());
-                        } else {
-                            out.println(type + " " + x + " " + y);
-                        }
-                    }
-                }
-            }
+            // Entities and Items
+            saveEntities(out);
+            saveItems(out);
 
             out.close();
         } catch (Exception e) {
             e.printStackTrace();
+        }
+    }
+
+    private void saveBoardStructure(PrintWriter out) {
+        for (int y = 0; y < board.length; y++) {
+            for (int x = 0; x < board[y].length; x++) {
+                Colour[] colours = board[y][x].getColours();
+                for (Colour colour : colours) {
+                    out.print(colourToChar(colour));
+                }
+                out.print(" ");
+            }
+            out.println();
+        }
+    }
+
+    private void saveEntities(PrintWriter out) {
+        for (Entity entity : entities) {
+            String type = entity.getClass().getSimpleName();
+            int x = entity.getPosition().getX();
+            int y = entity.getPosition().getY();
+            Direction dir = null;
+
+            if (entity instanceof Player) {
+                dir = ((Player) entity).getCurrentDirection();
+            } else if (entity instanceof FlyingAssassin) {
+                dir = ((FlyingAssassin) entity).getCurrentDirection();
+            } else if (entity instanceof FloorFollowingThief) {
+                dir = ((FloorFollowingThief) entity).getCurrentDirection();
+            } else if (entity instanceof SmartThief) {
+                dir = ((SmartThief) entity).getCurrentDirection();
+            }
+
+            if (entity instanceof FloorFollowingThief) {
+                out.println(type + " " + x + " " + y + " " + dir + " "
+                        + ((FloorFollowingThief) entity).getCOLOUR());
+            } else {
+                out.println(type + " " + x + " " + y + " " + dir);
+            }
+        }
+    }
+
+    private void saveItems(PrintWriter out) {
+        for (int y = 0; y < board.length; y++) {
+            for (int x = 0; x < board[y].length; x++) {
+                Item item = board[y][x].getItem();
+                if (item != null) {
+                    saveItem(out, item, x, y);
+                }
+            }
+        }
+    }
+
+    private void saveItem(PrintWriter out, Item item, int x, int y) {
+        String type = item.getClass().getSimpleName();
+
+        if (item instanceof Lever) {
+            out.println(type + " " + x + " " + y + " " + item.getValue());
+        } else if (item instanceof Gate) {
+            out.println(type + " " + x + " " + y + " " + ((Gate) item).getGateType());
+        } else if (item instanceof Bomb) {
+            Bomb bomb = (Bomb) item;
+            if (bomb.isArmed()) {
+                out.println(type + " " + x + " " + y + " " + bomb.getCountdown());
+            } else {
+                out.println(type + " " + x + " " + y);
+            }
+        } else {
+            out.println(type + " " + x + " " + y);
         }
     }
 

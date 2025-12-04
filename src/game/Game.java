@@ -69,6 +69,7 @@ public class Game {
 
     /** GAME variables. */
     private Level level;
+    private final int currentLevelNumber;
     private Label scoreLabel;
     private Label timeLabel;
     private final SaveProfile profile;
@@ -91,13 +92,15 @@ public class Game {
      * @param profile User profile selected
      * @param profileNum Profile numbering
      * @param mainMenu Main menu to return to
+     * @param currentLevelNumber The specific level number being played
      */
     public Game(Stage stage, SaveProfile profile,
-                int profileNum, Main mainMenu) {
+                int profileNum, Main mainMenu, int currentLevelNumber) {
         this.stage = stage;
         this.profile = profile;
         this.profileNum = profileNum;
         this.mainMenu = mainMenu;
+        this.currentLevelNumber = currentLevelNumber;
     }
 
     /**
@@ -110,7 +113,7 @@ public class Game {
         if (saveFilePath != null) {
             level = LevelLoader.loadFromSave(saveFilePath);
         } else {
-            level = new Level(profile.toString());
+            level = new Level("levels/Level" + currentLevelNumber + ".txt");
         }
 
         for (Entity entity : level.getEntities()) {
@@ -202,21 +205,16 @@ public class Game {
      * @return The panel that contains the created GUI.
      */
     private Pane buildGUI() {
-        // Create top-level panel that will hold all GUI nodes.
         BorderPane root = new BorderPane();
 
-        // Create the canvas that we will draw on.
-        // We store this as a global variable so other methods can access it.
         canvas = new Canvas();
         root.setCenter(canvas);
 
-        // Create a toolbar with some nice padding and spacing
         HBox toolbar = new HBox();
         toolbar.setSpacing(SPACING);
         toolbar.setPadding(new Insets(PADDING, PADDING, PADDING, PADDING));
         root.setTop(toolbar);
 
-        // Create the toolbar content
         scoreLabel = new Label("Score: 0");
         timeLabel = new Label("Time: 0");
         toolbar.getChildren().addAll(scoreLabel, timeLabel);
@@ -226,7 +224,6 @@ public class Game {
         tickTimeline.setCycleCount(Animation.INDEFINITE);
         tickTimeline.play();
 
-        // Finally, return the border pane we built up.
         return root;
     }
 
@@ -234,21 +231,13 @@ public class Game {
      * Draw the game on the canvas.
      */
     public void drawGame() {
-        // Get the Graphic Context of the canvas. This is what we draw on.
         GraphicsContext gc = canvas.getGraphicsContext2D();
 
-        // We multiply by the cell width and height to turn a coordinate
-        // in our grid into a pixel coordinate.
-        // We draw the row at y value 2.
-        // Draw tiles from the Level
         Tile[][] board = level.getBoard();
         canvas.setWidth(GRID_CELL_WIDTH * board[0].length);
         canvas.setHeight(GRID_CELL_HEIGHT * board.length);
 
-        // Clear canvas
         gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
-
-        // Set the background to gray.
         gc.setFill(Color.GRAY);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
@@ -390,7 +379,7 @@ public class Game {
 
         saveAndExit.setOnAction(_ -> {
             pauseStage.close();
-            level.saveGameState("saves/profile" + profileNum + "_level" + profile.getLastLevel() + "_save.txt");
+            level.saveGameState("saves/profile" + profileNum + "_level" + currentLevelNumber + "_save.txt");
             returnToMainMenu();
         });
 
@@ -414,11 +403,9 @@ public class Game {
      */
     private void restartLevel() {
         try {
-            // Stop the current timeline
             tickTimeline.stop();
 
-            // Create a new game instance with the same profile
-            Game newGame = new Game(stage, profile, profileNum, mainMenu);
+            Game newGame = new Game(stage, profile, profileNum, mainMenu, currentLevelNumber);
             newGame.start();
         } catch (FileNotFoundException e) {
             e.printStackTrace();
@@ -445,11 +432,9 @@ public class Game {
             return;
         }
         tickTimeline.stop();
-
-        // Save immediately when level status changes (player reached exit)
+        // Player reaches exit.
         if (status) {
-            // Update the profile's score for this level
-            String levelName = "Level" + profile.getLastLevel();
+            String levelName = "Level" + currentLevelNumber;
             int currentScore = level.getScore();
             int previousScore = profile.getLevelScore(levelName);
 
@@ -458,16 +443,20 @@ public class Game {
                 profile.setLevelScore(levelName, currentScore);
             }
 
-            // Update profile for next level
-            int nextLevel = profile.getLastLevel() + 1;
-            File nextLevelFile = new File("levels/Level" + nextLevel + ".txt");
+            if (currentLevelNumber == profile.getLastLevel()) {
+                int nextLevel = profile.getLastLevel() + 1;
+                File nextLevelFile = new File("levels/Level" + nextLevel + ".txt");
 
-            if (!nextLevelFile.exists()) {
-                nextLevel = 1;
+                if (!nextLevelFile.exists()) {
+                    nextLevel = 1;
+                }
+
+                profile.setLastLevel(nextLevel);
+                mainMenu.saveProfile(profileNum, profile);
+            } else {
+                // Just save the updated score, don't change lastLevel
+                mainMenu.saveProfile(profileNum, profile);
             }
-
-            profile.setLastLevel(nextLevel);
-            mainMenu.saveProfile(profileNum, profile);
         }
 
         javafx.application.Platform.runLater(() -> {
@@ -521,7 +510,7 @@ public class Game {
      */
     private void loadNextLevel() {
         try {
-            Game newGame = new Game(stage, profile, profileNum, mainMenu);
+            Game newGame = new Game(stage, profile, profileNum, mainMenu, currentLevelNumber + 1);
             newGame.start();
         } catch (FileNotFoundException e) {
             returnToMainMenu();

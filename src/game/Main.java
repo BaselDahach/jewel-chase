@@ -494,14 +494,9 @@ public class Main extends Application {
 
     private void startGame(Stage stage, SaveProfile profile, int profileNum, int levelNum, String saveFilePath) {
         try {
-            int originalLastLevel = profile.getLastLevel();
-            profile.setLastLevel(levelNum);
-
-            Game game = new Game(stage, profile, profileNum, this);
+            Game game = new Game(stage, profile, profileNum, this, levelNum);
             game.setSaveFilePath(saveFilePath);
             game.start();
-
-            profile.setLastLevel(originalLastLevel);
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         }
@@ -515,7 +510,7 @@ public class Main extends Application {
      */
     private void launchGame(Stage stage, SaveProfile profile, int profileNum) {
         try {
-            Game game = new Game(stage, profile, profileNum, this);
+            Game game = new Game(stage, profile, profileNum, this, profile.getLastLevel());
             game.start();
         } catch (FileNotFoundException e) {
             throw new RuntimeException(e);

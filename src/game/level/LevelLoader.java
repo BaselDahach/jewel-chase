@@ -15,19 +15,76 @@ public class LevelLoader {
     private static final int TILE_SQUARES = 4;
 
     /**
-     * Load a complete level from a file.
-     * @param filePath path to the level file
+     * Load a level from either a fresh level file or a save file.
+     * @param filePath path to the level or save file
      * @param level the Level object to populate
-     * @throws FileNotFoundException if the level file doesn't exist
+     * @throws FileNotFoundException if the file doesn't exist
      */
     public static void loadLevel(String filePath, Level level) throws FileNotFoundException {
         Scanner in = new Scanner(new File(filePath));
 
+        // Load board structure
+        Tile[][] board = loadBoardStructure(in);
+
+        // Read time
+        int timeRemaining = Integer.parseInt(in.nextLine().trim());
+
+        // Check if there's a score line (save files have this)
+        int score = 0;
+        int itemsCollected = 0;
+        if (in.hasNextLine()) {
+            String nextLine = in.nextLine().trim();
+            if (!nextLine.isEmpty() && nextLine.matches("\\d+")) {
+                // This is a score line (from save file)
+                score = Integer.parseInt(nextLine);
+                // Next line should be itemsCollected
+                if (in.hasNextLine()) {
+                    String itemsLine = in.nextLine().trim();
+                    if (!itemsLine.isEmpty() && itemsLine.matches("\\d+")) {
+                        itemsCollected = Integer.parseInt(itemsLine);
+                    }
+                }
+            } else {
+                // Not a score line, put it back by creating new scanner with remaining content
+                String remaining = nextLine + "\n" + in.useDelimiter("\\A").next();
+                in.close();
+                in = new Scanner(remaining);
+            }
+        }
+
+        // Read items and entities
+        readItemsAndEntities(in, board, level, itemsCollected);
+
+        in.close();
+        level.setBoard(board);
+        level.setTimeRemaining(timeRemaining);
+        level.setScore(score);
+        level.setItemsCollected(itemsCollected);
+    }
+
+    /**
+     * Load a level from a save file (kept for compatibility).
+     * @param saveFilePath path to the save file
+     * @return the loaded Level
+     * @throws FileNotFoundException if file doesn't exist
+     */
+    public static Level loadFromSave(String saveFilePath) throws FileNotFoundException {
+        Level level = new Level();
+        loadLevel(saveFilePath, level);
+        return level;
+    }
+
+    /**
+     * Load the board structure (tiles with colors) from a scanner.
+     * @param in Scanner reading the file
+     * @return 2D array of tiles
+     */
+    private static Tile[][] loadBoardStructure(Scanner in) {
         int width = in.nextInt();
         int height = in.nextInt();
         in.nextLine();
-        Tile[][] board = new Tile[height][width];
 
+        Tile[][] board = new Tile[height][width];
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 String tileToken = in.next();
@@ -40,21 +97,7 @@ public class LevelLoader {
             }
         }
         in.nextLine();
-
-        int timeRemaining = Integer.parseInt(in.nextLine());
-
-        int score = 0;
-        if (in.hasNextInt()) {
-            score = in.nextInt();
-            in.nextLine();
-        }
-
-        readItemsAndEntities(in, board, level);
-
-        in.close();
-        level.setBoard(board);
-        level.setTimeRemaining(timeRemaining);
-        level.setScore(score);
+        return board;
     }
 
     /**
@@ -75,13 +118,14 @@ public class LevelLoader {
     }
 
     /**
-     * Read items and entities from the level file.
+     * Read items and entities from the file.
      * @param in Scanner reading the file
      * @param board The tile board to place items on
      * @param level The level object to add entities to
+     * @param itemsCollected Items collected (used for Door initialization)
      */
-    private static void readItemsAndEntities(Scanner in, Tile[][] board, Level level) {
-        int totalItems = 0;
+    private static void readItemsAndEntities(Scanner in, Tile[][] board, Level level, int itemsCollected) {
+        int totalItems = itemsCollected;
 
         while (in.hasNext()) {
             String name = in.next();
@@ -89,167 +133,112 @@ public class LevelLoader {
             int y = in.nextInt();
 
             // Check if this is an entity
-            if (name.equals("player")
-                    || name.equals("FlyingAssassin")
-                    || name.equals("FloorFollowingThief")
-                    || name.equals("SmartThief")) {
-                String directionToken = in.next();
-                Direction direction = Direction.valueOf(directionToken);
-                switch (name) {
-                    case "player":
-                        level.addEntity(new Player(x, y, direction));
-                        break;
-                    case "FlyingAssassin":
-                        level.addEntity(new FlyingAssassin(x, y, direction));
-                        break;
-                    case "FloorFollowingThief":
-                        String colourToken = in.next();
-                        Colour colour = Colour.valueOf(colourToken);
-                        level.addEntity(new FloorFollowingThief(x, y, direction, colour));
-                        break;
-                    default: // SmartThief
-                        level.addEntity(new SmartThief(x, y, direction));
-                        break;
+            if (isEntity(name)) {
+                Entity entity = createEntity(name, x, y, in);
+                if (entity != null) {
+                    level.addEntity(entity);
+                    board[y][x].setOccupant(entity);
                 }
             } else {
                 // It's an item
-                switch (name) {
-                    case "SilverCoin", "GoldCoin", "Ruby", "Diamond" -> {
-                        board[y][x].setItem(Jewel.createFromName(name, new Coord(x, y)));
+                Item item = createItem(name, x, y, in, totalItems);
+                if (item != null) {
+                    board[y][x].setItem(item);
+                    if (isCollectable(item)) {
                         totalItems++;
                     }
-                    case "Clock" -> {
-                        board[y][x].setItem(new Clock(new Coord(x, y), TIME_ADDED));
-                        totalItems++;
-                    }
-                    case "Bomb" -> board[y][x].setItem(new Bomb(new Coord(x, y)));
-                    case "Lever" -> {
-                        int leverType = in.nextInt();
-                        board[y][x].setItem(Lever.createFromType(leverType, new Coord(x, y)));
-                        totalItems++;
-                    }
-                    case "Gate" -> {
-                        int gateType = in.nextInt();
-                        board[y][x].setItem(Gate.createFromType(gateType, new Coord(x, y)));
-                    }
-                    default -> // Door
-                            board[y][x].setItem(new Door(new Coord(x, y), totalItems));
                 }
             }
         }
     }
 
-    public static Level loadFromSave(String saveFilePath) throws FileNotFoundException {
-        Scanner saveScanner = new Scanner(new File(saveFilePath));
-
-        // Read saved state
-        int score = Integer.parseInt(saveScanner.nextLine());
-        int timeRemaining = Integer.parseInt(saveScanner.nextLine());
-        int itemsCollected = Integer.parseInt(saveScanner.nextLine());
-
-        // Get original level file
-        String levelFileName = extractLevelFileName(saveFilePath);
-
-        // Load base board structure
-        Scanner levelScanner = new Scanner(new File(levelFileName));
-        int width = levelScanner.nextInt();
-        int height = levelScanner.nextInt();
-        levelScanner.nextLine();
-
-        Tile[][] board = new Tile[height][width];
-        for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) {
-                String tileToken = levelScanner.next();
-                char[] tileChars = tileToken.toCharArray();
-                Colour[] colours = new Colour[TILE_SQUARES];
-                for (int i = 0; i < TILE_SQUARES; i++) {
-                    colours[i] = charToColour(tileChars[i]);
-                }
-                board[y][x] = new Tile(null, colours);
-            }
-        }
-        levelScanner.close();
-
-        // Create level and set board
-        Level level = new Level();
-        level.setBoard(board);
-
-        // Read entities
-        while (saveScanner.hasNextLine()) {
-            String line = saveScanner.nextLine().trim();
-            if (line.equals("ENTITIES_END")) break;
-            if (line.isEmpty()) continue;
-
-            String[] parts = line.split(" ");
-            String type = parts[0];
-            int x = Integer.parseInt(parts[1]);
-            int y = Integer.parseInt(parts[2]);
-            Direction dir = Direction.valueOf(parts[3]);
-
-            Entity entity = null;
-            switch (type) {
-                case "Player" -> entity = new Player(x, y, dir);
-                case "FlyingAssassin" -> entity = new FlyingAssassin(x, y, dir);
-                case "FloorFollowingThief" -> {
-                    Colour colour = Colour.valueOf(parts[4]);
-                    entity = new FloorFollowingThief(x, y, dir, colour);
-                }
-                case "SmartThief" -> entity = new SmartThief(x, y, dir);
-            }
-
-            // CRITICAL: Set the entity on the tile AND add to level
-            if (entity != null) {
-                level.addEntity(entity);
-                board[y][x].setOccupant(entity);
-            }
-        }
-
-        // Read items
-        while (saveScanner.hasNextLine()) {
-            String line = saveScanner.nextLine().trim();
-            if (line.isEmpty()) continue;
-
-            String[] parts = line.split(" ");
-            String type = parts[0];
-            int x = Integer.parseInt(parts[1]);
-            int y = Integer.parseInt(parts[2]);
-
-            switch (type) {
-                case "SilverCoin", "GoldCoin", "Ruby", "Diamond" ->
-                        board[y][x].setItem(Jewel.createFromName(type, new Coord(x, y)));
-                case "Clock" ->
-                        board[y][x].setItem(new Clock(new Coord(x, y), TIME_ADDED));
-                case "Lever" -> {
-                    int leverType = Integer.parseInt(parts[3]);
-                    board[y][x].setItem(Lever.createFromType(leverType, new Coord(x, y)));
-                }
-                case "Gate" -> {
-                    int gateType = Integer.parseInt(parts[3]);
-                    board[y][x].setItem(Gate.createFromType(gateType, new Coord(x, y)));
-                }
-                case "Door" ->
-                        board[y][x].setItem(new Door(new Coord(x, y), itemsCollected));
-                case "Bomb" ->
-                        board[y][x].setItem(new Bomb(new Coord(x, y)));
-            }
-        }
-
-        saveScanner.close();
-
-        level.setScore(score);
-        level.setTimeRemaining(timeRemaining);
-        level.setItemsCollected(itemsCollected);
-
-        return level;
+    /**
+     * Check if a name represents an entity.
+     * @param name The name to check
+     * @return true if it's an entity
+     */
+    private static boolean isEntity(String name) {
+        return name.equals("Player") || name.equals("player")
+                || name.equals("FlyingAssassin")
+                || name.equals("FloorFollowingThief")
+                || name.equals("SmartThief");
     }
 
-    // ADD helper method
-    private static String extractLevelFileName(String saveFilePath) {
-        String[] parts = saveFilePath.split("_level");
-        if (parts.length >= 2) {
-            String levelNum = parts[1].split("_")[0];
-            return "levels/Level" + levelNum + ".txt";
-        }
-        return "levels/Level1.txt";
+    /**
+     * Create an entity from file data.
+     * @param name Entity type name
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param in Scanner to read additional data
+     * @return Created entity
+     */
+    private static Entity createEntity(String name, int x, int y, Scanner in) {
+        String directionToken = in.next();
+        Direction direction = Direction.valueOf(directionToken);
+
+        return switch (name) {
+            case "player", "Player" -> new Player(x, y, direction);
+            case "FlyingAssassin" -> new FlyingAssassin(x, y, direction);
+            case "FloorFollowingThief" -> {
+                String colourToken = in.next();
+                Colour colour = Colour.valueOf(colourToken);
+                yield new FloorFollowingThief(x, y, direction, colour);
+            }
+            case "SmartThief" -> new SmartThief(x, y, direction);
+            default -> null;
+        };
+    }
+
+    /**
+     * Create an item from file data.
+     * @param name Item type name
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param in Scanner to read additional data
+     * @param totalItems Total collectables so far (for Door)
+     * @return Created item
+     */
+    private static Item createItem(String name, int x, int y, Scanner in, int totalItems) {
+        return switch (name) {
+            case "SilverCoin", "GoldCoin", "Ruby", "Diamond" ->
+                    Jewel.createFromName(name, new Coord(x, y));
+            case "Clock" ->
+                    new Clock(new Coord(x, y), TIME_ADDED);
+            case "Bomb" -> {
+                // Check if bomb has countdown info (from save file)
+                Bomb bomb = new Bomb(new Coord(x, y));
+                if (in.hasNextInt()) {
+                    int countdown = in.nextInt();
+                    if (countdown >= 0) {
+                        bomb.onInteraction(); // Arm the bomb
+                        // Set countdown by calling tick until we reach desired value
+                        while (bomb.getCountdown() > countdown) {
+                            bomb.tick();
+                        }
+                    }
+                }
+                yield bomb;
+            }
+            case "Lever" -> {
+                int leverType = in.nextInt();
+                yield Lever.createFromType(leverType, new Coord(x, y));
+            }
+            case "Gate" -> {
+                int gateType = in.nextInt();
+                yield Gate.createFromType(gateType, new Coord(x, y));
+            }
+            case "Door" ->
+                    new Door(new Coord(x, y), totalItems);
+            default -> null;
+        };
+    }
+
+    /**
+     * Check if an item is collectable.
+     * @param item The item to check
+     * @return true if collectable
+     */
+    private static boolean isCollectable(Item item) {
+        return item instanceof Jewel || item instanceof Clock || item instanceof Lever;
     }
 }

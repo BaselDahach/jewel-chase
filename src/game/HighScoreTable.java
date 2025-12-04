@@ -28,12 +28,8 @@ public class HighScoreTable {
      */
     private void loadScoresFromProfiles(List<SaveProfile> allProfiles) {
         String levelKey = "Level" + levelNumber;
-
-        // Filter profiles that have a score for this level
         for (SaveProfile profile : allProfiles) {
             int score = profile.getLevelScore(levelKey);
-
-            // Only add if they have a score for this level
             if (score > 0) {
                 topProfiles.add(profile);
             }
