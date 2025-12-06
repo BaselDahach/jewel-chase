@@ -525,7 +525,19 @@ public class Level {
     }
 
     private void saveItem(PrintWriter out, Item item, int x, int y) {
-        String type = item.getClass().getSimpleName();
+        String type;
+
+        if (item instanceof Jewel) {
+            type = switch (item.getValue()) {
+                case 5 -> "SilverCoin";
+                case 10 -> "GoldCoin";
+                case 25 -> "Ruby";
+                case 50 -> "Diamond";
+                default -> "Jewel";
+            };
+        } else {
+            type = item.getClass().getSimpleName();
+        }
 
         if (item instanceof Lever) {
             out.println(type + " " + x + " " + y + " " + item.getValue());
