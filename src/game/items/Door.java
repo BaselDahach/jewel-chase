@@ -1,7 +1,7 @@
 package game.items;
 
 import javafx.scene.image.Image;
-import game.level.Coord;
+import game.engine.Coord;
 
 /**
  * Represents an exit door that can be opened when all required items are collected.

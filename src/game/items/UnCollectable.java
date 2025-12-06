@@ -1,7 +1,7 @@
 package game.items;
 
 import javafx.scene.image.Image;
-import game.level.Coord;
+import game.engine.Coord;
 
 /**
  * Abstract base class for items that cannot be collected but can be interacted with.

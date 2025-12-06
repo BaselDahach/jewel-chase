@@ -1,7 +1,7 @@
 package game.items;
 
 import javafx.scene.image.Image;
-import game.level.Coord;
+import game.engine.Coord;
 
 /**
  * Represents a colored gate that blocks movement until the corresponding lever is collected.

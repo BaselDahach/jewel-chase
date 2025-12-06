@@ -1,7 +1,7 @@
 package game.items;
 
 import javafx.scene.image.Image;
-import game.level.Coord;
+import game.engine.Coord;
 
 /**
  * Abstract class that represents items held by tiles.

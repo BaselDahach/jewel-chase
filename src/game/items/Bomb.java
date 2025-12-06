@@ -1,7 +1,7 @@
 package game.items;
 
 import javafx.scene.image.Image;
-import game.level.Coord;
+import game.engine.Coord;
 
 /**
  * Bomb that explodes when triggered.
@@ -28,34 +28,8 @@ public class Bomb extends UnCollectable {
      * Decrements the countdown if the bomb is armed and countdown is active
      */
     public void tick() {
-        if (armed && countdown >= 0) {  // Changed from > 0
+        if (armed && countdown >= 0) {
             countdown--;
-            updateImage();
-        }
-    }
-
-    /**
-     * Updates the bomb's visual representation based on its current state.
-     * Shows different images for unarmed, countdown stages, and explosion
-     */
-    private void updateImage() {
-        if (!armed) {
-            icon = new Image("/assets/bomb/Bomb_Unarmed.png");
-        } else {
-            switch (countdown) {
-                case 3:
-                    icon = new Image("/assets/bomb/Bomb_Time3.png");
-                    break;
-                case 2:
-                    icon = new Image("/assets/bomb/Bomb_Time2.png");
-                    break;
-                case 1:
-                    icon = new Image("/assets/bomb/Bomb_Time1.png");
-                    break;
-                case 0:
-                    icon = new Image("/assets/bomb/Bomb_Explosion.png");
-                    break;
-            }
         }
     }
 
@@ -67,7 +41,6 @@ public class Bomb extends UnCollectable {
     @Override
     public boolean onInteraction() {
         armed = true;
-        updateImage();
         return false; // Blocks movement like Gate
     }
 

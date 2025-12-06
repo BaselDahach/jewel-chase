@@ -1,5 +1,6 @@
 package game.level;
 
+import game.engine.Coord;
 import game.entities.*;
 import game.items.*;
 
@@ -9,6 +10,7 @@ import java.util.Scanner;
 
 /**
  * Handles loading level data from files.
+ *
  * @author Jacob Langley
  */
 public class LevelLoader {
@@ -17,15 +19,24 @@ public class LevelLoader {
 
     /**
      * Load a level from either a fresh level file or a save file.
+     *
      * @param filePath path to the level or save file
-     * @param level the Level object to populate
+     * @param level    the Level object to populate
      * @throws FileNotFoundException if the file doesn't exist
      */
     public static void loadLevel(String filePath, Level level) throws FileNotFoundException {
         Scanner in = new Scanner(new File(filePath));
 
-        // Load board structure
-        Tile[][] board = loadBoardStructure(in);
+        Tile[][] board;
+        if (filePath.contains("profile")) {
+            String[] levelName = filePath.split("_");
+            in = new Scanner(new File("levels/" + levelName[1] + ".txt"));
+            board = loadBoardStructure(in);
+            in = new Scanner(new File(filePath));
+            in.nextLine();
+        } else {
+            board = loadBoardStructure(in);
+        }
 
         // Read time
         int timeRemaining = Integer.parseInt(in.nextLine().trim());
@@ -65,6 +76,7 @@ public class LevelLoader {
 
     /**
      * Load a level from a save file (kept for compatibility).
+     *
      * @param saveFilePath path to the save file
      * @return the loaded Level
      * @throws FileNotFoundException if file doesn't exist
@@ -77,6 +89,7 @@ public class LevelLoader {
 
     /**
      * Load the board structure (tiles with colors) from a scanner.
+     *
      * @param in Scanner reading the file
      * @return 2D array of tiles
      */
@@ -103,6 +116,7 @@ public class LevelLoader {
 
     /**
      * Helper method to convert character to Colour enum.
+     *
      * @param c character of colour
      * @return Enum colour
      */
@@ -120,9 +134,10 @@ public class LevelLoader {
 
     /**
      * Read items and entities from the file.
-     * @param in Scanner reading the file
-     * @param board The tile board to place items on
-     * @param level The level object to add entities to
+     *
+     * @param in             Scanner reading the file
+     * @param board          The tile board to place items on
+     * @param level          The level object to add entities to
      * @param itemsCollected Items collected (used for Door initialization)
      */
     private static void readItemsAndEntities(Scanner in, Tile[][] board, Level level, int itemsCollected) {
@@ -155,6 +170,7 @@ public class LevelLoader {
 
     /**
      * Check if a name represents an entity.
+     *
      * @param name The name to check
      * @return true if it's an entity
      */
@@ -167,10 +183,11 @@ public class LevelLoader {
 
     /**
      * Create an entity from file data.
+     *
      * @param name Entity type name
-     * @param x X coordinate
-     * @param y Y coordinate
-     * @param in Scanner to read additional data
+     * @param x    X coordinate
+     * @param y    Y coordinate
+     * @param in   Scanner to read additional data
      * @return Created entity
      */
     private static Entity createEntity(String name, int x, int y, Scanner in) {
@@ -192,10 +209,11 @@ public class LevelLoader {
 
     /**
      * Create an item from file data.
-     * @param name Item type name
-     * @param x X coordinate
-     * @param y Y coordinate
-     * @param in Scanner to read additional data
+     *
+     * @param name       Item type name
+     * @param x          X coordinate
+     * @param y          Y coordinate
+     * @param in         Scanner to read additional data
      * @param totalItems Total collectables so far (for Door)
      * @return Created item
      */
@@ -203,8 +221,7 @@ public class LevelLoader {
         return switch (name) {
             case "SilverCoin", "GoldCoin", "Ruby", "Diamond" ->
                     Jewel.createFromName(name, new Coord(x, y));
-            case "Clock" ->
-                    new Clock(new Coord(x, y), TIME_ADDED);
+            case "Clock" -> new Clock(new Coord(x, y), TIME_ADDED);
             case "Bomb" -> {
                 // Check if bomb has countdown info (from save file)
                 Bomb bomb = new Bomb(new Coord(x, y));
@@ -228,14 +245,14 @@ public class LevelLoader {
                 int gateType = in.nextInt();
                 yield Gate.createFromType(gateType, new Coord(x, y));
             }
-            case "Door" ->
-                    new Door(new Coord(x, y), totalItems);
+            case "Door" -> new Door(new Coord(x, y), totalItems);
             default -> null;
         };
     }
 
     /**
      * Check if an item is collectable.
+     *
      * @param item The item to check
      * @return true if collectable
      */

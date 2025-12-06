@@ -1,0 +1,17 @@
+level3
+291
+15
+4
+SmartThief 13 9 DOWN
+FlyingAssassin 4 6 RIGHT
+FlyingAssassin 4 4 RIGHT
+Player 7 0 LEFT
+Jewel 0 4
+Jewel 8 4
+Jewel 14 4
+Jewel 5 5
+Door 11 5
+Jewel 11 6
+Jewel 3 7
+Jewel 6 8
+Jewel 11 9

@@ -1,6 +1,6 @@
 package game.entities;
 
-import game.level.Coord;
+import game.engine.Coord;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 
@@ -82,4 +82,6 @@ public abstract class Entity implements Movable {
     public void setImage(Image image) {
         this.image = image;
     }
+
+    public Image getImage() { return image; }
 }

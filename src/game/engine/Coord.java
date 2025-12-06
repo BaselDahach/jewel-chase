@@ -1,4 +1,4 @@
-package game.level;
+package game.engine;
 
 /**.
  * Represents a coordinate position on the game board

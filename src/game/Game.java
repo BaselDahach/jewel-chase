@@ -6,8 +6,9 @@ import game.entities.Entity;
 import game.level.*;
 import game.entities.Player;
 import game.level.Colour;
-import game.level.Coord;
+import game.engine.Coord;
 import game.level.Tile;
+import game.engine.Renderer;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -21,9 +22,8 @@ import javafx.scene.effect.ColorAdjust;
 import javafx.scene.image.Image;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
+import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.scene.control.Label;
 import javafx.stage.Stage;
@@ -31,118 +31,75 @@ import javafx.util.Duration;
 import java.io.File;
 import java.io.FileNotFoundException;
 
-/**
- * Game program that builds GUI.
- * Collaborates with level to draw and update game.
- * Based on entity and user input.
- * @author Basel Dahach
- */
 public class Game {
 
-    /** width and height of window. */
-    private static final int WINDOW_WIDTH = 800;
-    private static final int WINDOW_HEIGHT = 550;
-
-    /** The width and height (in pixels) of each cell that makes up the game. */
-    private static final int GRID_CELL_WIDTH = 50;
-    private static final int GRID_CELL_HEIGHT = 50;
-
-    /** Padding size for GUI. */
+    private static final int TILE_SIZE = 80;
+    private static final int TOP_BAR_HEIGHT = 120;
     private static final int PADDING = 10;
-    /** spacing size. */
-    private static final int SPACING = 10;
-
-    /** The canvas and stage in the GUI. This needs to be a global variable. */
-    private final Stage stage;
-    private Canvas canvas;
-
-    /** Tick length. */
     private static final int TICK = 1000;
-    /** Win/loss Screen. */
     private static final int POPUP_VBOX = 20;
-    /** Win/loss Screen. */
     private static final int POPUP_INSET = 50;
-    /** Win/loss Screen. */
     private static final int POPUP_XY = 300;
 
-    /** Keyboard variable. */
+    private final Stage stage;
+    private Canvas canvas;
     private boolean keyLock = false;
-
-    /** GAME variables. */
     private Level level;
     private final int currentLevelNumber;
     private Label scoreLabel;
     private Label timeLabel;
+    private Label levelLabel;
+    private Label profileLabel;
     private final SaveProfile profile;
     private final int profileNum;
     private final Main mainMenu;
     private String saveFilePath = null;
-
-    /** Entities. */
     private Player player;
-
-    /** Loaded images. */
     private Image tileImage;
-
-    /** Timeline which will cause tick method to be called periodically. */
     private Timeline tickTimeline;
+    private Renderer renderer;
 
-    /**
-     * Constructor for game.
-     * @param stage Level to be drawn
-     * @param profile User profile selected
-     * @param profileNum Profile numbering
-     * @param mainMenu Main menu to return to
-     * @param currentLevelNumber The specific level number being played
-     */
-    public Game(Stage stage, SaveProfile profile,
-                int profileNum, Main mainMenu, int currentLevelNumber) {
+    public Game(Stage stage, SaveProfile profile, int profileNum, Main mainMenu, int currentLevelNumber) {
         this.stage = stage;
         this.profile = profile;
         this.profileNum = profileNum;
         this.mainMenu = mainMenu;
         this.currentLevelNumber = currentLevelNumber;
+        this.renderer = new Renderer(TILE_SIZE);
     }
 
-    /**
-     * Starts the game.
-     * @throws FileNotFoundException level file not found
-     */
     public void start() throws FileNotFoundException {
         tileImage = new Image("/assets/tile.png");
+        renderer.setLevel(level);
 
         if (saveFilePath != null) {
             level = LevelLoader.loadFromSave(saveFilePath);
         } else {
-            level = new Level("levels/Level" + currentLevelNumber + ".txt");
+            level = new Level("levels/level" + currentLevelNumber + ".txt");
         }
 
         for (Entity entity : level.getEntities()) {
             if (entity instanceof Player) {
                 player = (Player) entity;
+                break;
             }
         }
 
         Pane root = buildGUI();
 
-        int windowWidth = level.getWidth() * GRID_CELL_WIDTH + 15;
-        int windowHeight = level.getHeight() * GRID_CELL_HEIGHT + 50;
+        int windowWidth = level.getWidth() * TILE_SIZE;
+        int windowHeight = level.getHeight() * TILE_SIZE + TOP_BAR_HEIGHT;
 
         Scene scene = new Scene(root, windowWidth, windowHeight);
-
         scene.addEventFilter(KeyEvent.KEY_PRESSED, this::processKeyEvent);
         scene.addEventFilter(KeyEvent.KEY_RELEASED, this::keyReleased);
 
         drawGame();
         stage.setScene(scene);
+        stage.centerOnScreen();
         stage.show();
     }
 
-    /**
-     * process the keys being pressed by the player
-     * turns it into movement logic.
-     * @param event of button presses
-     */
     public void processKeyEvent(KeyEvent event) {
         int directionX = 0;
         int directionY = 0;
@@ -177,8 +134,8 @@ public class Game {
             }
         }
 
-        player.setImage(new Image("/assets/player/player"
-                + player.getCurrentDirection() + ".png"));
+        player.setImage(new Image("/assets/player/player" + player.getCurrentDirection() + ".png"));
+
         if (directionX != 0 || directionY != 0) {
             Coord newPosition = new Coord(
                     player.getPosition().getX() + directionX,
@@ -192,95 +149,87 @@ public class Game {
         event.consume();
     }
 
-
-    /** Removes the keylock.
-     * @param event unsure of purpose
-     */
     public void keyReleased(KeyEvent event) {
         keyLock = false;
     }
 
-
-    /**
-     * Create the GUI.
-     * @return The panel that contains the created GUI.
-     */
     private Pane buildGUI() {
         BorderPane root = new BorderPane();
-
+        root.setStyle("-fx-background-color: #2c3e50;");
         canvas = new Canvas();
         root.setCenter(canvas);
 
-        HBox toolbar = new HBox();
-        toolbar.setSpacing(SPACING);
-        toolbar.setPadding(new Insets(PADDING, PADDING, PADDING, PADDING));
-        root.setTop(toolbar);
+        BorderPane topBar = new BorderPane();
+        topBar.setPadding(new Insets(PADDING));
+        topBar.setStyle("-fx-background-color: #2c3e50;");
+        root.setTop(topBar);
 
+        VBox leftInfo = new VBox(5);
         scoreLabel = new Label("Score: 0");
         timeLabel = new Label("Time: 0");
-        toolbar.getChildren().addAll(scoreLabel, timeLabel);
+        scoreLabel.setStyle("-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;");
+        timeLabel.setStyle("-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;");
+        leftInfo.getChildren().addAll(scoreLabel, timeLabel);
+        topBar.setLeft(leftInfo);
 
-        tickTimeline = new Timeline(new KeyFrame(Duration.millis(TICK),
-                _ -> tick()));
+        VBox rightInfo = new VBox(5);
+        rightInfo.setStyle("-fx-alignment: center-right;");
+        levelLabel = new Label("Level: " + currentLevelNumber);
+        profileLabel = new Label("Profile: " + profile.getPlayerName());
+        levelLabel.setStyle("-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;");
+        profileLabel.setStyle("-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;");
+        rightInfo.getChildren().addAll(profileLabel, levelLabel);
+        topBar.setRight(rightInfo);
+
+        tickTimeline = new Timeline(new KeyFrame(Duration.millis(TICK), _ -> tick()));
         tickTimeline.setCycleCount(Animation.INDEFINITE);
         tickTimeline.play();
 
         return root;
     }
 
-    /**
-     * Draw the game on the canvas.
-     */
     public void drawGame() {
         GraphicsContext gc = canvas.getGraphicsContext2D();
-
         Tile[][] board = level.getBoard();
-        canvas.setWidth(GRID_CELL_WIDTH * board[0].length);
-        canvas.setHeight(GRID_CELL_HEIGHT * board.length);
+
+        canvas.setWidth(TILE_SIZE * board[0].length);
+        canvas.setHeight(TILE_SIZE * board.length);
 
         gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
         gc.setFill(Color.GRAY);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
+        // Draw tiles
         for (int y = 0; y < board.length; y++) {
             for (int x = 0; x < board[y].length; x++) {
                 Tile tile = board[y][x];
                 Colour[] colours = tile.getColours();
 
-                double tileW = GRID_CELL_WIDTH / 2.0;
-                double tileH = GRID_CELL_HEIGHT / 2.0;
+                double tileW = TILE_SIZE / 2.0;
+                double tileH = TILE_SIZE / 2.0;
 
-                // Draw each quadrant with color adjustment
-                drawColoredTile(gc, colours[0], x * GRID_CELL_WIDTH,
-                        y * GRID_CELL_HEIGHT, tileW, tileH);
-                drawColoredTile(gc, colours[1], x * GRID_CELL_WIDTH + tileW,
-                        y * GRID_CELL_HEIGHT, tileW, tileH);
-                drawColoredTile(gc, colours[2], x * GRID_CELL_WIDTH,
-                        y * GRID_CELL_HEIGHT + tileH, tileW, tileH);
-                drawColoredTile(gc, colours[3], x * GRID_CELL_WIDTH + tileW,
-                        y * GRID_CELL_HEIGHT + tileH, tileW, tileH);
+                drawColoredTile(gc, colours[0], x * TILE_SIZE, y * TILE_SIZE, tileW, tileH);
+                drawColoredTile(gc, colours[1], x * TILE_SIZE + tileW, y * TILE_SIZE, tileW, tileH);
+                drawColoredTile(gc, colours[2], x * TILE_SIZE, y * TILE_SIZE + tileH, tileW, tileH);
+                drawColoredTile(gc, colours[3], x * TILE_SIZE + tileW, y * TILE_SIZE + tileH, tileW, tileH);
 
+                // Use renderer to draw items with proper scaling
                 if (tile.hasItem()) {
-                    gc.drawImage(tile.getItem().getIcon(),
-                            x * GRID_CELL_WIDTH,
-                            y * GRID_CELL_HEIGHT,
-                            GRID_CELL_WIDTH,
-                            GRID_CELL_HEIGHT);
+                    renderer.renderItem(gc, tile.getItem(), x, y);
                 }
             }
         }
 
-        // Draw player at current location
-        Player player = null;
+        // Draw entities using renderer with proper scaling
+        Player foundPlayer = null;
         for (Entity entity : level.getEntities()) {
-            entity.draw(gc, GRID_CELL_WIDTH, GRID_CELL_HEIGHT);
+            renderer.renderEntity(gc, entity);
             if (entity instanceof Player) {
-                player = (Player) entity;
+                foundPlayer = (Player) entity;
             }
         }
 
-        // Check if player is still alive
-        if (player == null) {
+        if (foundPlayer == null) {
             level.setLevelStatus(false);
         }
 
@@ -288,35 +237,16 @@ public class Game {
         timeLabel.setText("Time: " + level.getTimeRemaining());
     }
 
-    /**
-     * Draw a tile with color adjustment applied.
-     * @param gc Canvas Graphics context
-     * @param colour Colour of the tile
-     * @param x X coordinate of the tile
-     * @param y Y coordinate of the tile
-     * @param width Tile width
-     * @param height Tile height
-     */
-    private void drawColoredTile(GraphicsContext gc, Colour colour,
-                                 double x, double y,
-                                 double width, double height) {
+    private void drawColoredTile(GraphicsContext gc, Colour colour, double x, double y, double width, double height) {
         gc.save();
-
         ColorAdjust colorAdjust = new ColorAdjust();
         colorAdjust.setHue(getColourHue(colour));
         colorAdjust.setSaturation(1.0);
         gc.setEffect(colorAdjust);
-
         gc.drawImage(tileImage, x, y, width, height);
-
-        gc.restore(); // (removes effect)
+        gc.restore();
     }
 
-    /**
-     * Get the hue value for a color (range -1.0 to 1.0).
-     * @param c The color enum
-     * @return Hue value
-     */
     private double getColourHue(Colour c) {
         return switch (c) {
             case RED -> 0.0;
@@ -328,16 +258,9 @@ public class Game {
         };
     }
 
-    /**
-     * This method is called periodically by the tick timeline
-     * and would for, example move, perform logic in the game,
-     * this might cause the bad guys to move (by e.g., looping
-     * over them all and calling their own tick method).
-     */
     public void tick() {
         level.decrementTime();
 
-        // Update all AI entities
         for (int i = level.getEntities().size() - 1; i >= 0; i--) {
             Entity entity = level.getEntities().get(i);
             if (entity instanceof AI) {
@@ -349,10 +272,6 @@ public class Game {
         checkLevelStatus();
     }
 
-    /**
-     * load the pause interface.
-     * gives the player the choice to restart or exit.
-     */
     private void showPauseMenu() {
         tickTimeline.stop();
 
@@ -399,13 +318,9 @@ public class Game {
         pauseStage.showAndWait();
     }
 
-    /**
-     * Restart by starting a new instance of game with the same fields.
-     */
     private void restartLevel() {
         try {
             tickTimeline.stop();
-
             Game newGame = new Game(stage, profile, profileNum, mainMenu, currentLevelNumber);
             newGame.start();
         } catch (FileNotFoundException e) {
@@ -413,9 +328,6 @@ public class Game {
         }
     }
 
-    /**
-     * Go back to Main interface.
-     */
     private void returnToMainMenu() {
         try {
             mainMenu.start(stage);
@@ -424,22 +336,19 @@ public class Game {
         }
     }
 
-    /**
-     * Check status of the game via win/loss condition from level.
-     */
     private void checkLevelStatus() {
         Boolean status = level.getLevelStatus();
         if (status == null) {
             return;
         }
+
         tickTimeline.stop();
-        // Player reaches exit.
+
         if (status) {
             String levelName = "Level" + currentLevelNumber;
             int currentScore = level.getScore();
             int previousScore = profile.getLevelScore(levelName);
 
-            // Only update if this is a better score
             if (currentScore > previousScore) {
                 profile.setLevelScore(levelName, currentScore);
             }
@@ -469,10 +378,6 @@ public class Game {
         });
     }
 
-    /**
-     * Winning interface which gives the option of either going back to menu,
-     * or continuing to the next level.
-     */
     private void showWinScreen() {
         Stage winStage = new Stage();
         winStage.initOwner(stage);
@@ -504,11 +409,6 @@ public class Game {
         winStage.showAndWait();
     }
 
-    /**
-     * Load the next level by passing profile,
-     * which has a lastLevel field,
-     * within the parameters of game.
-     */
     private void loadNextLevel() {
         try {
             Game newGame = new Game(stage, profile, profileNum, mainMenu, currentLevelNumber + 1);
@@ -518,9 +418,6 @@ public class Game {
         }
     }
 
-    /**
-     * Loss screen which gives the option to either exit or restart.
-     */
     private void showLoseScreen() {
         Stage loseStage = new Stage();
         loseStage.initOwner(stage);
@@ -552,11 +449,6 @@ public class Game {
         loseStage.showAndWait();
     }
 
-    /**
-     * Sets save file path.
-     *
-     * @param path the path
-     */
     public void setSaveFilePath(String path) {
         this.saveFilePath = path;
     }

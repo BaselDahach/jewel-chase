@@ -4,6 +4,7 @@ import java.io.FileNotFoundException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.List;
+import game.engine.Coord;
 import game.entities.*;
 import game.items.*;
 
@@ -138,7 +139,7 @@ public class Level {
         // Check tile inhabitants
         if (occupant != null && !(occupant instanceof FlyingAssassin)
                 // if occupied by a GroundMover
-            || item instanceof Gate || item instanceof Bomb) {
+                || item instanceof Gate || item instanceof Bomb) {
             // or tile has a gate or bomb
             return; // block movement
         } else if (item instanceof Door door && door.onInteraction()) {
@@ -463,11 +464,12 @@ public class Level {
 
     public void saveGameState(String saveFilePath) {
         try {
+            String[] levelName = saveFilePath.split("_");
             PrintWriter out = new PrintWriter(saveFilePath);
 
-            // Board
-            out.println(board[0].length + " " + board.length);
-            saveBoardStructure(out);
+
+            // Level
+            out.println(levelName[1]);
 
             // Game State
             out.println(timeRemaining);
@@ -484,18 +486,6 @@ public class Level {
         }
     }
 
-    private void saveBoardStructure(PrintWriter out) {
-        for (int y = 0; y < board.length; y++) {
-            for (int x = 0; x < board[y].length; x++) {
-                Colour[] colours = board[y][x].getColours();
-                for (Colour colour : colours) {
-                    out.print(colourToChar(colour));
-                }
-                out.print(" ");
-            }
-            out.println();
-        }
-    }
 
     private void saveEntities(PrintWriter out) {
         for (Entity entity : entities) {
@@ -561,5 +551,4 @@ public class Level {
         this.itemsCollected = count;
     }
 }
-
 

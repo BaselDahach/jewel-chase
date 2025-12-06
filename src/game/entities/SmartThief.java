@@ -1,5 +1,6 @@
 package game.entities;
 
+import game.engine.Coord;
 import game.items.*;
 import game.level.*;
 import java.util.*;

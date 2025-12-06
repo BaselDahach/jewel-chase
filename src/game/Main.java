@@ -8,12 +8,14 @@ import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
+import javafx.scene.control.ScrollPane;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -37,11 +39,9 @@ public class Main extends Application {
     private static final int VBOX_Y2 = 700;
     private static final int TITLE_FONT = 36;
     private static final int FONT_SIZE = 16;
-    private static final int NUM_PROFILES = 10;
 
-
-    /** List of all saves. */
     private List<SaveProfile> allProfiles;
+    private List<Integer> profileNumbers;
 
     /**
      * Setups the main menu stage, and gives the 3 options:
@@ -55,38 +55,28 @@ public class Main extends Application {
      */
     @Override
     public void start(Stage stage) {
-        // Load all profiles at startup
         loadAllProfiles();
 
         VBox root = new VBox(VBOX_INIT);
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(VBOX_INSET));
 
-        // Logo (you'll need to provide the image path)
-        try {
-            Image logo = new Image("/assets/logo.png");
-            ImageView logoView = new ImageView(logo);
-            logoView.setFitWidth(200);
-            logoView.setPreserveRatio(true);
-            root.getChildren().add(logoView);
-        } catch (Exception e) {
-            // If logo doesn't exist, skip it
-            System.out.println("Logo not found at /assets/logo.png");
-        }
+        Image logo = new Image("/assets/logo.png");
+        ImageView logoView = new ImageView(logo);
+        logoView.setFitWidth(200);
+        logoView.setPreserveRatio(true);
+        root.getChildren().add(logoView);
 
-        // Title
         Text title = new Text("Jewel Chase");
         title.setFont(Font.font("Arial", FontWeight.BOLD, 48));
 
         Text subtitle = new Text("Group 3");
         subtitle.setFont(Font.font("Arial", TITLE_FONT));
 
-        // Buttons
         Button startButton = new Button("Start Game");
         Button highScoreButton = new Button("High Score Board");
         Button exitButton = new Button("Exit Game");
 
-        // Button actions
         startButton.setOnAction(e -> showProfileSelection(stage));
         highScoreButton.setOnAction(e -> showHighScoreMenu(stage));
         exitButton.setOnAction(e -> stage.close());
@@ -95,18 +85,56 @@ public class Main extends Application {
                 highScoreButton, exitButton);
 
         Scene scene = new Scene(root, VBOX_X, VBOX_Y2);
-        stage.setTitle("Jewel Chase - Main Menu");
+        stage.setTitle("Jewel Chase");
+        stage.getIcons().add(logo);
         stage.setScene(scene);
+        stage.centerOnScreen();
         stage.show();
     }
 
     /**
-     * Load all profiles into memory..
+     * Load all existing profiles from the saves folder.
+     * Only loads files matching "profile<number>.txt" pattern.
      */
     private void loadAllProfiles() {
         allProfiles = new ArrayList<>();
-        for (int i = 1; i <= NUM_PROFILES; i++) {
-            allProfiles.add(loadProfile(i));
+        profileNumbers = new ArrayList<>();
+
+        File savesDir = new File("saves");
+        if (!savesDir.exists()) {
+            savesDir.mkdirs();
+            return;
+        }
+
+        File[] files = savesDir.listFiles((dir, name) ->
+                name.matches("profile\\d+\\.txt"));
+
+        if (files != null) {
+            for (File file : files) {
+                String filename = file.getName();
+                String numStr = filename.replace("profile", "").replace(".txt", "");
+                try {
+                    int profileNum = Integer.parseInt(numStr);
+                    SaveProfile profile = loadProfile(profileNum);
+                    allProfiles.add(profile);
+                    profileNumbers.add(profileNum);
+                } catch (NumberFormatException e) {
+                }
+            }
+        }
+
+        for (int i = 0; i < profileNumbers.size(); i++) {
+            for (int j = i + 1; j < profileNumbers.size(); j++) {
+                if (profileNumbers.get(i) > profileNumbers.get(j)) {
+                    int tempNum = profileNumbers.get(i);
+                    profileNumbers.set(i, profileNumbers.get(j));
+                    profileNumbers.set(j, tempNum);
+
+                    SaveProfile tempProfile = allProfiles.get(i);
+                    allProfiles.set(i, allProfiles.get(j));
+                    allProfiles.set(j, tempProfile);
+                }
+            }
         }
     }
 
@@ -119,13 +147,15 @@ public class Main extends Application {
     }
 
     /**
-     * Get a specific profile by number (1-indexed).
+     * Get a specific profile by number.
      * @param profileNum number of the profile
      * @return returns the numbered profile
      */
     public SaveProfile getProfile(int profileNum) {
-        if (profileNum >= 1 && profileNum <= allProfiles.size()) {
-            return allProfiles.get(profileNum - 1);
+        for (int i = 0; i < profileNumbers.size(); i++) {
+            if (profileNumbers.get(i) == profileNum) {
+                return allProfiles.get(i);
+            }
         }
         return new SaveProfile("Player" + profileNum, 1);
     }
@@ -135,38 +165,84 @@ public class Main extends Application {
      * @param stage primary stage for this application
      */
     private void showProfileSelection(Stage stage) {
-        VBox root = new VBox(VBOX_INIT);
-        root.setAlignment(Pos.CENTER);
+        BorderPane root = new BorderPane();
         root.setPadding(new Insets(VBOX_INSET));
 
         Text title = new Text("Select Profile");
         title.setFont(Font.font("Arial", FontWeight.BOLD, TITLE_FONT));
-        root.getChildren().add(title);
 
-        for (int i = 1; i <= NUM_PROFILES; i++) {
-            int profileNum = i;
-            SaveProfile profile = getProfile(profileNum);
+        VBox topBox = new VBox(VBOX_INIT);
+        topBox.setAlignment(Pos.CENTER);
+        topBox.getChildren().add(title);
+        root.setTop(topBox);
+
+        root.setCenter(createScrollableProfileList(stage));
+
+        VBox bottomBox = new VBox(VBOX_INIT);
+        bottomBox.setAlignment(Pos.CENTER);
+
+        Button createNewButton = new Button("Create New Profile");
+        createNewButton.setStyle("-fx-font-weight: bold;");
+        createNewButton.setOnAction(e -> createNewProfile(stage));
+
+        Button backButton = new Button("Back to Main Menu");
+        backButton.setOnAction(e -> start(stage));
+
+        bottomBox.getChildren().addAll(createNewButton, backButton);
+        root.setBottom(bottomBox);
+
+        int height = Math.min(VBOX_Y2, 300 + profileNumbers.size() * 60);
+        stage.setScene(new Scene(root, VBOX_X, height));
+    }
+
+    private VBox createProfileListContent(Stage stage) {
+        VBox profileList = new VBox(VBOX_INIT);
+        profileList.setAlignment(Pos.CENTER);
+
+        for (int i = 0; i < profileNumbers.size(); i++) {
+            int profileNum = profileNumbers.get(i);
+            SaveProfile profile = allProfiles.get(i);
 
             HBox profileRow = new HBox(10);
             profileRow.setAlignment(Pos.CENTER);
 
             Button profileButton = new Button("Profile "
-                    + i + ": " + profile.getPlayerName());
+                    + profileNum + ": " + profile.getPlayerName());
             profileButton.setPrefWidth(250);
             profileButton.setOnAction(e -> selectProfile(stage, profileNum));
 
             Button deleteButton = new Button("Delete");
-            deleteButton.setOnAction(e -> deleteProfile(stage, profileNum));
+            deleteButton.setOnAction(e -> {
+                deleteProfile(stage, profileNum);
+                showProfileSelection(stage);
+            });
 
             profileRow.getChildren().addAll(profileButton, deleteButton);
-            root.getChildren().add(profileRow);
+            profileList.getChildren().add(profileRow);
         }
 
-        Button backButton = new Button("Back to Main Menu");
-        backButton.setOnAction(e -> start(stage));
-        root.getChildren().add(backButton);
+        return profileList;
+    }
 
-        stage.setScene(new Scene(root, VBOX_X, VBOX_Y2));
+    private ScrollPane createScrollableProfileList(Stage stage) {
+        ScrollPane scrollPane = new ScrollPane(createProfileListContent(stage));
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background: transparent; -fx-background-color: transparent;");
+        scrollPane.setPadding(new Insets(20, 0, 0, 0));
+        return scrollPane;
+    }
+
+    /**
+     * Creates a new profile with the next available profile number.
+     * @param stage primary stage for this application
+     */
+    private void createNewProfile(Stage stage) {
+        int nextProfileNum = 1;
+        while (profileNumbers.contains(nextProfileNum)) {
+            nextProfileNum++;
+        }
+
+        showNameInput(stage, nextProfileNum);
     }
 
     /**
@@ -175,13 +251,11 @@ public class Main extends Application {
      * @param profileNum profile number to delete
      */
     private void deleteProfile(Stage stage, int profileNum) {
-        // Delete the save file
         File saveFile = new File("saves/profile" + profileNum + ".txt");
         if (saveFile.exists()) {
             saveFile.delete();
         }
 
-        // Also delete any save game files for this profile
         File savesDir = new File("saves");
         if (savesDir.exists()) {
             File[] saveFiles = savesDir.listFiles((dir, name) ->
@@ -193,12 +267,7 @@ public class Main extends Application {
             }
         }
 
-        // Reset to default profile in memory
-        SaveProfile defaultProfile = new SaveProfile("Player" + profileNum, 1);
-        allProfiles.set(profileNum - 1, defaultProfile);
-
-        // Refresh the profile selection screen
-        showProfileSelection(stage);
+        loadAllProfiles();
     }
 
     /**
@@ -236,7 +305,6 @@ public class Main extends Application {
         instruction.setFont(Font.font("Arial", FONT_SIZE));
         root.getChildren().add(instruction);
 
-        // Add buttons for each unlocked level
         int lastLevel = profile.getLastLevel();
         for (int i = 1; i <= lastLevel; i++) {
             int levelNum = i;
@@ -304,8 +372,8 @@ public class Main extends Application {
             }
             SaveProfile profile = new SaveProfile(name, 1);
             saveProfile(profileNum, profile);
-            // Update in-memory list
-            allProfiles.set(profileNum - 1, profile);
+            // Reload profiles to include the new one
+            loadAllProfiles();
             launchGame(stage, profile, profileNum);
         });
 
@@ -371,11 +439,6 @@ public class Main extends Application {
             for (Map.Entry<String, Integer> entry
                     : profile.getLevelScores().entrySet()) {
                 out.println(entry.getKey() + " " + entry.getValue());
-            }
-
-            // Update in-memory list
-            if (num >= 1 && num <= allProfiles.size()) {
-                allProfiles.set(num - 1, profile);
             }
         } catch (Exception ignored) { }
     }
