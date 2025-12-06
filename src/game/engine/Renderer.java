@@ -42,7 +42,6 @@ public class Renderer {
         int x = entity.getPosition().getX();
         int y = entity.getPosition().getY();
 
-        // Draw the entity scaled to exactly fit the tile
         gc.drawImage(image,
                 x * tileSize,
                 y * tileSize,
@@ -61,8 +60,6 @@ public class Renderer {
      */
     public void renderItem(GraphicsContext gc, Item item, int tileX, int tileY) {
         Image icon;
-
-        // Special handling for bombs - determine which image to show
         if (item instanceof Bomb bomb) {
             icon = getBombImage(bomb);
         } else {
@@ -73,7 +70,6 @@ public class Renderer {
             return;
         }
 
-        // Draw the item icon scaled to exactly fit the tile
         gc.drawImage(icon,
                 tileX * tileSize,
                 tileY * tileSize,
