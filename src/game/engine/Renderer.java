@@ -179,7 +179,7 @@ public class Renderer {
 
     public Renderer(int tileSize) {
         this.tileSize = tileSize;
-        this.tileImage = new Image("/assets/tile2.png");
+        this.tileImage = new Image("/assets/tile.png");
     }
 
     public void drawGame(Canvas canvas, Level level) {

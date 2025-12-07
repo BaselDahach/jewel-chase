@@ -10,6 +10,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
@@ -34,9 +35,8 @@ import java.util.Scanner;
 public class Main extends Application {
     private static final int VBOX_INIT = 20;
     private static final int VBOX_INSET = 50;
-    private static final int VBOX_X = 600;
-    private static final int VBOX_Y1 = 600;
-    private static final int VBOX_Y2 = 700;
+    private static final int SCENE_WIDTH = 1000;
+    private static final int SCENE_HEIGHT = 900;
     private static final int TITLE_FONT = 36;
     private static final int FONT_SIZE = 16;
 
@@ -55,22 +55,20 @@ public class Main extends Application {
      */
     @Override
     public void start(Stage stage) {
+        Font.loadFont(getClass().getResourceAsStream("/assets/styles/PressStart2P.ttf"), 12);
         loadAllProfiles();
 
-        VBox root = new VBox(VBOX_INIT);
-        root.setAlignment(Pos.CENTER);
-        root.setPadding(new Insets(VBOX_INSET));
+        VBox rootBox = new VBox(20);
+        rootBox.setAlignment(Pos.CENTER);
 
-        Image logo = new Image("/assets/logo.png");
-        ImageView logoView = new ImageView(logo);
+        ImageView logoView = new ImageView(new Image("/assets/logo.png"));
         logoView.setPreserveRatio(true);
-        root.getChildren().add(logoView);
 
         Text title = new Text("Jewel Chase");
-        title.setFont(Font.font("Arial", FontWeight.BOLD, 48));
+        title.getStyleClass().add("title-text");
 
         Text subtitle = new Text("Group 3");
-        subtitle.setFont(Font.font("Arial", TITLE_FONT));
+        subtitle.getStyleClass().add("subtitle-text");
 
         Button startButton = new Button("Start Game");
         Button highScoreButton = new Button("High Score Board");
@@ -80,20 +78,23 @@ public class Main extends Application {
         highScoreButton.setOnAction(e -> showHighScoreMenu(stage));
         exitButton.setOnAction(e -> stage.close());
 
-        root.getChildren().addAll(title, subtitle, startButton,
-                highScoreButton, exitButton);
+        rootBox.getChildren().addAll(
+                logoView,
+                title,
+                subtitle,
+                startButton,
+                highScoreButton,
+                exitButton
+        );
 
-        Scene scene = new Scene(root, VBOX_X, VBOX_Y2);
-        stage.setTitle("Jewel Chase");
-        stage.getIcons().add(logo);
+        Scene scene = new Scene(rootBox, SCENE_WIDTH, SCENE_HEIGHT);
+        scene.getStylesheets().add(getClass().getResource("/assets/styles/jewelchase.css").toExternalForm());
         stage.setScene(scene);
-        stage.centerOnScreen();
         stage.show();
     }
 
     /**
      * Load all existing profiles from the saves folder.
-     * Only loads files matching "profile<number>.txt" pattern.
      */
     private void loadAllProfiles() {
         allProfiles = new ArrayList<>();
@@ -168,7 +169,7 @@ public class Main extends Application {
         root.setPadding(new Insets(VBOX_INSET));
 
         Text title = new Text("Select Profile");
-        title.setFont(Font.font("Arial", FontWeight.BOLD, TITLE_FONT));
+        title.getStyleClass().add("title-text");
 
         VBox topBox = new VBox(VBOX_INIT);
         topBox.setAlignment(Pos.CENTER);
@@ -181,7 +182,6 @@ public class Main extends Application {
         bottomBox.setAlignment(Pos.CENTER);
 
         Button createNewButton = new Button("Create New Profile");
-        createNewButton.setStyle("-fx-font-weight: bold;");
         createNewButton.setOnAction(e -> createNewProfile(stage));
 
         Button backButton = new Button("Back to Main Menu");
@@ -190,8 +190,9 @@ public class Main extends Application {
         bottomBox.getChildren().addAll(createNewButton, backButton);
         root.setBottom(bottomBox);
 
-        int height = Math.min(VBOX_Y2, 300 + profileNumbers.size() * 60);
-        stage.setScene(new Scene(root, VBOX_X, height));
+        Scene scene = new Scene(root, SCENE_WIDTH, SCENE_HEIGHT);
+        scene.getStylesheets().add(getClass().getResource("/assets/styles/jewelchase.css").toExternalForm());
+        stage.setScene(scene);
     }
 
     private VBox createProfileListContent(Stage stage) {
@@ -207,7 +208,7 @@ public class Main extends Application {
 
             Button profileButton = new Button("Profile "
                     + profileNum + ": " + profile.getPlayerName());
-            profileButton.setPrefWidth(250);
+            profileButton.setPrefWidth(600);
             profileButton.setOnAction(e -> selectProfile(stage, profileNum));
 
             Button deleteButton = new Button("Delete");
@@ -226,7 +227,6 @@ public class Main extends Application {
     private ScrollPane createScrollableProfileList(Stage stage) {
         ScrollPane scrollPane = new ScrollPane(createProfileListContent(stage));
         scrollPane.setFitToWidth(true);
-        scrollPane.setStyle("-fx-background: transparent; -fx-background-color: transparent;");
         scrollPane.setPadding(new Insets(20, 0, 0, 0));
         return scrollPane;
     }
@@ -297,11 +297,11 @@ public class Main extends Application {
         root.setPadding(new Insets(VBOX_INSET));
 
         Text title = new Text(profile.getPlayerName() + " - Select Level");
-        title.setFont(Font.font("Arial", FontWeight.BOLD, TITLE_FONT));
+        title.getStyleClass().add("title-text");
         root.getChildren().add(title);
 
         Text instruction = new Text("Choose a level to play:");
-        instruction.setFont(Font.font("Arial", FONT_SIZE));
+        instruction.getStyleClass().add("text");
         root.getChildren().add(instruction);
 
         int lastLevel = profile.getLastLevel();
@@ -324,7 +324,9 @@ public class Main extends Application {
         backButton.setOnAction(e -> showProfileSelection(stage));
         root.getChildren().add(backButton);
 
-        stage.setScene(new Scene(root, VBOX_X, VBOX_Y2));
+        Scene scene = new Scene(root, SCENE_WIDTH, SCENE_HEIGHT);
+        scene.getStylesheets().add(getClass().getResource("/assets/styles/jewelchase.css").toExternalForm());
+        stage.setScene(scene);
     }
 
     /**
@@ -355,7 +357,7 @@ public class Main extends Application {
         root.setPadding(new Insets(VBOX_INSET));
 
         Text prompt = new Text("Enter Your Name:");
-        prompt.setFont(Font.font("Arial", FontWeight.BOLD, TITLE_FONT));
+        prompt.getStyleClass().add("title-text");
 
         TextField nameField = new TextField();
         nameField.setPromptText("Player Name");
@@ -381,7 +383,9 @@ public class Main extends Application {
         root.getChildren().addAll(prompt, nameField,
                 confirmButton, cancelButton);
 
-        stage.setScene(new Scene(root, VBOX_X, VBOX_X));
+        Scene scene = new Scene(root, SCENE_WIDTH, SCENE_HEIGHT);
+        scene.getStylesheets().add(getClass().getResource("/assets/styles/jewelchase.css").toExternalForm());
+        stage.setScene(scene);
     }
 
     /**
@@ -453,11 +457,11 @@ public class Main extends Application {
         root.setPadding(new Insets(VBOX_INSET));
 
         Text title = new Text("High Score Board");
-        title.setFont(Font.font("Arial", FontWeight.BOLD, TITLE_FONT));
+        title.getStyleClass().add("title-text");
         root.getChildren().add(title);
 
         Text instruction = new Text("Select a level to view:");
-        instruction.setFont(Font.font("Arial", FONT_SIZE));
+        instruction.getStyleClass().add("text");
         root.getChildren().add(instruction);
 
         // Add buttons for each level (you can adjust this range)
@@ -477,7 +481,9 @@ public class Main extends Application {
         backButton.setOnAction(e -> start(stage));
         root.getChildren().add(backButton);
 
-        stage.setScene(new Scene(root, VBOX_X, VBOX_Y1));
+        Scene scene = new Scene(root, SCENE_WIDTH, SCENE_HEIGHT);
+        scene.getStylesheets().add(getClass().getResource("/assets/styles/jewelchase.css").toExternalForm());
+        stage.setScene(scene);
     }
 
     /**
@@ -491,7 +497,7 @@ public class Main extends Application {
         root.setPadding(new Insets(VBOX_INSET));
 
         Text title = new Text("Level " + levelNum + " - High Scores");
-        title.setFont(Font.font("Arial", FontWeight.BOLD, TITLE_FONT));
+        title.getStyleClass().add("title-text");
         root.getChildren().add(title);
 
         HighScoreTable highScoreTable =
@@ -501,7 +507,7 @@ public class Main extends Application {
 
         if (topProfiles.isEmpty()) {
             Text noScores = new Text("No scores yet!");
-            noScores.setFont(Font.font("Arial", FONT_SIZE));
+            noScores.getStyleClass().add("text");
             root.getChildren().add(noScores);
         } else {
             for (int i = 0; i < topProfiles.size(); i++) {
@@ -509,7 +515,7 @@ public class Main extends Application {
                 Text scoreText = new Text((i + 1)
                         + ". " + profile.getPlayerName()
                         + " - " + profile.getLevelScore(levelKey));
-                scoreText.setFont(Font.font("Arial", FONT_SIZE));
+                scoreText.getStyleClass().add("text");
                 root.getChildren().add(scoreText);
             }
         }
@@ -518,7 +524,9 @@ public class Main extends Application {
         backButton.setOnAction(e -> showHighScoreMenu(stage));
         root.getChildren().add(backButton);
 
-        stage.setScene(new Scene(root, VBOX_X, VBOX_Y1));
+        Scene scene = new Scene(root, SCENE_WIDTH, SCENE_HEIGHT);
+        scene.getStylesheets().add(getClass().getResource("/assets/styles/jewelchase.css").toExternalForm());
+        stage.setScene(scene);
     }
 
     private void showContinueDialog(Stage stage, SaveProfile profile, int profileNum, int levelNum, File saveFile) {
@@ -531,7 +539,7 @@ public class Main extends Application {
         menu.setPadding(new Insets(50));
 
         Text title = new Text("Continue or Start New?");
-        title.setFont(Font.font("Arial", FontWeight.BOLD, 24));
+        title.getStyleClass().add("title-text");
 
         Button continueButton = new Button("Continue Saved Game");
         Button newGameButton = new Button("Start New Game");
@@ -551,7 +559,9 @@ public class Main extends Application {
         cancelButton.setOnAction(e -> dialogStage.close());
 
         menu.getChildren().addAll(title, continueButton, newGameButton, cancelButton);
-        dialogStage.setScene(new Scene(menu, 400, 300));
+        Scene scene = new Scene(menu, SCENE_WIDTH, SCENE_HEIGHT);
+        scene.getStylesheets().add(getClass().getResource("/assets/styles/jewelchase.css").toExternalForm());
+        dialogStage.setScene(scene);
         dialogStage.showAndWait();
     }
 
