@@ -9,8 +9,19 @@ import game.engine.SoundPlayer;
 import game.entities.*;
 import game.items.*;
 
+/**
+ * This represents a game level that includes tiles, entities,
+ * items and the overall game state.
+ * It manages the logic of the level which includes the movement,
+ * item collection and the management of the game state.
+ * @author Basel Dahach
+ */
 public class Level {
     private static final int TIME_ADDED = 30;
+    private static final int SILVER_COIN_VALUE = 5;
+    private static final int GOLD_COIN_VALUE = 10;
+    private static final int RUBY_VALUE = 25;
+    private static final int DIAMOND_VALUE = 50;
 
     private int score;
     private int timeRemaining;
@@ -20,13 +31,28 @@ public class Level {
     private Boolean levelStatus;
     private final SoundPlayer SOUND = SoundPlayer.getInstance();
 
+    /**
+     * Constructs a level by loading from a file.
+     * @param filePath the path to the level file
+     * @throws FileNotFoundException if the level file cannot be found
+     */
     public Level(final String filePath) throws FileNotFoundException {
         LevelLoader.loadLevel(filePath, this);
         this.itemsCollected = 0;
     }
 
-    public Level() {}
+    /**
+     * Default constructor for creating empty levels.
+     */
+    public Level() {
 
+    }
+
+    /**
+     * Converts a Colour enum value to its character representation.
+     * @param colour the colour to convert
+     * @return the character representation of the colour
+     */
     private char colourToChar(Colour colour) {
         return switch (colour) {
             case RED -> 'R';
@@ -38,6 +64,13 @@ public class Level {
         };
     }
 
+    /**
+     * Gets a valid coord for movement based on the tile colours.
+     * @param currentPos the current position
+     * @param targetPos the target position
+     * @param groundMover entity attempting to move
+     * @return a valid coordinate to move to
+     */
     public Coord getValidCoord(final Coord currentPos, final Coord targetPos,
                                final GroundMover groundMover) {
         Tile currentTile = board[currentPos.getY()][currentPos.getX()];
@@ -54,6 +87,14 @@ public class Level {
                 directionY, currentColours);
     }
 
+    /**
+     * Searches for tiles with matching colours in a given direction.
+     * @param current starting position
+     * @param directionX the x direction to search
+     * @param directionY the y direction to search
+     * @param targetColours colours to match
+     * @return a matching coordinate or null if none found
+     */
     private Coord searchForMatchingTile(final Coord current,
                                         final int directionX,
                                         final int directionY,
@@ -79,6 +120,11 @@ public class Level {
         return null;
     }
 
+    /**
+     * Moves a groundmover to a new position if valid.
+     * @param groundMover entity to move
+     * @param newPos the desired new position
+     */
     public void moveGroundMover(final GroundMover groundMover,
                                 final Coord newPos) {
         Coord currentPos = groundMover.getPosition();
@@ -113,9 +159,14 @@ public class Level {
             handleItemInteraction(groundMover, targetTile);
             checkAllDoors();
         }
-        triggerNeighboringBombs(validPos);
+        triggerNeighbouringBombs(validPos);
     }
 
+    /**
+     * Handles the interaction between an entity and an item.
+     * @param entity the interacting entity
+     * @param tile the tile containing the item
+     */
     private void handleItemInteraction(final GroundMover entity,
                                        final Tile tile) {
         Item item = tile.getItem();
@@ -127,6 +178,11 @@ public class Level {
         }
     }
 
+    /**
+     * Handles item collection by player.
+     * @param item the item being collected
+     * @param tile the tile containing the item
+     */
     private void handlePlayerCollection(final Item item, final Tile tile) {
         if (item instanceof Jewel) {
             SOUND.playSound("jewel_collect");
@@ -141,6 +197,11 @@ public class Level {
         tile.removeItem();
     }
 
+    /**
+     * Handles item collection by a thief.
+     * @param item the item being collected
+     * @param tile the tile containing the item
+     */
     private void handleThiefCollection(final Item item, final Tile tile) {
         SOUND.playSound("entity_collect");
         if (item instanceof Clock) {
@@ -152,6 +213,10 @@ public class Level {
         tile.removeItem();
     }
 
+    /**
+     * Removes gates of a specific type from the board.
+     * @param gateType the type of gate to remove
+     */
     private void removeGatesOfType(final int gateType) {
         boolean gateRemoved = false;
         for (int y = 0; y < board.length; y++) {
@@ -170,6 +235,9 @@ public class Level {
         }
     }
 
+    /**
+     * Checks the doors to see if it should open.
+     */
     private void checkAllDoors() {
         for (int y = 0; y < board.length; y++) {
             for (int x = 0; x < board[y].length; x++) {
@@ -181,10 +249,14 @@ public class Level {
         }
     }
 
-    private void triggerNeighboringBombs(final Coord pos) {
-        int[][] neighbors = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
+    /**
+     * Triggers bombs in neighbouring tiles.
+     * @param pos the position to check around
+     */
+    private void triggerNeighbouringBombs(final Coord pos) {
+        int[][] neighbours = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
 
-        for (int[] offset : neighbors) {
+        for (int[] offset : neighbours) {
             int nx = pos.getX() + offset[0];
             int ny = pos.getY() + offset[1];
 
@@ -199,6 +271,10 @@ public class Level {
         }
     }
 
+    /**
+     * Detonates a bomb at the specified position.
+     * @param bombPos position of the bomb
+     */
     private void detonateBomb(final Coord bombPos) {
         SOUND.playSound("bomb_explode");
         int x = bombPos.getX();
@@ -230,6 +306,9 @@ public class Level {
         checkAllDoors();
     }
 
+    /**
+     * Advances the countdown for all armed bombs.
+     */
     public void tickAllBombs() {
         for (int y = 0; y < board.length; y++) {
             for (int x = 0; x < board[y].length; x++) {
@@ -249,38 +328,73 @@ public class Level {
         }
     }
 
+    /**
+     * Gets current score.
+     * @return the current score
+     */
     public int getScore() {
         return score;
     }
 
+    /**
+     * Gets board width.
+     * @return the width of the board
+     */
     public int getWidth() {
         return board[0].length;
     }
 
+    /**
+     * Gets board height.
+     * @return the height of the board
+     */
     public int getHeight() {
         return board.length;
     }
 
+    /**
+     * Gets all entities in the level.
+     * @return a list of the entities
+     */
     public List<Entity> getEntities() {
         return entities;
     }
 
+    /**
+     * Adds time to the remaining time.
+     * @param seconds the number of seconds to add
+     */
     public void addTime(final int seconds) {
         timeRemaining += seconds;
     }
 
+    /**
+     * Gets remaining time.
+     * @return the remaining time
+     */
     public int getTimeRemaining() {
         return timeRemaining;
     }
 
+    /**
+     * Gets the level status.
+     * @return true if won or false if lost or null if ongoing
+     */
     public Boolean getLevelStatus() {
         return levelStatus;
     }
 
+    /**
+     * Gets the game board.
+     * @return the 2D array of tiles
+     */
     public Tile[][] getBoard() {
         return board;
     }
 
+    /**
+     * Decrements the remaining time.
+     */
     public void decrementTime() {
         if (timeRemaining > 0) {
             timeRemaining--;
@@ -290,30 +404,60 @@ public class Level {
         tickAllBombs();
     }
 
+    /**
+     * Sets the level status.
+     * @param levelStatus the new level status
+     */
     public void setLevelStatus(final Boolean levelStatus) {
         this.levelStatus = levelStatus;
     }
 
+    /**
+     * Gets a tile at the specified coordinates.
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @return the tile at (x,y)
+     */
     public Tile getTile(int x, int y) {
         return board[y][x];
     }
 
+    /**
+     * Sets the game board.
+     * @param board the new game board
+     */
     public void setBoard(Tile[][] board) {
         this.board = board;
     }
 
+    /**
+     * Sets the remaining time.
+     * @param time the new remaining time
+     */
     public void setTimeRemaining(int time) {
         this.timeRemaining = time;
     }
 
+    /**
+     * Adds an entity to the level.
+     * @param entity the entity to add
+     */
     public void addEntity(Entity entity) {
         this.entities.add(entity);
     }
 
+    /**
+     * Sets current score.
+     * @param score the new score
+     */
     void setScore(int score) {
         this.score = score;
     }
 
+    /**
+     * Saves current game state to a file.
+     * @param saveFilePath the path to save the file
+     */
     public void saveGameState(String saveFilePath) {
         try {
             String[] levelName = saveFilePath.split("_");
@@ -334,6 +478,10 @@ public class Level {
         }
     }
 
+    /**
+     * Saves all entities to the file using the provided writer.
+     * @param out the PrintWriter for output
+     */
     private void saveEntities(PrintWriter out) {
         for (Entity entity : entities) {
             String type = entity.getClass().getSimpleName();
@@ -360,6 +508,10 @@ public class Level {
         }
     }
 
+    /**
+     * Saves all items on the board.
+     * @param out the PrintWriter for output
+     */
     private void saveItems(PrintWriter out) {
         for (int y = 0; y < board.length; y++) {
             for (int x = 0; x < board[y].length; x++) {
@@ -371,15 +523,22 @@ public class Level {
         }
     }
 
+    /**
+     * Saves a single item.
+     * @param out the PrintWriter for output
+     * @param item the item to save
+     * @param x the x coordinate
+     * @param y the y coordinate
+     */
     private void saveItem(PrintWriter out, Item item, int x, int y) {
         String type;
 
         if (item instanceof Jewel) {
             type = switch (item.getValue()) {
-                case 5 -> "SilverCoin";
-                case 10 -> "GoldCoin";
-                case 25 -> "Ruby";
-                case 50 -> "Diamond";
+                case SILVER_COIN_VALUE -> "SilverCoin";
+                case GOLD_COIN_VALUE -> "GoldCoin";
+                case RUBY_VALUE -> "Ruby";
+                case DIAMOND_VALUE -> "Diamond";
                 default -> "Jewel";
             };
         } else {
@@ -391,14 +550,16 @@ public class Level {
         } else if (item instanceof Lever) {
             out.println(type + " " + x + " " + y + " " + item.getValue());
         } else if (item instanceof Gate) {
-            out.println(type + " " + x + " " + y + " " + ((Gate) item).getGateType());
+            out.println(type + " " + x + " " + y + " "
+                    + ((Gate) item).getGateType());
         } else if (item instanceof Door) {
             Door door = (Door) item;
             out.println(type + " " + x + " " + y + " " + door.getValue());
         } else if (item instanceof Bomb) {
             Bomb bomb = (Bomb) item;
             if (bomb.isArmed()) {
-                out.println(type + " " + x + " " + y + " " + bomb.getCountdown());
+                out.println(type + " " + x + " " + y + " "
+                        + bomb.getCountdown());
             } else {
                 out.println(type + " " + x + " " + y);
             }
@@ -407,6 +568,10 @@ public class Level {
         }
     }
 
+    /**
+     * Sets item collected count.
+     * @param count new items collected count
+     */
     public void setItemsCollected(int count) {
         this.itemsCollected = count;
     }
