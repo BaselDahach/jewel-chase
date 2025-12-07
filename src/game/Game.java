@@ -324,6 +324,7 @@ public class Game {
         Button nextLevel = new Button("Next Level");
         Button mainMenuButton = new Button("Main Menu");
 
+        deleteSaveFile();
         nextLevel.setOnAction(_ -> {
             winStage.close();
             loadNextLevel();
@@ -339,6 +340,14 @@ public class Game {
         scene.setFill(javafx.scene.paint.Color.BLACK);
         winStage.setScene(scene);
         winStage.showAndWait();
+    }
+
+    private void deleteSaveFile() {
+        String saveFileName = "saves/profile" + profileNum + "_level" + currentLevelNumber + "_save.txt";
+        File saveFile = new File(saveFileName);
+        if (saveFile.exists()) {
+            saveFile.delete();
+        }
     }
 
     private void loadNextLevel() {

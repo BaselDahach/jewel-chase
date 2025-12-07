@@ -377,6 +377,9 @@ public class Level {
             out.println(type + " " + x + " " + y + " " + item.getValue());
         } else if (item instanceof Gate) {
             out.println(type + " " + x + " " + y + " " + ((Gate) item).getGateType());
+        } else if (item instanceof Door) {
+            Door door = (Door) item;
+            out.println(type + " " + x + " " + y + " " + door.getValue());
         } else if (item instanceof Bomb) {
             Bomb bomb = (Bomb) item;
             if (bomb.isArmed()) {

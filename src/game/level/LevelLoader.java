@@ -161,7 +161,10 @@ public class LevelLoader {
                 int gateType = in.nextInt();
                 yield Gate.createFromType(gateType, new Coord(x, y));
             }
-            case "Door" -> new Door(new Coord(x, y), totalItems);
+            case "Door" -> {
+                int requiredItems = in.hasNextInt() ? in.nextInt() : totalItems;
+                yield new Door(new Coord(x, y), requiredItems);
+            }
             default -> null;
         };
     }
