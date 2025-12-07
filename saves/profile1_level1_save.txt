@@ -1,0 +1,16 @@
+level1
+299
+5
+1
+Player 1 2 UP
+FlyingAssassin 5 1 DOWN
+FloorFollowingThief 5 3 UP MAGENTA
+SmartThief 7 7 DOWN
+Bomb 0 0
+Bomb 8 0
+Diamond 8 1
+Lever 6 3 1
+Clock 2 4 15
+Ruby 4 5
+GoldCoin 5 7
+Door 8 7

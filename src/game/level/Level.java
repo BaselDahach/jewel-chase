@@ -214,6 +214,7 @@ public class Level {
                 }
             }
         }
+        checkAllDoors();
     }
 
     public void tickAllBombs() {

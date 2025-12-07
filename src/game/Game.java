@@ -34,8 +34,8 @@ public class Game {
     private static final int TICK = 1000;
     private static final int POPUP_VBOX = 20;
     private static final int POPUP_INSET = 50;
-    private static final int POPUP_WIDTH = 300;
-    private static final int POPUP_HEIGHT = 400;
+    private static final int POPUP_WIDTH = 450;
+    private static final int POPUP_HEIGHT = 500;
 
     private final Stage stage;
     private Canvas canvas;
