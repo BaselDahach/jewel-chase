@@ -9,18 +9,19 @@ import java.io.FileNotFoundException;
 import java.util.Scanner;
 
 /**
- * Class to load levels into the Game
+ * Class to load levels into the Game.
  */
 public class LevelLoader {
     private static final int TILE_SQUARES = 4;
 
     /**
-     * Takes a filepath and level instance to load
+     * Takes a filepath and level instance to load.
      * @param filePath path to either level file or save state
      * @param level instance of level - empty for save states
      * @throws FileNotFoundException If file not found don't crash
      */
-    public static void loadLevel(String filePath, Level level) throws FileNotFoundException {
+    public static void loadLevel(String filePath, Level level)
+            throws FileNotFoundException {
         Scanner in = new Scanner(new File(filePath));
 
         Tile[][] board;
@@ -53,19 +54,20 @@ public class LevelLoader {
     }
 
     /**
-     * Instantiates new level and calls loadLevel to fill level
+     * Instantiates new level and calls loadLevel to fill level.
      * @param saveFilePath filepath to the save state
      * @return populated level
      * @throws FileNotFoundException If file not found, don't crash
      */
-    public static Level loadFromSave(String saveFilePath) throws FileNotFoundException {
+    public static Level loadFromSave(String saveFilePath)
+            throws FileNotFoundException {
         Level level = new Level();
         loadLevel(saveFilePath, level);
         return level;
     }
 
     /**
-     * Uses the 2D array to fill in a board for the level
+     * Uses the 2D array to fill in a board for the .
      * @param in Scanner used to read the file
      * @return Populated board for the level
      */
@@ -91,7 +93,7 @@ public class LevelLoader {
     }
 
     /**
-     * Helper method to convert chars to the colour enumerated type
+     * Helper method to convert chars to the colour enumerated type.
      * @param c Char that is read to be converted
      * @return Enumerated type by char
      */
@@ -108,7 +110,7 @@ public class LevelLoader {
     }
 
     /**
-     * Handles item and entities placement on the board by reading them in
+     * Handles item and entities placement on the board by reading them in.
      * @param in Scanner used to read file
      * @param board 2D array used to represent the board
      * @param level Current instance of level
@@ -142,7 +144,7 @@ public class LevelLoader {
     }
 
     /**
-     * Helper method to find if a string that is read is an entity
+     * Helper method to find if a string that is read is an entity.
      * @param name Name read by the scanner to check
      * @return True or False depending on if string is an entity
      */
@@ -154,7 +156,7 @@ public class LevelLoader {
     }
 
     /**
-     * Creates an entity given from the file input
+     * Creates an entity given from the file input.
      * @param name Name of entity
      * @param x X coordinate of entity
      * @param y Y coordinate of entity
@@ -179,7 +181,7 @@ public class LevelLoader {
     }
 
     /**
-     * Creates an item given from the file input
+     * Creates an item given from the file input.
      * @param name Name of the item
      * @param x X coordinate of the item
      * @param y Y coordinate of the item
@@ -187,7 +189,8 @@ public class LevelLoader {
      * @param totalItems Total of all items in the file
      * @return Instance of the Item created
      */
-    private static Item createItem(String name, int x, int y, Scanner in, int totalItems) {
+    private static Item createItem(String name, int x, int y,
+                                   Scanner in, int totalItems) {
         return switch (name) {
             case "SilverCoin", "GoldCoin", "Ruby", "Diamond" ->
                     Jewel.createFromName(name, new Coord(x, y));
