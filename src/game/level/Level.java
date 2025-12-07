@@ -17,7 +17,6 @@ import game.items.*;
  * @author Basel Dahach
  */
 public class Level {
-    private static final int TIME_ADDED = 30;
     private static final int SILVER_COIN_VALUE = 5;
     private static final int GOLD_COIN_VALUE = 10;
     private static final int RUBY_VALUE = 25;
@@ -489,14 +488,14 @@ public class Level {
             int y = entity.getPosition().getY();
             Direction dir = null;
 
-            if (entity instanceof Player) {
-                dir = ((Player) entity).getCurrentDirection();
-            } else if (entity instanceof FlyingAssassin) {
-                dir = ((FlyingAssassin) entity).getCurrentDirection();
-            } else if (entity instanceof FloorFollowingThief) {
-                dir = ((FloorFollowingThief) entity).getCurrentDirection();
-            } else if (entity instanceof SmartThief) {
-                dir = ((SmartThief) entity).getCurrentDirection();
+            switch (entity) {
+                case Player player -> dir = player.getCurrentDirection();
+                case FlyingAssassin flyingAssassin -> dir = flyingAssassin.getCurrentDirection();
+                case FloorFollowingThief floorFollowingThief ->
+                        dir = floorFollowingThief.getCurrentDirection();
+                case SmartThief smartThief -> dir = smartThief.getCurrentDirection();
+                default -> {
+                }
             }
 
             if (entity instanceof FloorFollowingThief) {
@@ -552,11 +551,9 @@ public class Level {
         } else if (item instanceof Gate) {
             out.println(type + " " + x + " " + y + " "
                     + ((Gate) item).getGateType());
-        } else if (item instanceof Door) {
-            Door door = (Door) item;
+        } else if (item instanceof Door door) {
             out.println(type + " " + x + " " + y + " " + door.getValue());
-        } else if (item instanceof Bomb) {
-            Bomb bomb = (Bomb) item;
+        } else if (item instanceof Bomb bomb) {
             if (bomb.isArmed()) {
                 out.println(type + " " + x + " " + y + " "
                         + bomb.getCountdown());
