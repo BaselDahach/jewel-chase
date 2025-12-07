@@ -31,6 +31,9 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.Objects;
 
+/**
+ * Class to run instances of level and handle profiles / having a main menu.
+ */
 public class Game {
 
     private static final int TILE_SIZE = 80;
@@ -61,7 +64,16 @@ public class Game {
     private final SoundPlayer sound;
     private ImageView muteButton;
 
-    public Game(Stage stage, SaveProfile profile, int profileNum, Main mainMenu, int currentLevelNumber) {
+    /**
+     * Constructor for the Game class.
+     * @param stage Stage of the game
+     * @param profile Any save states
+     * @param profileNum Saved profile number
+     * @param mainMenu Main menu screen
+     * @param currentLevelNumber Current instance of level running
+     */
+    public Game(Stage stage, SaveProfile profile, int profileNum,
+                Main mainMenu, int currentLevelNumber) {
         this.stage = stage;
         this.profile = profile;
         this.profileNum = profileNum;
@@ -71,17 +83,21 @@ public class Game {
         this.sound = SoundPlayer.getInstance();
     }
 
+    /**
+     * Starts the level on buton press.
+     * @throws FileNotFoundException If file not found, don't crash
+     */
     public void start() throws FileNotFoundException {
         if (saveFilePath != null) {
             level = LevelLoader.loadFromSave(saveFilePath);
         } else {
-            level = new Level("levels/level" + currentLevelNumber + ".txt");
+            level = new Level("levels/level" + currentLevelNumber +
+                    ".txt");
         }
 
         for (Entity entity : level.getEntities()) {
             if (entity instanceof Player) {
                 player = (Player) entity;
-                break;
             }
         }
 
@@ -91,7 +107,9 @@ public class Game {
         int windowHeight = level.getHeight() * TILE_SIZE + TOP_BAR_HEIGHT;
 
         Scene scene = new Scene(root, windowWidth, windowHeight);
-        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
+        scene.getStylesheets().add(Objects.requireNonNull(getClass().
+                getResource("/assets/styles/jewelchase.css")).
+                toExternalForm());
         scene.setFill(javafx.scene.paint.Color.BLACK);
         scene.addEventFilter(KeyEvent.KEY_PRESSED, this::processKeyEvent);
 
@@ -103,6 +121,10 @@ public class Game {
         sound.playLevelTheme(currentLevelNumber);
     }
 
+    /**
+     * On a specific key press, case statement to do an actoin
+     * @param event Key press event
+     */
     public void processKeyEvent(KeyEvent event) {
         int directionX = 0;
         int directionY = 0;
@@ -144,6 +166,10 @@ public class Game {
         event.consume();
     }
 
+    /**
+     * Builds a front-end GUI for the user to interact with
+     * @return Pane that is shown the user
+     */
     private Pane buildGUI() {
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: black;");
@@ -179,31 +205,47 @@ public class Game {
         rightInfo.getChildren().addAll(profileLabel, levelLabel);
         topBar.setRight(rightInfo);
 
-        tickTimeline = new Timeline(new KeyFrame(Duration.millis(TICK), _ -> tick()));
+        tickTimeline = new Timeline(new KeyFrame(Duration.millis(TICK),
+                _ -> tick()));
         tickTimeline.setCycleCount(Animation.INDEFINITE);
         tickTimeline.play();
 
-        animationTimeline = new Timeline(new KeyFrame(Duration.millis(16), _ -> animationUpdate()));
+        animationTimeline = new Timeline(new KeyFrame(Duration.millis(16),
+                _ -> animationUpdate()));
         animationTimeline.setCycleCount(Animation.INDEFINITE);
         animationTimeline.play();
 
         return root;
     }
 
+    /**
+     * Creates a mute button so that user can switch off music.
+     * @return Mute Button
+     */
     private ImageView createMuteButton() {
         return Renderer.createMuteButton(sound, () -> sound.playLevelTheme(currentLevelNumber));
     }
 
+    /**
+     * Updates the Interface whenever method called.
+     */
     private void updateUI() {
         renderer.drawGame(canvas, level);
         scoreLabel.setText("Score: " + level.getScore());
         timeLabel.setText("Time: " + level.getTimeRemaining());
     }
 
+    /**
+     * Updates an animation whenever method called.
+     */
     private void animationUpdate() {
         renderer.drawGame(canvas, level);
     }
 
+    /**
+     * Serves a tick so that entities are updated every time this method is
+     * called.
+     */
     public void tick() {
         level.decrementTime();
 
@@ -218,6 +260,9 @@ public class Game {
         checkLevelStatus();
     }
 
+    /**
+     * Shows the pause menu on the escape key press.
+     */
     private void showPauseMenu() {
         tickTimeline.stop();
         animationTimeline.stop();
@@ -279,6 +324,10 @@ public class Game {
         pauseStage.showAndWait();
     }
 
+    /**
+     * Plays sound whenever an interactable button is pressed
+     * @param button Button pressed by user
+     */
     private void setupButtonSounds(Button button) {
         button.setOnMouseEntered(_ -> sound.playSound("menu_navigate"));
         button.focusedProperty().addListener((obs, wasFocused, isNowFocused) -> {
@@ -288,6 +337,9 @@ public class Game {
         });
     }
 
+    /**
+     * Restarts the level on restart button press.
+     */
     private void restartLevel() {
         try {
             tickTimeline.stop();
@@ -299,6 +351,9 @@ public class Game {
         }
     }
 
+    /**
+     * Returns to the main menu on main menu button press.
+     */
     private void returnToMainMenu() {
         try {
             mainMenu.start(stage);
@@ -307,6 +362,9 @@ public class Game {
         }
     }
 
+    /**
+     * Checks if the current level has been won, lost or is ongoing.
+     */
     private void checkLevelStatus() {
         Boolean status = level.getLevelStatus();
         if (status == null) {
@@ -348,6 +406,9 @@ public class Game {
         });
     }
 
+    /**
+     * Shows the win screen on player completing the level.
+     */
     private void showWinScreen() {
         sound.playSound("level_win");
 
@@ -392,6 +453,9 @@ public class Game {
         winStage.showAndWait();
     }
 
+    /**
+     * Deletes a save file when delete button pressed.
+     */
     private void deleteSaveFile() {
         String saveFileName = "saves/profile" + profileNum + "_level" + currentLevelNumber + "_save.txt";
         File saveFile = new File(saveFileName);
@@ -400,6 +464,9 @@ public class Game {
         }
     }
 
+    /**
+     * Loads next level in sequential order.
+     */
     private void loadNextLevel() {
         try {
             Game newGame = new Game(stage, profile, profileNum, mainMenu, currentLevelNumber + 1);
@@ -409,6 +476,9 @@ public class Game {
         }
     }
 
+    /**
+     * Shows lose screen when player loses the level.
+     */
     private void showLoseScreen() {
         sound.playSound("level_lose");
 
@@ -451,6 +521,10 @@ public class Game {
         loseStage.showAndWait();
     }
 
+    /**
+     * Setter method for the FilePath.
+     * @param path path of the save file
+     */
     public void setSaveFilePath(String path) {
         this.saveFilePath = path;
     }
