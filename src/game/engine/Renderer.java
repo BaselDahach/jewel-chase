@@ -21,6 +21,12 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
+/**
+ * Handles the rendering of game elements including tiles, entities and items.
+ * Manages the animations for entities and items.
+ *
+ * @author Basel Dahach
+ */
 public class Renderer {
     private static final int SPRITE_WIDTH = 15;
     private static final int SPRITE_HEIGHT = 16;
@@ -48,10 +54,16 @@ public class Renderer {
     private final Image explosionSheet;
     private final Image bombSheet;
 
+    /**
+     * Tracks animation state for bomb explosions.
+     */
     private static class BombExplosionState {
-        int frame = 0;
-        int counter = 0;
+        private int frame = 0;
+        private int counter = 0;
 
+        /**
+         * Updates the explosion animation frame.
+         */
         void update() {
             counter++;
             if (counter >= EXPLOSION_ANIMATION_SPEED) {
@@ -63,19 +75,30 @@ public class Renderer {
         }
     }
 
+    /**
+     * Tracks the animation state for entities.
+     */
     private static class EntityAnimationState {
-        Image[][] sprites;
-        int currentFrame = 0;
-        int animationCounter = 0;
-        int idleCounter;
-        int movementGracePeriod = 0;
-        boolean isMoving = false;
-        int lastX;
-        int lastY;
-        final int idleThreshold;
-        final int gracePeriod;
+        private Image[][] sprites;
+        private int currentFrame = 0;
+        private int animationCounter = 0;
+        private int idleCounter;
+        private int movementGracePeriod = 0;
+        private boolean isMoving = false;
+        private int lastX;
+        private int lastY;
+        private final int idleThreshold;
+        private final int gracePeriod;
 
-        EntityAnimationState(String spriteSheetPath, Coord initialPosition, int idleThreshold, int gracePeriod) {
+        /**
+         * Constructs an entityAnimationState.
+         * @param spriteSheetPath path to the sprite sheet
+         * @param initialPosition initial position of the entity
+         * @param idleThreshold frames before idle animation starts
+         * @param gracePeriod grace period for movement detection
+         */
+        EntityAnimationState(String spriteSheetPath, Coord initialPosition,
+                             int idleThreshold, int gracePeriod) {
             this.lastX = initialPosition.getX();
             this.lastY = initialPosition.getY();
             this.idleThreshold = idleThreshold;
@@ -84,6 +107,10 @@ public class Renderer {
             loadSpriteSheet(spriteSheetPath);
         }
 
+        /**
+         * Loads the sprite sheet from the given path.
+         * @param spriteSheetPath path to the sprite sheet
+         */
         void loadSpriteSheet(String spriteSheetPath) {
             Image spriteSheet = new Image(spriteSheetPath);
             sprites = new Image[4][FRAMES_PER_DIRECTION];
@@ -93,11 +120,18 @@ public class Renderer {
                 for (int row = 0; row < FRAMES_PER_DIRECTION; row++) {
                     int x = col * SPRITE_WIDTH;
                     int y = row * SPRITE_HEIGHT;
-                    sprites[col][row] = new WritableImage(reader, x, y, SPRITE_WIDTH, SPRITE_HEIGHT);
+                    sprites[col][row] = new WritableImage(reader, x, y,
+                            SPRITE_WIDTH, SPRITE_HEIGHT);
                 }
             }
         }
 
+        /**
+         * Gets the current animation frame.
+         * @param direction the entity's direction
+         * @param moving is the entity moving
+         * @return the current frame image
+         */
         Image getFrame(Direction direction, boolean moving) {
             int directionIndex = getDirectionIndex(direction);
 
@@ -126,7 +160,12 @@ public class Renderer {
             return sprites[directionIndex][currentFrame];
         }
 
-        int getDirectionIndex(Direction direction) {
+        /**
+         * Converts the direction to sprite sheet column index.
+         * @param direction the direction
+         * @return column index in sprite sheet
+         */
+        private int getDirectionIndex(Direction direction) {
             return switch (direction) {
                 case DOWN -> 0;
                 case UP -> 1;
@@ -135,6 +174,10 @@ public class Renderer {
             };
         }
 
+        /**
+         * Update the movement state based on new position.
+         * @param newPosition the new position
+         */
         void updateMoving(Coord newPosition) {
             int newX = newPosition.getX();
             int newY = newPosition.getY();
@@ -151,31 +194,59 @@ public class Renderer {
         }
     }
 
+    /**
+     * Tracks the animation state for items.
+     */
     private static class ItemAnimationState {
-        Image[] sprites;
-        int currentFrame = 0;
-        int animationCounter = 0;
-        boolean staticFrame = false;
-        Item item = null;
+        private Image[] sprites;
+        private int currentFrame = 0;
+        private int animationCounter = 0;
+        private boolean staticFrame = false;
+        private Item item = null;
 
-        ItemAnimationState(String spriteSheetPath, int frameCount, int staticFrameIndex, int spriteWidth, int spriteHeight, Item item) {
+        /**
+         * Constructs an item animation state.
+         * @param spriteSheetPath path to the spirte sheet
+         * @param frameCount number of frames
+         * @param staticFrameIndex index of static frames
+         * @param spriteWidth width of each sprite
+         * @param spriteHeight height of each sprite
+         * @param item the item being animated
+         */
+        ItemAnimationState(String spriteSheetPath, int frameCount,
+                           int staticFrameIndex, int spriteWidth,
+                           int spriteHeight, Item item) {
             this.staticFrame = (staticFrameIndex >= 0);
             this.currentFrame = staticFrameIndex >= 0 ? staticFrameIndex : 0;
             this.item = item;
-            loadSpriteSheet(spriteSheetPath, frameCount, spriteWidth, spriteHeight);
+            loadSpriteSheet(spriteSheetPath, frameCount, spriteWidth,
+                    spriteHeight);
         }
 
-        void loadSpriteSheet(String spriteSheetPath, int frameCount, int spriteWidth, int spriteHeight) {
+        /**
+         * Loads sprite sheet from the given path.
+         * @param spriteSheetPath path to the sprite sheet
+         * @param frameCount number of frames
+         * @param spriteWidth width of each sprite
+         * @param spriteHeight height of each sprite
+         */
+        private void loadSpriteSheet(String spriteSheetPath, int frameCount,
+                                     int spriteWidth, int spriteHeight) {
             Image spriteSheet = new Image(spriteSheetPath);
             sprites = new Image[frameCount];
             PixelReader reader = spriteSheet.getPixelReader();
 
             for (int i = 0; i < frameCount; i++) {
                 int x = i * spriteWidth;
-                sprites[i] = new WritableImage(reader, x, 0, spriteWidth, spriteHeight);
+                sprites[i] = new WritableImage(reader, x, 0, spriteWidth,
+                        spriteHeight);
             }
         }
 
+        /**
+         * Gets the current animation frame
+         * @return the current frame image
+         */
         Image getFrame() {
             if (item instanceof Door door) {
                 return sprites[door.onInteraction() ? 1 : 0];
@@ -195,6 +266,10 @@ public class Renderer {
         }
     }
 
+    /**
+     * Constructs a renderer with the specified tile size.
+     * @param tileSize the size of each tile in pixels
+     */
     public Renderer(int tileSize) {
         this.tileSize = tileSize;
         this.tileImage = new Image("/assets/tile.png");
@@ -202,6 +277,11 @@ public class Renderer {
         this.bombSheet = new Image("/assets/items/bomb_spritesheet.png");
     }
 
+    /**
+     * Draws the entire game state to the canvas.
+     * @param canvas the canvas to draw on
+     * @param level the level to render
+     */
     public void drawGame(Canvas canvas, Level level) {
         GraphicsContext gc = canvas.getGraphicsContext2D();
         Tile[][] board = level.getBoard();
@@ -237,6 +317,13 @@ public class Renderer {
         }
     }
 
+    /**
+     * Renders a single tile.
+     * @param gc the graphics context
+     * @param tile the tile to render
+     * @param x the x coordinate
+     * @param y the y coordinate
+     */
     private void renderTile(GraphicsContext gc, Tile tile, int x, int y) {
         Colour[] colours = tile.getColours();
         double tileW = tileSize / 2.0;
@@ -244,13 +331,29 @@ public class Renderer {
         double baseX = x * tileSize;
         double baseY = y * tileSize;
 
-        drawColoredTileRotated(gc, colours[2], baseX, baseY + tileH, tileW, tileH, 0);
-        drawColoredTileRotated(gc, colours[3], baseX + tileW, baseY + tileH, tileW, tileH, -90);
-        drawColoredTileRotated(gc, colours[1], baseX + tileW, baseY, tileW, tileH, 180);
-        drawColoredTileRotated(gc, colours[0], baseX, baseY, tileW, tileH, -270);
+        drawColouredTileRotated(gc, colours[2], baseX, baseY + tileH, tileW,
+                tileH, 0);
+        drawColouredTileRotated(gc, colours[3], baseX + tileW,
+                baseY + tileH, tileW, tileH, -90);
+        drawColouredTileRotated(gc, colours[1], baseX + tileW, baseY, tileW,
+                tileH, 180);
+        drawColouredTileRotated(gc, colours[0], baseX, baseY, tileW, tileH,
+                -270);
     }
 
-    private void drawColoredTileRotated(GraphicsContext gc, Colour colour, double x, double y, double width, double height, double rotation) {
+    /**
+     * Draws a coloured tile with rotation.
+     * @param gc the graphics context
+     * @param colour the colour of the tile quadrant
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @param width the width
+     * @param height the height
+     * @param rotation the rotation in degrees
+     */
+    private void drawColouredTileRotated(GraphicsContext gc, Colour colour,
+                                         double x, double y, double width,
+                                         double height, double rotation) {
         gc.save();
 
         double centerX = x + width / 2.0;
@@ -263,13 +366,18 @@ public class Renderer {
         gc.drawImage(tileImage, 0, 0, width, height);
 
         gc.setGlobalAlpha(0.6);
-        gc.setFill(getColorFromHex(colour));
+        gc.setFill(getColourFromHex(colour));
         gc.fillRect(0, 0, width, height);
 
         gc.restore();
     }
 
-    private Color getColorFromHex(Colour colour) {
+    /**
+     * Converts colour enum to JavaFX colour.
+     * @param colour the colour enum
+     * @return the corresponding colour JavaFx colour
+     */
+    private Color getColourFromHex(Colour colour) {
         return switch (colour) {
             case RED -> Color.web("#E50000");
             case YELLOW -> Color.web("#FFD800");
@@ -280,6 +388,11 @@ public class Renderer {
         };
     }
 
+    /**
+     * Renders an entity
+     * @param gc the graphics context
+     * @param entity the entity to render
+     */
     private void renderEntity(GraphicsContext gc, Entity entity) {
         if (!entityAnimations.containsKey(entity)) {
             String spriteSheetPath = getSpriteSheetPath(entity);
@@ -295,7 +408,8 @@ public class Renderer {
 
         EntityAnimationState state = entityAnimations.get(entity);
         state.updateMoving(entity.getPosition());
-        Image image = state.getFrame(entity.getCurrentDirection(), state.isMoving);
+        Image image = state.getFrame(entity.getCurrentDirection(),
+                state.isMoving);
 
         int x = entity.getPosition().getX();
         int y = entity.getPosition().getY();
@@ -304,6 +418,11 @@ public class Renderer {
         gc.drawImage(image, x * tileSize, y * tileSize, tileSize, tileSize);
     }
 
+    /**
+     * Gets the sprite sheet path for an entity.
+     * @param entity the entity
+     * @return path to the sprite sheet
+     */
     private String getSpriteSheetPath(Entity entity) {
         if (entity instanceof Player) {
             return "/assets/entities/player_spritesheet.png";
@@ -317,6 +436,11 @@ public class Renderer {
         return null;
     }
 
+    /**
+     * Renders an item.
+     * @param gc the graphics context
+     * @param item the item to render
+     */
     private void renderItem(GraphicsContext gc, Item item) {
         if (item instanceof Bomb bomb) {
             renderBomb(gc, bomb);
@@ -334,7 +458,8 @@ public class Renderer {
             int staticFrame = getStaticFrameIndex(item);
             int spriteWidth = getSpriteWidth(item);
             int spriteHeight = getSpriteHeight(item);
-            itemAnimations.put(item, new ItemAnimationState(spriteSheetPath, frameCount, staticFrame, spriteWidth, spriteHeight, item));
+            itemAnimations.put(item, new ItemAnimationState(spriteSheetPath,
+                    frameCount, staticFrame, spriteWidth, spriteHeight, item));
         }
 
         ItemAnimationState state = itemAnimations.get(item);
@@ -348,13 +473,20 @@ public class Renderer {
             double scaledSize = tileSize * scale;
             double offset = (tileSize - scaledSize) / 2;
             gc.setImageSmoothing(false);
-            gc.drawImage(image, x * tileSize + offset, y * tileSize + offset, scaledSize, scaledSize);
+            gc.drawImage(image, x * tileSize + offset, y * tileSize + offset,
+                    scaledSize, scaledSize);
         } else {
             gc.setImageSmoothing(false);
-            gc.drawImage(image, x * tileSize, y * tileSize, tileSize, tileSize);
+            gc.drawImage(image, x * tileSize, y * tileSize, tileSize,
+                    tileSize);
         }
     }
 
+    /**
+     * Renders a bomb.
+     * @param gc the graphics context
+     * @param bomb the bomb to render
+     */
     private void renderBomb(GraphicsContext gc, Bomb bomb) {
         if (bomb.getCountdown() == 0 && bomb.isArmed()) {
             renderExplosion(gc, bomb);
@@ -363,6 +495,11 @@ public class Renderer {
         }
     }
 
+    /**
+     * Renders a ticking bomb.
+     * @param gc the graphics context
+     * @param bomb the bomb to render
+     */
     private void renderBombTicking(GraphicsContext gc, Bomb bomb) {
         int frameIndex = bomb.isArmed() ? switch (bomb.getCountdown()) {
             case 3 -> 1;
@@ -372,7 +509,8 @@ public class Renderer {
         } : 0;
 
         PixelReader reader = bombSheet.getPixelReader();
-        Image frame = new WritableImage(reader, frameIndex * BOMB_WIDTH, 0, BOMB_WIDTH, BOMB_HEIGHT);
+        Image frame = new WritableImage(reader, frameIndex * BOMB_WIDTH, 0,
+                BOMB_WIDTH, BOMB_HEIGHT);
 
         int x = bomb.getCoord().getX();
         int y = bomb.getCoord().getY();
@@ -381,6 +519,11 @@ public class Renderer {
         gc.drawImage(frame, x * tileSize, y * tileSize, tileSize, tileSize);
     }
 
+    /**
+     * Renders a bomb explosion
+     * @param gc the graphics context
+     * @param bomb the exploding bomb
+     */
     private void renderExplosion(GraphicsContext gc, Bomb bomb) {
         if (!explosionStates.containsKey(bomb)) {
             explosionStates.put(bomb, new BombExplosionState());
@@ -390,7 +533,8 @@ public class Renderer {
         state.update();
 
         PixelReader reader = explosionSheet.getPixelReader();
-        Image frame = new WritableImage(reader, state.frame * EXPLOSION_WIDTH, 0, EXPLOSION_WIDTH, EXPLOSION_HEIGHT);
+        Image frame = new WritableImage(reader, state.frame * EXPLOSION_WIDTH,
+                0, EXPLOSION_WIDTH, EXPLOSION_HEIGHT);
 
         int x = bomb.getCoord().getX();
         int y = bomb.getCoord().getY();
@@ -399,6 +543,11 @@ public class Renderer {
         gc.drawImage(frame, x * tileSize, y * tileSize, tileSize, tileSize);
     }
 
+    /**
+     * Gets the spirte sheet path for an item.
+     * @param item the item
+     * @return path to the sprite sheet
+     */
     private String getItemSpriteSheetPath(Item item) {
         if (item instanceof Jewel jewel) {
             String type = jewel.getJewelType().toLowerCase();
@@ -419,6 +568,11 @@ public class Renderer {
         return null;
     }
 
+    /**
+     * Gets the frame count for an items animation.
+     * @param item the item
+     * @return number of frames
+     */
     private int getItemFrameCount(Item item) {
         if (item instanceof Door || item instanceof Gate || item instanceof Lever) {
             return 2;
@@ -429,6 +583,11 @@ public class Renderer {
         return 4;
     }
 
+    /**
+     * Gets the static frame index for an item.
+     * @param item the item
+     * @return frame index
+     */
     private int getStaticFrameIndex(Item item) {
         if (item instanceof Clock clock) {
             return switch (clock.getValue()) {
@@ -451,6 +610,11 @@ public class Renderer {
         return -1;
     }
 
+    /**
+     * Gets the sprite width for an item.
+     * @param item the item
+     * @return sprite width in pixels
+     */
     private int getSpriteWidth(Item item) {
         if (item instanceof Door) {
             return DOOR_WIDTH;
@@ -464,6 +628,11 @@ public class Renderer {
         return SPRITE_WIDTH;
     }
 
+    /**
+     * Gets the sprite height for an item.
+     * @param item the item
+     * @return sprite height in pixels
+     */
     private int getSpriteHeight(Item item) {
         if (item instanceof Door) {
             return DOOR_HEIGHT;
@@ -477,7 +646,14 @@ public class Renderer {
         return SPRITE_HEIGHT;
     }
 
-    public static ImageView createMuteButton(SoundPlayer sound, Runnable onMusicRestart) {
+    /**
+     * Creates a mute button for controlling the sound.
+     * @param sound the soundPlayer instance
+     * @param onMusicRestart call back to restart the music
+     * @return the mute button as an ImageView
+     */
+    public static ImageView createMuteButton(SoundPlayer sound,
+                                             Runnable onMusicRestart) {
         Image muteImage = new Image(Objects.requireNonNull(
                 Renderer.class.getResourceAsStream("/assets/mute.png")
         ));
@@ -497,6 +673,11 @@ public class Renderer {
         return imageView;
     }
 
+    /**
+     * Updates the mute button image based on sound state.
+     * @param imageView the imageView to update
+     * @param sound the soundPlayer instance
+     */
     private static void updateMuteButtonImage(ImageView imageView, SoundPlayer sound) {
         if (sound.isSoundEnabled()) {
             imageView.setFitWidth(30);
