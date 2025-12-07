@@ -20,7 +20,7 @@ public class SmartThief extends GroundMover implements AI {
      * @param direction Initial direction
      */
     public SmartThief(int x, int y, Direction direction) {
-        super(x, y, "/assets/Smart_Thief.png", direction);
+        super(x, y, direction);
     }
 
     /**

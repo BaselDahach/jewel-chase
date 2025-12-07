@@ -10,7 +10,6 @@ import javafx.scene.image.Image;
  */
 public abstract class Entity implements Movable {
     protected Coord position;
-    protected Image image;
     protected Direction currentDirection;
 
     /**
@@ -18,12 +17,10 @@ public abstract class Entity implements Movable {
      *
      * @param x Initial x position on the grid
      * @param y Initial y position on the grid
-     * @param imagePath Path to the entity's image
      * @param direction current direction entity is facing.
      */
-    public Entity(int x, int y, String imagePath, Direction direction) {
+    public Entity(int x, int y, Direction direction) {
         this.position = new Coord(x, y);
-        this.image = new Image(imagePath);
         this.currentDirection = direction;
     }
 
@@ -62,26 +59,4 @@ public abstract class Entity implements Movable {
     public void setCurrentDirection(Direction direction) {
         this.currentDirection = direction;
     }
-
-    /**
-     * Draw the entity on the canvas.
-     *
-     * @param gc GraphicsContext to draw on
-     * @param cellWidth Width of each grid cell in pixels
-     * @param cellHeight Height of each grid cell in pixels
-     */
-    public void draw(GraphicsContext gc, int cellWidth, int cellHeight) {
-        gc.drawImage(image, position.getX() * cellWidth, position.getY() * cellHeight);
-    }
-
-    /**
-     * Sets image.
-     *
-     * @param image the image
-     */
-    public void setImage(Image image) {
-        this.image = image;
-    }
-
-    public Image getImage() { return image; }
 }

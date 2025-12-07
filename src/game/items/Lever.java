@@ -1,7 +1,6 @@
 package game.items;
 
 import game.engine.Coord;
-import javafx.scene.image.Image;
 
 /**
  * Represents a lever that when collected, removes all gates of the corresponding color
@@ -9,13 +8,14 @@ import javafx.scene.image.Image;
  * @author James Alfonsi
  */
 public class Lever extends Collectable {
-    private static final String RED_LEVER_IMAGE =
-            "/assets/lever-gate/Lever_Red.png";
-    private static final String GREEN_LEVER_IMAGE =
-            "/assets/lever-gate/Lever_Green.png";
 
-    private Lever(Image icon, Coord position, int leverType) {
-        super(icon, position, leverType);
+    /**
+     * Private constructor for Lever creation.
+     * @param position The coordinate position of the lever
+     * @param leverType The type of lever (0 for red, 1 for green)
+     */
+    private Lever(Coord position, int leverType) {
+        super(position, leverType);
     }
 
     /**
@@ -25,23 +25,14 @@ public class Lever extends Collectable {
      * @return A new Lever instance, or null if invalid type
      */
     public static Lever createFromType(int leverType, Coord position) {
-        switch (leverType) {
-            case 0:
-                return new Lever(
-                        new Image(RED_LEVER_IMAGE),
-                        position,
-                        0
-                );
+        return new Lever(position, leverType);
+    }
 
-            case 1:
-                return new Lever(
-                        new Image(GREEN_LEVER_IMAGE),
-                        position,
-                        1
-                );
-
-            default:
-                return null;
-        }
+    /**
+     * Gets the type of this lever.
+     * @return The lever type (0 for red, 1 for green)
+     */
+    public int getLeverType() {
+        return value;
     }
 }

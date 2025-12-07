@@ -11,12 +11,11 @@ public abstract class Collectable extends Item {
 
     /**
      * Constructs a Collectable item with the specified properties.
-     * @param icon The image icon representing the collectable
      * @param position The coordinate position on the game board
      * @param value The value or score provided when collected
      */
-    public Collectable(Image icon, Coord position, int value) {
-        super(icon, position, value);
+    public Collectable(Coord position, int value) {
+        super( position, value);
     }
 
     /**

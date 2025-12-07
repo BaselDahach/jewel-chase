@@ -14,6 +14,6 @@ public class Clock extends Collectable {
      * @param time The amount of time to add (or remove) when collected
      */
     public Clock(Coord position, int time) {
-        super(new Image("assets/Clock.png"), position, time);
+        super(position, time);
     }
 }

@@ -18,7 +18,7 @@ public class FlyingAssassin extends Entity implements AI {
      * @param direction current direction flying assassin is facing.
      */
     public FlyingAssassin(int x, int y, Direction direction) {
-        super(x, y, "/assets/flying-assassin/Flying_AssassinResizeUP.png", direction);
+        super(x, y, direction);
     }
 
     /**
@@ -53,9 +53,6 @@ public class FlyingAssassin extends Entity implements AI {
             dx = -dx;
             dy = -dy;
         }
-
-        // Update image
-        setImage(new Image("/assets/flying-assassin/Flying_AssassinResize" + getCurrentDirection() + ".png"));
 
         Tile[][] board = level.getBoard();
         // Now set positions + direction movement

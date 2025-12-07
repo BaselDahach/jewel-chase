@@ -539,7 +539,9 @@ public class Level {
             type = item.getClass().getSimpleName();
         }
 
-        if (item instanceof Lever) {
+        if (item instanceof Clock) {
+            out.println(type + " " + x + " " + y + " " + item.getValue());
+        } else if (item instanceof Lever) {
             out.println(type + " " + x + " " + y + " " + item.getValue());
         } else if (item instanceof Gate) {
             out.println(type + " " + x + " " + y + " " + ((Gate) item).getGateType());

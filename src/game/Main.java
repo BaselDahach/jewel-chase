@@ -63,7 +63,6 @@ public class Main extends Application {
 
         Image logo = new Image("/assets/logo.png");
         ImageView logoView = new ImageView(logo);
-        logoView.setFitWidth(200);
         logoView.setPreserveRatio(true);
         root.getChildren().add(logoView);
 

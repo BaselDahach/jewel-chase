@@ -21,8 +21,7 @@ public class FloorFollowingThief extends GroundMover implements AI {
      */
     public FloorFollowingThief(int x, int y,
                                Direction direction, Colour colour) {
-        super(x, y, "assets/floor-following-thief/FloorThief"
-                + direction + ".png", direction);
+        super(x, y, direction);
         this.COLOUR = colour;
     }
 
@@ -58,9 +57,6 @@ public class FloorFollowingThief extends GroundMover implements AI {
                 dy = 0;
                 dx = 0;
             } else {
-                this.setImage(new Image(
-                        "assets/floor-following-thief/FloorThief"
-                        + this.getCurrentDirection() + ".png"));
                 return;
             }
         }

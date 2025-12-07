@@ -5,9 +5,7 @@ import game.entities.Direction;
 import game.entities.Entity;
 import game.level.*;
 import game.entities.Player;
-import game.level.Colour;
 import game.engine.Coord;
-import game.level.Tile;
 import game.engine.Renderer;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
@@ -16,18 +14,14 @@ import javafx.event.Event;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
-import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.control.Button;
-import javafx.scene.effect.ColorAdjust;
-import javafx.scene.image.Image;
-import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.Pane;
-import javafx.scene.paint.Color;
 import javafx.scene.control.Label;
+import javafx.scene.control.Button;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import javafx.scene.input.KeyEvent;
 import java.io.File;
 import java.io.FileNotFoundException;
 
@@ -43,7 +37,6 @@ public class Game {
 
     private final Stage stage;
     private Canvas canvas;
-    private boolean keyLock = false;
     private Level level;
     private final int currentLevelNumber;
     private Label scoreLabel;
@@ -55,9 +48,9 @@ public class Game {
     private final Main mainMenu;
     private String saveFilePath = null;
     private Player player;
-    private Image tileImage;
     private Timeline tickTimeline;
-    private Renderer renderer;
+    private Timeline animationTimeline;
+    private final Renderer renderer;
 
     public Game(Stage stage, SaveProfile profile, int profileNum, Main mainMenu, int currentLevelNumber) {
         this.stage = stage;
@@ -69,9 +62,6 @@ public class Game {
     }
 
     public void start() throws FileNotFoundException {
-        tileImage = new Image("/assets/tile.png");
-        renderer.setLevel(level);
-
         if (saveFilePath != null) {
             level = LevelLoader.loadFromSave(saveFilePath);
         } else {
@@ -92,9 +82,8 @@ public class Game {
 
         Scene scene = new Scene(root, windowWidth, windowHeight);
         scene.addEventFilter(KeyEvent.KEY_PRESSED, this::processKeyEvent);
-        scene.addEventFilter(KeyEvent.KEY_RELEASED, this::keyReleased);
 
-        drawGame();
+        renderer.drawGame(canvas, level);
         stage.setScene(scene);
         stage.centerOnScreen();
         stage.show();
@@ -104,37 +93,29 @@ public class Game {
         int directionX = 0;
         int directionY = 0;
 
-        if (!keyLock) {
-            switch (event.getCode()) {
-                case RIGHT:
-                    player.setCurrentDirection(Direction.RIGHT);
-                    directionX = 1;
-                    keyLock = true;
-                    break;
-                case LEFT:
-                    player.setCurrentDirection(Direction.LEFT);
-                    directionX = -1;
-                    keyLock = true;
-                    break;
-                case UP:
-                    player.setCurrentDirection(Direction.UP);
-                    directionY = -1;
-                    keyLock = true;
-                    break;
-                case DOWN:
-                    player.setCurrentDirection(Direction.DOWN);
-                    directionY = 1;
-                    keyLock = true;
-                    break;
-                case ESCAPE:
-                    showPauseMenu();
-                    break;
-                default:
-                    break;
-            }
+        switch (event.getCode()) {
+            case RIGHT:
+                player.setCurrentDirection(Direction.RIGHT);
+                directionX = 1;
+                break;
+            case LEFT:
+                player.setCurrentDirection(Direction.LEFT);
+                directionX = -1;
+                break;
+            case UP:
+                player.setCurrentDirection(Direction.UP);
+                directionY = -1;
+                break;
+            case DOWN:
+                player.setCurrentDirection(Direction.DOWN);
+                directionY = 1;
+                break;
+            case ESCAPE:
+                showPauseMenu();
+                break;
+            default:
+                return;
         }
-
-        player.setImage(new Image("/assets/player/player" + player.getCurrentDirection() + ".png"));
 
         if (directionX != 0 || directionY != 0) {
             Coord newPosition = new Coord(
@@ -144,13 +125,9 @@ public class Game {
             level.moveGroundMover(player, newPosition);
         }
 
-        drawGame();
+        updateUI();
         checkLevelStatus();
         event.consume();
-    }
-
-    public void keyReleased(KeyEvent event) {
-        keyLock = false;
     }
 
     private Pane buildGUI() {
@@ -185,77 +162,21 @@ public class Game {
         tickTimeline.setCycleCount(Animation.INDEFINITE);
         tickTimeline.play();
 
+        animationTimeline = new Timeline(new KeyFrame(Duration.millis(16), _ -> animationUpdate()));
+        animationTimeline.setCycleCount(Animation.INDEFINITE);
+        animationTimeline.play();
+
         return root;
     }
 
-    public void drawGame() {
-        GraphicsContext gc = canvas.getGraphicsContext2D();
-        Tile[][] board = level.getBoard();
-
-        canvas.setWidth(TILE_SIZE * board[0].length);
-        canvas.setHeight(TILE_SIZE * board.length);
-
-        gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
-        gc.setFill(Color.GRAY);
-        gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
-
-        // Draw tiles
-        for (int y = 0; y < board.length; y++) {
-            for (int x = 0; x < board[y].length; x++) {
-                Tile tile = board[y][x];
-                Colour[] colours = tile.getColours();
-
-                double tileW = TILE_SIZE / 2.0;
-                double tileH = TILE_SIZE / 2.0;
-
-                drawColoredTile(gc, colours[0], x * TILE_SIZE, y * TILE_SIZE, tileW, tileH);
-                drawColoredTile(gc, colours[1], x * TILE_SIZE + tileW, y * TILE_SIZE, tileW, tileH);
-                drawColoredTile(gc, colours[2], x * TILE_SIZE, y * TILE_SIZE + tileH, tileW, tileH);
-                drawColoredTile(gc, colours[3], x * TILE_SIZE + tileW, y * TILE_SIZE + tileH, tileW, tileH);
-
-                // Use renderer to draw items with proper scaling
-                if (tile.hasItem()) {
-                    renderer.renderItem(gc, tile.getItem(), x, y);
-                }
-            }
-        }
-
-        // Draw entities using renderer with proper scaling
-        Player foundPlayer = null;
-        for (Entity entity : level.getEntities()) {
-            renderer.renderEntity(gc, entity);
-            if (entity instanceof Player) {
-                foundPlayer = (Player) entity;
-            }
-        }
-
-        if (foundPlayer == null) {
-            level.setLevelStatus(false);
-        }
-
+    private void updateUI() {
+        renderer.drawGame(canvas, level);
         scoreLabel.setText("Score: " + level.getScore());
         timeLabel.setText("Time: " + level.getTimeRemaining());
     }
 
-    private void drawColoredTile(GraphicsContext gc, Colour colour, double x, double y, double width, double height) {
-        gc.save();
-        ColorAdjust colorAdjust = new ColorAdjust();
-        colorAdjust.setHue(getColourHue(colour));
-        colorAdjust.setSaturation(1.0);
-        gc.setEffect(colorAdjust);
-        gc.drawImage(tileImage, x, y, width, height);
-        gc.restore();
-    }
-
-    private double getColourHue(Colour c) {
-        return switch (c) {
-            case RED -> 0.0;
-            case YELLOW -> 0.333;
-            case GREEN -> 0.667;
-            case CYAN -> 1.0;
-            case BLUE -> -0.567;
-            case MAGENTA -> -0.333;
-        };
+    private void animationUpdate() {
+        renderer.drawGame(canvas, level);
     }
 
     public void tick() {
@@ -268,12 +189,13 @@ public class Game {
             }
         }
 
-        drawGame();
+        updateUI();
         checkLevelStatus();
     }
 
     private void showPauseMenu() {
         tickTimeline.stop();
+        animationTimeline.stop();
 
         Stage pauseStage = new Stage();
         pauseStage.initOwner(stage);
@@ -295,6 +217,7 @@ public class Game {
         resume.setOnAction(_ -> {
             pauseStage.close();
             tickTimeline.play();
+            animationTimeline.play();
         });
 
         saveAndExit.setOnAction(_ -> {
@@ -321,6 +244,7 @@ public class Game {
     private void restartLevel() {
         try {
             tickTimeline.stop();
+            animationTimeline.stop();
             Game newGame = new Game(stage, profile, profileNum, mainMenu, currentLevelNumber);
             newGame.start();
         } catch (FileNotFoundException e) {
@@ -358,13 +282,12 @@ public class Game {
                 File nextLevelFile = new File("levels/Level" + nextLevel + ".txt");
 
                 if (!nextLevelFile.exists()) {
-                    nextLevel = 1;
+                    nextLevel = 4;
                 }
 
                 profile.setLastLevel(nextLevel);
                 mainMenu.saveProfile(profileNum, profile);
             } else {
-                // Just save the updated score, don't change lastLevel
                 mainMenu.saveProfile(profileNum, profile);
             }
         }

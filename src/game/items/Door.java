@@ -17,8 +17,7 @@ public class Door extends UnCollectable {
      * @param itemsRequired The number of items required to open this door
      */
     public Door(Coord position, int itemsRequired) {
-        super(new Image("/assets/door/Closed_Door.png"),
-                position, itemsRequired);
+        super(position, itemsRequired);
     }
 
     /**
@@ -28,7 +27,6 @@ public class Door extends UnCollectable {
     public void checkOpen(int itemsRequired) {
         if (itemsRequired >= value) {
             open = true;
-            icon = new Image("/assets/door/Opened_Door.png");
         }
     }
     /**

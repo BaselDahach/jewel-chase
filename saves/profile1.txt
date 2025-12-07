@@ -1,4 +1,6 @@
 test
-3
+4
+Level4 175
 Level2 90
+Level3 160
 Level1 55

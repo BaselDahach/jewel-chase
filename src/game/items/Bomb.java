@@ -18,8 +18,7 @@ public class Bomb extends UnCollectable {
      * @param position The coordinate position of the bomb
      */
     public Bomb(Coord position) {
-        super(new Image("/assets/bomb/Bomb_Unarmed.png"),
-                position, COUNTDOWN_TIME);
+        super(position, COUNTDOWN_TIME);
         this.countdown = COUNTDOWN_TIME;
     }
 

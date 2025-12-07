@@ -1,6 +1,5 @@
 package game.items;
 
-import javafx.scene.image.Image;
 import game.engine.Coord;
 
 /**
@@ -12,12 +11,11 @@ public class Gate extends UnCollectable {
 
     /**
      * Private constructor for Gate creation.
-     * @param icon The image icon for the gate
      * @param position The coordinate position of the gate
      * @param gateType The type of gate (0 for red, 1 for green)
      */
-    private Gate(Image icon, Coord position, int gateType) {
-        super(icon, position, gateType); // 0 = red, 1 = green
+    private Gate(Coord position, int gateType) {
+        super(position, gateType);
     }
 
     /**
@@ -27,11 +25,7 @@ public class Gate extends UnCollectable {
      * @return A new Gate instance, or null if invalid type
      */
     public static Gate createFromType(int gateType, Coord position) {
-        String imagePath = gateType == 0
-                ? "/assets/lever-gate/Gate_Red.png"
-                : "/assets/lever-gate/Gate_Green.png";
-
-        return new Gate(new Image(imagePath), position, gateType);
+        return new Gate(position, gateType);
     }
 
     /**
@@ -40,7 +34,7 @@ public class Gate extends UnCollectable {
      */
     @Override
     public boolean onInteraction() {
-        return false; // Always blocks movement
+        return false;
     }
 
     /**
@@ -48,6 +42,6 @@ public class Gate extends UnCollectable {
      * @return The gate type (0 for red, 1 for green)
      */
     public int getGateType() {
-        return value; // 0 = red, 1 = green
+        return value;
     }
 }

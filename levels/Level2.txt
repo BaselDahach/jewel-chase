@@ -14,7 +14,7 @@ SilverCoin 1 2
 GoldCoin 5 7
 Ruby 4 5
 Diamond 8 1
-Clock 2 4
+Clock 2 4 30
 Lever 6 3 1
 Lever 8 2 0
 Gate 14 9 0
