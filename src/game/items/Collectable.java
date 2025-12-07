@@ -1,7 +1,6 @@
 package game.items;
 
 import game.engine.Coord;
-import javafx.scene.image.Image;
 
 /**
  * Abstract class that represents collectable items by GroundMovers.

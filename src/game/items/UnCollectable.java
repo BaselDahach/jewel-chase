@@ -1,6 +1,5 @@
 package game.items;
 
-import javafx.scene.image.Image;
 import game.engine.Coord;
 
 /**
