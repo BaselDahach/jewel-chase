@@ -1,0 +1,13 @@
+level1
+310
+5
+3
+Player 7 6 RIGHT
+FlyingAssassin 5 5 DOWN
+SmartThief 4 6 UP
+Bomb 0 0
+Bomb 8 0
+Diamond 8 1
+Lever 6 3 1
+Ruby 4 5
+Door 8 7

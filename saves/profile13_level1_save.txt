@@ -1,0 +1,11 @@
+level1
+307
+30
+5
+Player 1 4 DOWN
+FlyingAssassin 5 6 UP
+SmartThief 6 3 UP
+Bomb 0 0
+Bomb 8 0
+Diamond 8 1
+Door 8 7

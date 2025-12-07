@@ -25,25 +25,13 @@ public class LevelLoader {
             board = loadBoardStructure(in);
         }
 
-        int timeRemaining = Integer.parseInt(in.nextLine().trim());
-
+        int timeRemaining = in.nextInt();
         int score = 0;
         int itemsCollected = 0;
-        if (in.hasNextLine()) {
-            String nextLine = in.nextLine().trim();
-            if (!nextLine.isEmpty() && nextLine.matches("\\d+")) {
-                score = Integer.parseInt(nextLine);
-                if (in.hasNextLine()) {
-                    String itemsLine = in.nextLine().trim();
-                    if (!itemsLine.isEmpty() && itemsLine.matches("\\d+")) {
-                        itemsCollected = Integer.parseInt(itemsLine);
-                    }
-                }
-            } else {
-                String remaining = nextLine + "\n" + in.useDelimiter("\\A").next();
-                in.close();
-                in = new Scanner(remaining);
-            }
+
+        if (filePath.contains("profile")) {
+            score = in.nextInt();
+            itemsCollected = in.nextInt();
         }
 
         readItemsAndEntities(in, board, level, itemsCollected);
