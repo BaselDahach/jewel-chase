@@ -95,7 +95,7 @@ public class Level {
                 || item instanceof Gate || item instanceof Bomb) {
             return;
         } else if (item instanceof Door door && door.onInteraction()) {
-            SOUND.playSound("door_open");
+            SOUND.playSound("gate_door_open");
             levelStatus = (groundMover instanceof Player);
         }
 
@@ -166,7 +166,7 @@ public class Level {
             }
         }
         if (gateRemoved) {
-            SOUND.playSound("gate_open");
+            SOUND.playSound("gate_door_open");
         }
     }
 
@@ -405,10 +405,6 @@ public class Level {
         } else {
             out.println(type + " " + x + " " + y);
         }
-    }
-
-    public int getItemsCollected() {
-        return itemsCollected;
     }
 
     public void setItemsCollected(int count) {
