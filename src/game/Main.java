@@ -24,6 +24,13 @@ import java.io.FileNotFoundException;
 import java.io.PrintWriter;
 import java.util.*;
 
+/**
+ * The main class for the Jewel Chase game.
+ * Handles the user interface for menus, profile management,
+ * level selection and game launching.
+ *
+ * @author Basel Dahach
+ */
 public class Main extends Application {
     private static final int VBOX_INIT = 20;
     private static final int VBOX_INSET = 50;
@@ -34,6 +41,11 @@ public class Main extends Application {
     private List<Integer> profileNumbers;
     private SoundPlayer sound;
 
+    /**
+     * Starts the JavaFX application and shows the main menu.
+     *
+     * @param stage primary stage for this application
+     */
     @Override
     public void start(Stage stage) {
         Font.loadFont(getClass().getResourceAsStream("/assets/styles/PressStart2P.ttf"), 12);
@@ -116,6 +128,11 @@ public class Main extends Application {
         sound.playBackgroundMusic("menu_music");
     }
 
+    /**
+     * Sets up the sound effects for the button hover and focus events.
+     *
+     * @param button the button to set up the sounds for
+     */
     private void setupButtonSounds(Button button) {
         button.setOnMouseEntered(_ -> sound.playSound("menu_navigate"));
         button.focusedProperty().addListener((obs, wasFocused, isNowFocused) -> {
@@ -125,10 +142,18 @@ public class Main extends Application {
         });
     }
 
+    /**
+     * Creates a mute button for toggling the sound.
+     *
+     * @return the mute button as an image view
+     */
     private ImageView createMuteButton() {
         return Renderer.createMuteButton(sound, () -> sound.playBackgroundMusic("menu_music"));
     }
 
+    /**
+     * Loads all the saved profiles from the saves directory.
+     */
     private void loadAllProfiles() {
         allProfiles = new ArrayList<>();
         profileNumbers = new ArrayList<>();
@@ -152,10 +177,11 @@ public class Main extends Application {
                     allProfiles.add(profile);
                     profileNumbers.add(profileNum);
                 } catch (NumberFormatException e) {
+
                 }
             }
         }
-
+        //Sort profiles by the number
         for (int i = 0; i < profileNumbers.size(); i++) {
             for (int j = i + 1; j < profileNumbers.size(); j++) {
                 if (profileNumbers.get(i) > profileNumbers.get(j)) {
@@ -171,6 +197,12 @@ public class Main extends Application {
         }
     }
 
+    /**
+     * Shows the credits screen.
+     *
+     * @param stage the current stage
+     * @throws FileNotFoundException if credits.txt is not found
+     */
     private void showCredits(Stage stage) throws FileNotFoundException {
         VBox root = new VBox(10);
         root.setAlignment(Pos.CENTER);
@@ -204,10 +236,21 @@ public class Main extends Application {
         stage.setScene(scene);
     }
 
+    /**
+     * Gets all the loaded profiles.
+     *
+     * @return a copy of all profile lists
+     */
     public List<SaveProfile> getAllProfiles() {
         return new ArrayList<>(allProfiles);
     }
 
+    /**
+     * Gets a specific profile by number.
+     *
+     * @param profileNum the profile number
+     * @return the profile or a default profile
+     */
     public SaveProfile getProfile(int profileNum) {
         for (int i = 0; i < profileNumbers.size(); i++) {
             if (profileNumbers.get(i) == profileNum) {
@@ -217,6 +260,11 @@ public class Main extends Application {
         return new SaveProfile("Player" + profileNum, 1);
     }
 
+    /**
+     * Shows the profile selection screen.
+     *
+     * @param stage the current stage
+     */
     private void showProfileSelection(Stage stage) {
         BorderPane root = new BorderPane();
         root.setPadding(new Insets(VBOX_INSET));
@@ -258,6 +306,12 @@ public class Main extends Application {
         stage.setScene(scene);
     }
 
+    /**
+     * Creates the content for the profile list.
+     *
+     * @param stage the current stage
+     * @return Vbox containing profile buttons
+     */
     private VBox createProfileListContent(Stage stage) {
         VBox profileList = new VBox(VBOX_INIT);
         profileList.setAlignment(Pos.CENTER);
@@ -296,6 +350,12 @@ public class Main extends Application {
         return profileList;
     }
 
+    /**
+     * Creates a scrollable pane containing the profile list.
+     *
+     * @param stage the current stage
+     * @return scrollpane with profile list
+     */
     private ScrollPane createScrollableProfileList(Stage stage) {
         ScrollPane scrollPane = new ScrollPane(createProfileListContent(stage));
         scrollPane.setFitToWidth(true);
@@ -303,6 +363,11 @@ public class Main extends Application {
         return scrollPane;
     }
 
+    /**
+     * Creates a new profile with the next available number.
+     *
+     * @param stage the current stage
+     */
     private void createNewProfile(Stage stage) {
         int nextProfileNum = 1;
         while (profileNumbers.contains(nextProfileNum)) {
@@ -312,6 +377,12 @@ public class Main extends Application {
         showNameInput(stage, nextProfileNum);
     }
 
+    /**
+     * Deletes a profile and all associated save files.
+     *
+     * @param stage the current stage
+     * @param profileNum the profile number to delete
+     */
     private void deleteProfile(Stage stage, int profileNum) {
         File saveFile = new File("saves/profile" + profileNum + ".txt");
         if (saveFile.exists()) {
@@ -321,7 +392,8 @@ public class Main extends Application {
         File savesDir = new File("saves");
         if (savesDir.exists()) {
             File[] saveFiles = savesDir.listFiles((dir, name) ->
-                    name.startsWith("profile" + profileNum + "_level") && name.endsWith("_save.txt"));
+                    name.startsWith("profile" + profileNum + "_level")
+                            && name.endsWith("_save.txt"));
             if (saveFiles != null) {
                 for (File file : saveFiles) {
                     file.delete();
@@ -332,6 +404,12 @@ public class Main extends Application {
         loadAllProfiles();
     }
 
+    /**
+     * Selects a profile and shows level selection or name input.
+     *
+     * @param stage the current stage
+     * @param profileNum the profile number to select
+     */
     private void selectProfile(Stage stage, int profileNum) {
         File saveFile = new File("saves/profile" + profileNum + ".txt");
         SaveProfile profile = getProfile(profileNum);
@@ -343,6 +421,13 @@ public class Main extends Application {
         }
     }
 
+    /**
+     * Shows the level selection screen for a profile.
+     *
+     * @param stage the current stage
+     * @param profile the selected profile
+     * @param profileNum the profile number
+     */
     private void showLevelSelection(Stage stage, SaveProfile profile, int profileNum) {
         VBox root = new VBox(VBOX_INIT);
         root.setAlignment(Pos.CENTER);
@@ -392,8 +477,18 @@ public class Main extends Application {
         stage.setScene(scene);
     }
 
-    private void launchGameAtLevel(Stage stage, SaveProfile profile, int profileNum, int levelNum) {
-        File saveFile = new File("saves/profile" + profileNum + "_level" + levelNum + "_save.txt");
+    /**
+     * Launches a game at a specific level.
+     *
+     * @param stage the current stage
+     * @param profile the selected profile
+     * @param profileNum the profile number
+     * @param levelNum the level number to play
+     */
+    private void launchGameAtLevel(Stage stage, SaveProfile profile,
+                                   int profileNum, int levelNum) {
+        File saveFile = new File("saves/profile" + profileNum
+                + "_level" + levelNum + "_save.txt");
 
         if (saveFile.exists()) {
             showContinueChoice(stage, profile, profileNum, levelNum, saveFile);
@@ -402,7 +497,18 @@ public class Main extends Application {
         }
     }
 
-    private void showContinueChoice(Stage stage, SaveProfile profile, int profileNum, int levelNum, File saveFile) {
+    /**
+     * Shows the continue or start new game choice.
+     *
+     * @param stage the current stage
+     * @param profile the selected profile
+     * @param profileNum the profile number
+     * @param levelNum the level number
+     * @param saveFile the existing save file
+     */
+    private void showContinueChoice(Stage stage, SaveProfile profile,
+                                    int profileNum, int levelNum,
+                                    File saveFile) {
         VBox root = new VBox(VBOX_INIT);
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(VBOX_INSET));
@@ -436,10 +542,17 @@ public class Main extends Application {
 
         root.getChildren().addAll(title, continueButton, newGameButton, backButton);
         Scene scene = new Scene(root, SCENE_WIDTH, SCENE_HEIGHT);
-        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
+        scene.getStylesheets().add(Objects.requireNonNull(
+                getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
         stage.setScene(scene);
     }
 
+    /**
+     * Shows the name input screen for a new profile.
+     *
+     * @param stage the current stage
+     * @param profileNum the profile number
+     */
     private void showNameInput(Stage stage, int profileNum) {
         VBox root = new VBox(VBOX_INIT);
         root.setAlignment(Pos.CENTER);
@@ -479,10 +592,17 @@ public class Main extends Application {
                 confirmButton, cancelButton);
 
         Scene scene = new Scene(root, SCENE_WIDTH, SCENE_HEIGHT);
-        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
+        scene.getStylesheets().add(Objects.requireNonNull(
+                getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
         stage.setScene(scene);
     }
 
+    /**
+     * Loads a profile from the file.
+     *
+     * @param num the profile number
+     * @return the loaded profile or default
+     */
     public SaveProfile loadProfile(int num) {
         File file = new File("saves/profile" + num + ".txt");
 
@@ -518,6 +638,12 @@ public class Main extends Application {
         }
     }
 
+    /**
+     * Saves a profile to file.
+     *
+     * @param num the profile number
+     * @param profile the profile to save
+     */
     public void saveProfile(int num, SaveProfile profile) {
         try (PrintWriter out = new PrintWriter(
                 "saves/profile" + num + ".txt")) {
@@ -527,9 +653,16 @@ public class Main extends Application {
                     : profile.getLevelScores().entrySet()) {
                 out.println(entry.getKey() + " " + entry.getValue());
             }
-        } catch (Exception ignored) { }
+        } catch (Exception ignored) {
+
+        }
     }
 
+    /**
+     * Shows the high score menu.
+     *
+     * @param stage the current stage
+     */
     private void showHighScoreMenu(Stage stage) {
         VBox root = new VBox(VBOX_INIT);
         root.setAlignment(Pos.CENTER);
@@ -569,10 +702,17 @@ public class Main extends Application {
         root.getChildren().add(backButton);
 
         Scene scene = new Scene(root, SCENE_WIDTH, SCENE_HEIGHT);
-        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
+        scene.getStylesheets().add(Objects.requireNonNull(
+                getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
         stage.setScene(scene);
     }
 
+    /**
+     * Show high scores for specific level.
+     *
+     * @param stage the current stage
+     * @param levelNum the levels number
+     */
     private void showHighScoresForLevel(Stage stage, int levelNum) {
         VBox root = new VBox(VBOX_INIT);
         root.setAlignment(Pos.CENTER);
@@ -612,11 +752,22 @@ public class Main extends Application {
         root.getChildren().add(backButton);
 
         Scene scene = new Scene(root, SCENE_WIDTH, SCENE_HEIGHT);
-        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
+        scene.getStylesheets().add(Objects.requireNonNull(
+                getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
         stage.setScene(scene);
     }
 
-    private void startGame(Stage stage, SaveProfile profile, int profileNum, int levelNum, String saveFilePath) {
+    /**
+     * Starts a new game instance.
+     *
+     * @param stage the current stage
+     * @param profile the players profile
+     * @param profileNum the profile number
+     * @param levelNum the level number
+     * @param saveFilePath the path to save the file
+     */
+    private void startGame(Stage stage, SaveProfile profile, int profileNum,
+                           int levelNum, String saveFilePath) {
         try {
             Game game = new Game(stage, profile, profileNum, this, levelNum);
             game.setSaveFilePath(saveFilePath);
@@ -626,15 +777,29 @@ public class Main extends Application {
         }
     }
 
+    /**
+     * Launches the game with a profile.
+     *
+     * @param stage the current stage
+     * @param profile the player profile
+     * @param profileNum the profile number
+     */
     private void launchGame(Stage stage, SaveProfile profile, int profileNum) {
         try {
-            Game game = new Game(stage, profile, profileNum, this, profile.getLastLevel());
+            Game game = new Game(stage, profile, profileNum, this,
+                    profile.getLastLevel());
             game.start();
         } catch (FileNotFoundException e) {
             throw new RuntimeException(e);
         }
     }
 
+    /**
+     * Starts the Jewel Chase game application.
+     * Calls the JavaFX framework to initialize and run the game.
+     *
+     * @param args command line arguments
+     */
     public static void main(String[] args) {
         launch();
     }
