@@ -25,6 +25,7 @@ public class Door extends UnCollectable {
      * @param itemsRequired number of items to be collected on the level
      */
     public void checkOpen(int itemsRequired) {
+        System.out.println(itemsRequired + " Hmm? " + value);
         if (itemsRequired >= value) {
             open = true;
         }
