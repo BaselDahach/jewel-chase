@@ -7,6 +7,13 @@ import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Manages the sound effects and the background music for the game.
+ * Implements the singleton pattern to ensure only one instance
+ * exists throughout the application.
+ *
+ * @author Basel Dahach
+ */
 public class SoundPlayer {
 
     private static SoundPlayer instance;
@@ -15,9 +22,17 @@ public class SoundPlayer {
     private boolean soundEnabled = true;
     private String currentBackgroundMusic = null;
 
+    /**
+     * Private constructor to enforce the singleton pattern.
+     */
     private SoundPlayer() {
     }
 
+    /**
+     * Gets the single instance of soundPlayer.
+     *
+     * @return the single soundPlayer instance
+     */
     public static SoundPlayer getInstance() {
         if (instance == null) {
             instance = new SoundPlayer();
@@ -25,6 +40,12 @@ public class SoundPlayer {
         return instance;
     }
 
+    /**
+     * Loads the sound data from a file into a byte array.
+     *
+     * @param filename the sound file to load
+     * @return byte array containing sound data or null if error
+     */
     private byte[] loadSound(String filename) {
         URL resource = getClass().getResource("/assets/sounds/" + filename);
         if (resource == null) {
@@ -32,7 +53,8 @@ public class SoundPlayer {
             return null;
         }
 
-        try (BufferedInputStream bis = new BufferedInputStream(resource.openStream())) {
+        try (BufferedInputStream bis = new BufferedInputStream(
+                resource.openStream())) {
             return bis.readAllBytes();
         } catch (IOException e) {
             System.err.println("Error loading sound: " + filename);
@@ -40,10 +62,16 @@ public class SoundPlayer {
         }
     }
 
+    /**
+     * Plays a sound effect immediately.
+     *
+     * @param soundName the name of the sound to play
+     */
     public void playSound(String soundName) {
         if (!soundEnabled) return;
 
-        byte[] soundData = soundCache.computeIfAbsent(soundName + ".wav", this::loadSound);
+        byte[] soundData = soundCache.computeIfAbsent(soundName + ".wav",
+                this::loadSound);
         if (soundData == null) return;
 
         try {
@@ -64,13 +92,20 @@ public class SoundPlayer {
         }
     }
 
+    /**
+     * Plays a sound then executes an action when the sound finishes.
+     *
+     * @param soundName the name of the sound to play
+     * @param action the runnable to execute after sound completes
+     */
     public void playSoundThenExecute(String soundName, Runnable action) {
         if (!soundEnabled) {
             action.run();
             return;
         }
 
-        byte[] soundData = soundCache.computeIfAbsent(soundName + ".wav", this::loadSound);
+        byte[] soundData = soundCache.computeIfAbsent(soundName + ".wav",
+                this::loadSound);
         if (soundData == null) {
             action.run();
             return;
@@ -97,8 +132,16 @@ public class SoundPlayer {
         }
     }
 
+    /**
+     * Plays the background music on loop.
+     * If the music is already playing it does nothing.
+     *
+     * @param soundName name of the background music
+     */
     public void playBackgroundMusic(String soundName) {
-        if (soundName.equals(currentBackgroundMusic) && backgroundMusicClip != null && backgroundMusicClip.isRunning()) {
+        if (soundName.equals(currentBackgroundMusic)
+                && backgroundMusicClip != null
+                && backgroundMusicClip.isRunning()) {
             return;
         }
 
@@ -116,7 +159,8 @@ public class SoundPlayer {
             backgroundMusicClip = AudioSystem.getClip();
             backgroundMusicClip.open(audioStream);
 
-            FloatControl volumeControl = (FloatControl) backgroundMusicClip.getControl(FloatControl.Type.MASTER_GAIN);
+            FloatControl volumeControl = (FloatControl)
+                    backgroundMusicClip.getControl(FloatControl.Type.MASTER_GAIN);
             volumeControl.setValue(-10.0f);
 
             backgroundMusicClip.loop(Clip.LOOP_CONTINUOUSLY);
@@ -127,11 +171,22 @@ public class SoundPlayer {
         }
     }
 
+    /**
+     * Plays the appropriate theme music for a game level.
+     *
+     * @param levelNumber is the level number
+     */
     public void playLevelTheme(int levelNumber) {
         String theme = getLevelTheme(levelNumber);
         playBackgroundMusic(theme);
     }
 
+    /**
+     * Gets the theme music name for a specific level.
+     *
+     * @param levelNumber the level number
+     * @return the name of the theme music for that level
+     */
     private String getLevelTheme(int levelNumber) {
         return switch (levelNumber) {
             case 1 -> "level_theme_1";
@@ -139,6 +194,9 @@ public class SoundPlayer {
         };
     }
 
+    /**
+     * Stops the current background music.
+     */
     public void stopBackgroundMusic() {
         if (backgroundMusicClip != null) {
             backgroundMusicClip.stop();
@@ -148,6 +206,11 @@ public class SoundPlayer {
         }
     }
 
+    /**
+     * Enables or disables all sound output.
+     *
+     * @param enabled true to enable sound and false to disable
+     */
     public void setSoundEnabled(boolean enabled) {
         this.soundEnabled = enabled;
         if (!enabled) {
@@ -155,6 +218,11 @@ public class SoundPlayer {
         }
     }
 
+    /**
+     * Checks if sound is currently enabled.
+     *
+     * @return true if sound is enabled and false if sound is disabled
+     */
     public boolean isSoundEnabled() {
         return soundEnabled;
     }
