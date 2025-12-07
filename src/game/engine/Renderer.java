@@ -6,7 +6,6 @@ import javafx.scene.image.WritableImage;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
-import javafx.scene.effect.ColorAdjust;
 import game.entities.Direction;
 import game.entities.Entity;
 import game.entities.Player;
@@ -33,6 +32,7 @@ public class Renderer {
     private static final int BOMB_HEIGHT = 16;
     private static final int EXPLOSION_WIDTH = 40;
     private static final int EXPLOSION_HEIGHT = 33;
+    private static final int EXPLOSION_FRAMES = 9;
     private static final int FRAMES_PER_DIRECTION = 4;
     private static final int STANDING_FRAME = 0;
     private static final int ANIMATION_SPEED = 15;
@@ -41,9 +41,25 @@ public class Renderer {
     private final int tileSize;
     private final Map<Entity, EntityAnimationState> entityAnimations = new HashMap<>();
     private final Map<Item, ItemAnimationState> itemAnimations = new HashMap<>();
-    private final Map<Bomb, Integer> bombExplosionFrames = new HashMap<>();
-    private final Map<Bomb, Integer> bombExplosionCounters = new HashMap<>();
+    private final Map<Bomb, BombExplosionState> explosionStates = new HashMap<>();
     private final Image tileImage;
+    private final Image explosionSheet;
+    private final Image bombSheet;
+
+    private static class BombExplosionState {
+        int frame = 0;
+        int counter = 0;
+
+        void update() {
+            counter++;
+            if (counter >= EXPLOSION_ANIMATION_SPEED) {
+                counter = 0;
+                if (frame < EXPLOSION_FRAMES - 1) {
+                    frame++;
+                }
+            }
+        }
+    }
 
     private static class EntityAnimationState {
         Image[][] sprites;
@@ -180,6 +196,8 @@ public class Renderer {
     public Renderer(int tileSize) {
         this.tileSize = tileSize;
         this.tileImage = new Image("/assets/tile.png");
+        this.explosionSheet = new Image("/assets/items/explosion_spritesheet.png");
+        this.bombSheet = new Image("/assets/items/bomb_spritesheet.png");
     }
 
     public void drawGame(Canvas canvas, Level level) {
@@ -336,67 +354,47 @@ public class Renderer {
     }
 
     private void renderBomb(GraphicsContext gc, Bomb bomb) {
-        Image image;
+        if (bomb.getCountdown() == 0 && bomb.isArmed()) {
+            renderExplosion(gc, bomb);
+        } else {
+            renderBombTicking(gc, bomb);
+        }
+    }
+
+    private void renderBombTicking(GraphicsContext gc, Bomb bomb) {
+        int frameIndex = bomb.isArmed() ? switch (bomb.getCountdown()) {
+            case 3 -> 1;
+            case 2 -> 2;
+            case 1 -> 3;
+            default -> 0;
+        } : 0;
+
+        PixelReader reader = bombSheet.getPixelReader();
+        Image frame = new WritableImage(reader, frameIndex * BOMB_WIDTH, 0, BOMB_WIDTH, BOMB_HEIGHT);
+
         int x = bomb.getCoord().getX();
         int y = bomb.getCoord().getY();
 
-        if (bomb.getCountdown() == 0 && bomb.isArmed()) {
-            Image explosionSheet = new Image("/assets/items/explosion_spritesheet.png");
-            PixelReader reader = explosionSheet.getPixelReader();
+        gc.setImageSmoothing(false);
+        gc.drawImage(frame, x * tileSize, y * tileSize, tileSize, tileSize);
+    }
 
-            if (!bombExplosionFrames.containsKey(bomb)) {
-                bombExplosionFrames.put(bomb, 0);
-                bombExplosionCounters.put(bomb, 0);
-            }
-
-            int counter = bombExplosionCounters.get(bomb);
-            int frame = bombExplosionFrames.get(bomb);
-
-            counter++;
-            if (counter >= EXPLOSION_ANIMATION_SPEED) {
-                counter = 0;
-                frame++;
-                if (frame >= 9) {
-                    frame = 8;
-                }
-            }
-
-            bombExplosionCounters.put(bomb, counter);
-            bombExplosionFrames.put(bomb, frame);
-
-            int frameX = frame * EXPLOSION_WIDTH;
-            image = new WritableImage(reader, frameX, 0, EXPLOSION_WIDTH, EXPLOSION_HEIGHT);
-
-            gc.setImageSmoothing(false);
-            double explosionScale = tileSize / (double) EXPLOSION_WIDTH * 1.5;
-            double scaledWidth = EXPLOSION_WIDTH * explosionScale;
-            double scaledHeight = EXPLOSION_HEIGHT * explosionScale;
-            double offsetX = (tileSize - scaledWidth) / 2;
-            double offsetY = (tileSize - scaledHeight) / 2;
-            gc.drawImage(image, x * tileSize + offsetX, y * tileSize + offsetY, scaledWidth, scaledHeight);
-        } else {
-            bombExplosionFrames.remove(bomb);
-            bombExplosionCounters.remove(bomb);
-
-            Image bombSheet = new Image("/assets/items/bomb_spritesheet.png");
-            PixelReader reader = bombSheet.getPixelReader();
-
-            int frameIndex;
-            if (!bomb.isArmed()) {
-                frameIndex = 0;
-            } else {
-                frameIndex = switch (bomb.getCountdown()) {
-                    case 3 -> 1;
-                    case 2 -> 2;
-                    case 1 -> 3;
-                    default -> 0;
-                };
-            }
-
-            int frameX = frameIndex * BOMB_WIDTH;
-            image = new WritableImage(reader, frameX, 0, BOMB_WIDTH, BOMB_HEIGHT);
-            gc.drawImage(image, x * tileSize, y * tileSize, tileSize, tileSize);
+    private void renderExplosion(GraphicsContext gc, Bomb bomb) {
+        if (!explosionStates.containsKey(bomb)) {
+            explosionStates.put(bomb, new BombExplosionState());
         }
+
+        BombExplosionState state = explosionStates.get(bomb);
+        state.update();
+
+        PixelReader reader = explosionSheet.getPixelReader();
+        Image frame = new WritableImage(reader, state.frame * EXPLOSION_WIDTH, 0, EXPLOSION_WIDTH, EXPLOSION_HEIGHT);
+
+        int x = bomb.getCoord().getX();
+        int y = bomb.getCoord().getY();
+
+        gc.setImageSmoothing(false);
+        gc.drawImage(frame, x * tileSize, y * tileSize, tileSize, tileSize);
     }
 
     private String getItemSpriteSheetPath(Item item) {

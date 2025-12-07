@@ -19,6 +19,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.control.Label;
 import javafx.scene.control.Button;
+import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import javafx.scene.input.KeyEvent;
@@ -33,7 +34,8 @@ public class Game {
     private static final int TICK = 1000;
     private static final int POPUP_VBOX = 20;
     private static final int POPUP_INSET = 50;
-    private static final int POPUP_XY = 300;
+    private static final int POPUP_WIDTH = 300;
+    private static final int POPUP_HEIGHT = 400;
 
     private final Stage stage;
     private Canvas canvas;
@@ -81,6 +83,7 @@ public class Game {
         int windowHeight = level.getHeight() * TILE_SIZE + TOP_BAR_HEIGHT;
 
         Scene scene = new Scene(root, windowWidth, windowHeight);
+        scene.setFill(javafx.scene.paint.Color.BLACK);
         scene.addEventFilter(KeyEvent.KEY_PRESSED, this::processKeyEvent);
 
         renderer.drawGame(canvas, level);
@@ -132,20 +135,20 @@ public class Game {
 
     private Pane buildGUI() {
         BorderPane root = new BorderPane();
-        root.setStyle("-fx-background-color: #2c3e50;");
+        root.setStyle("-fx-background-color: black;");
         canvas = new Canvas();
         root.setCenter(canvas);
 
         BorderPane topBar = new BorderPane();
         topBar.setPadding(new Insets(PADDING));
-        topBar.setStyle("-fx-background-color: #2c3e50;");
+        topBar.setStyle("-fx-background-color: black;");
         root.setTop(topBar);
 
         VBox leftInfo = new VBox(5);
         scoreLabel = new Label("Score: 0");
         timeLabel = new Label("Time: 0");
-        scoreLabel.setStyle("-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;");
-        timeLabel.setStyle("-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;");
+        scoreLabel.setStyle("-fx-text-fill: white; -fx-font-family: 'Press Start 2P'; -fx-font-size: 18px;");
+        timeLabel.setStyle("-fx-text-fill: white; -fx-font-family: 'Press Start 2P'; -fx-font-size: 18px;");
         leftInfo.getChildren().addAll(scoreLabel, timeLabel);
         topBar.setLeft(leftInfo);
 
@@ -153,8 +156,8 @@ public class Game {
         rightInfo.setStyle("-fx-alignment: center-right;");
         levelLabel = new Label("Level: " + currentLevelNumber);
         profileLabel = new Label("Profile: " + profile.getPlayerName());
-        levelLabel.setStyle("-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;");
-        profileLabel.setStyle("-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;");
+        levelLabel.setStyle("-fx-text-fill: white; -fx-font-family: 'Press Start 2P'; -fx-font-size: 18px;");
+        profileLabel.setStyle("-fx-text-fill: white; -fx-font-family: 'Press Start 2P'; -fx-font-size: 18px;");
         rightInfo.getChildren().addAll(profileLabel, levelLabel);
         topBar.setRight(rightInfo);
 
@@ -205,9 +208,10 @@ public class Game {
         VBox menu = new VBox(POPUP_VBOX);
         menu.setAlignment(javafx.geometry.Pos.CENTER);
         menu.setPadding(new Insets(POPUP_INSET));
+        menu.setStyle("-fx-background-color: black;");
 
-        Label title = new Label("PAUSED");
-        title.setStyle("-fx-font-size: 36px;");
+        Text title = new Text("PAUSED");
+        title.setStyle("-fx-fill: white; -fx-font-family: 'Press Start 2P'; -fx-font-size: 42px;");
 
         Button resume = new Button("Resume");
         Button saveAndExit = new Button("Save & Exit");
@@ -237,7 +241,9 @@ public class Game {
         });
 
         menu.getChildren().addAll(title, resume, restart, saveAndExit, mainMenuButton);
-        pauseStage.setScene(new Scene(menu, POPUP_XY, POPUP_XY));
+        Scene scene = new Scene(menu, POPUP_WIDTH, POPUP_HEIGHT);
+        scene.setFill(javafx.scene.paint.Color.BLACK);
+        pauseStage.setScene(scene);
         pauseStage.showAndWait();
     }
 
@@ -310,9 +316,10 @@ public class Game {
         VBox menu = new VBox(POPUP_VBOX);
         menu.setAlignment(javafx.geometry.Pos.CENTER);
         menu.setPadding(new Insets(POPUP_INSET));
+        menu.setStyle("-fx-background-color: black;");
 
-        Label title = new Label("COMPLETE!");
-        title.setStyle("-fx-font-size: 36px;");
+        Text title = new Text("COMPLETE!");
+        title.setStyle("-fx-fill: white; -fx-font-family: 'Press Start 2P'; -fx-font-size: 42px;");
 
         Button nextLevel = new Button("Next Level");
         Button mainMenuButton = new Button("Main Menu");
@@ -328,7 +335,9 @@ public class Game {
         });
 
         menu.getChildren().addAll(title, nextLevel, mainMenuButton);
-        winStage.setScene(new Scene(menu, POPUP_XY, POPUP_XY));
+        Scene scene = new Scene(menu, POPUP_WIDTH, POPUP_HEIGHT);
+        scene.setFill(javafx.scene.paint.Color.BLACK);
+        winStage.setScene(scene);
         winStage.showAndWait();
     }
 
@@ -350,9 +359,10 @@ public class Game {
         VBox menu = new VBox(POPUP_VBOX);
         menu.setAlignment(javafx.geometry.Pos.CENTER);
         menu.setPadding(new Insets(POPUP_INSET));
+        menu.setStyle("-fx-background-color: black;");
 
-        Label title = new Label("GAME OVER");
-        title.setStyle("-fx-font-size: 36px;");
+        Text title = new Text("GAME OVER");
+        title.setStyle("-fx-fill: white; -fx-font-family: 'Press Start 2P'; -fx-font-size: 42px;");
 
         Button restart = new Button("Restart");
         Button mainMenuButton = new Button("Main Menu");
@@ -368,7 +378,9 @@ public class Game {
         });
 
         menu.getChildren().addAll(title, restart, mainMenuButton);
-        loseStage.setScene(new Scene(menu, POPUP_XY, POPUP_XY));
+        Scene scene = new Scene(menu, POPUP_WIDTH, POPUP_HEIGHT);
+        scene.setFill(javafx.scene.paint.Color.BLACK);
+        loseStage.setScene(scene);
         loseStage.showAndWait();
     }
 

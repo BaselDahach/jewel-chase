@@ -21,10 +21,7 @@ import javafx.scene.control.ScrollPane;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.PrintWriter;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Scanner;
+import java.util.*;
 
 /**
  * JavaFX Main menu layout that navigates through the save profiles,
@@ -56,6 +53,7 @@ public class Main extends Application {
     @Override
     public void start(Stage stage) {
         Font.loadFont(getClass().getResourceAsStream("/assets/styles/PressStart2P.ttf"), 12);
+
         loadAllProfiles();
 
         VBox rootBox = new VBox(20);
@@ -88,7 +86,7 @@ public class Main extends Application {
         );
 
         Scene scene = new Scene(rootBox, SCENE_WIDTH, SCENE_HEIGHT);
-        scene.getStylesheets().add(getClass().getResource("/assets/styles/jewelchase.css").toExternalForm());
+        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
         stage.setScene(scene);
         stage.show();
     }
@@ -191,7 +189,7 @@ public class Main extends Application {
         root.setBottom(bottomBox);
 
         Scene scene = new Scene(root, SCENE_WIDTH, SCENE_HEIGHT);
-        scene.getStylesheets().add(getClass().getResource("/assets/styles/jewelchase.css").toExternalForm());
+        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
         stage.setScene(scene);
     }
 
@@ -325,7 +323,7 @@ public class Main extends Application {
         root.getChildren().add(backButton);
 
         Scene scene = new Scene(root, SCENE_WIDTH, SCENE_HEIGHT);
-        scene.getStylesheets().add(getClass().getResource("/assets/styles/jewelchase.css").toExternalForm());
+        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
         stage.setScene(scene);
     }
 
@@ -340,10 +338,39 @@ public class Main extends Application {
         File saveFile = new File("saves/profile" + profileNum + "_level" + levelNum + "_save.txt");
 
         if (saveFile.exists()) {
-            showContinueDialog(stage, profile, profileNum, levelNum, saveFile);
+            showContinueChoice(stage, profile, profileNum, levelNum, saveFile);
         } else {
             startGame(stage, profile, profileNum, levelNum, null);
         }
+    }
+
+    private void showContinueChoice(Stage stage, SaveProfile profile, int profileNum, int levelNum, File saveFile) {
+        VBox root = new VBox(VBOX_INIT);
+        root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(VBOX_INSET));
+
+        Text title = new Text("Continue or Start New?");
+        title.getStyleClass().add("title-text");
+
+        Button continueButton = new Button("Continue Saved Game");
+        Button newGameButton = new Button("Start New Game");
+        Button backButton = new Button("Back");
+
+        continueButton.setOnAction(e -> {
+            startGame(stage, profile, profileNum, levelNum, saveFile.getPath());
+        });
+
+        newGameButton.setOnAction(e -> {
+            saveFile.delete();
+            startGame(stage, profile, profileNum, levelNum, null);
+        });
+
+        backButton.setOnAction(e -> showLevelSelection(stage, profile, profileNum));
+
+        root.getChildren().addAll(title, continueButton, newGameButton, backButton);
+        Scene scene = new Scene(root, SCENE_WIDTH, SCENE_HEIGHT);
+        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
+        stage.setScene(scene);
     }
 
     /**
@@ -384,7 +411,7 @@ public class Main extends Application {
                 confirmButton, cancelButton);
 
         Scene scene = new Scene(root, SCENE_WIDTH, SCENE_HEIGHT);
-        scene.getStylesheets().add(getClass().getResource("/assets/styles/jewelchase.css").toExternalForm());
+        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
         stage.setScene(scene);
     }
 
@@ -482,7 +509,7 @@ public class Main extends Application {
         root.getChildren().add(backButton);
 
         Scene scene = new Scene(root, SCENE_WIDTH, SCENE_HEIGHT);
-        scene.getStylesheets().add(getClass().getResource("/assets/styles/jewelchase.css").toExternalForm());
+        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
         stage.setScene(scene);
     }
 
@@ -525,44 +552,8 @@ public class Main extends Application {
         root.getChildren().add(backButton);
 
         Scene scene = new Scene(root, SCENE_WIDTH, SCENE_HEIGHT);
-        scene.getStylesheets().add(getClass().getResource("/assets/styles/jewelchase.css").toExternalForm());
+        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
         stage.setScene(scene);
-    }
-
-    private void showContinueDialog(Stage stage, SaveProfile profile, int profileNum, int levelNum, File saveFile) {
-        Stage dialogStage = new Stage();
-        dialogStage.initOwner(stage);
-        dialogStage.initModality(javafx.stage.Modality.APPLICATION_MODAL);
-
-        VBox menu = new VBox(20);
-        menu.setAlignment(Pos.CENTER);
-        menu.setPadding(new Insets(50));
-
-        Text title = new Text("Continue or Start New?");
-        title.getStyleClass().add("title-text");
-
-        Button continueButton = new Button("Continue Saved Game");
-        Button newGameButton = new Button("Start New Game");
-        Button cancelButton = new Button("Cancel");
-
-        continueButton.setOnAction(e -> {
-            dialogStage.close();
-            startGame(stage, profile, profileNum, levelNum, saveFile.getPath());
-        });
-
-        newGameButton.setOnAction(e -> {
-            dialogStage.close();
-            saveFile.delete();
-            startGame(stage, profile, profileNum, levelNum, null);
-        });
-
-        cancelButton.setOnAction(e -> dialogStage.close());
-
-        menu.getChildren().addAll(title, continueButton, newGameButton, cancelButton);
-        Scene scene = new Scene(menu, SCENE_WIDTH, SCENE_HEIGHT);
-        scene.getStylesheets().add(getClass().getResource("/assets/styles/jewelchase.css").toExternalForm());
-        dialogStage.setScene(scene);
-        dialogStage.showAndWait();
     }
 
     private void startGame(Stage stage, SaveProfile profile, int profileNum, int levelNum, String saveFilePath) {
