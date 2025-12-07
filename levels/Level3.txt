@@ -8,9 +8,9 @@ RRRR RRRR RRRR RRRR RRRR RRRR RRRR RRRR RRRR RRRR RRRR RRRR RRRR RRRR RRRR RRRR 
 5
 Clock 6 2 10
 SilverCoin 2 2
-GoldCoin 5 2
+GoldCoin 6 2
 Ruby 10 3
-Diamond 15 2
+Diamond 14 2
 SilverCoin 17 3
 Gate 5 1 0
 Gate 5 2 0
