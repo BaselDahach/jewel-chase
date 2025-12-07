@@ -7,23 +7,50 @@
     -fx-font-family: 'Press Start 2P';
     -fx-text-fill: white;
 }
+
+.menu-background {
+    -fx-background-image: url("background.gif");
+    -fx-background-size: cover;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+}
+
+.game-background {
+    -fx-background-image: url("../game_background.png");
+    -fx-background-size: cover;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+}
+
 .text, .label {
-    -fx-font-family: 'Press Start 2P';
+    -fx-font-family: 'Press Start 2P', monospace;
     -fx-fill: white;
+    -fx-text-fill: white;
     -fx-effect: null;
 }
+
+.game-label {
+    -fx-font-family: 'Press Start 2P', monospace;
+    -fx-text-fill: white;
+    -fx-font-size: 18px;
+}
+
 .title-text {
+    -fx-font-family: 'Press Start 2P', monospace;
     -fx-font-size: 42px;
     -fx-fill: white;
     -fx-effect: null;
 }
+
 .subtitle-text {
+    -fx-font-family: 'Press Start 2P', monospace;
     -fx-font-size: 20px;
     -fx-fill: white;
     -fx-effect: null;
 }
+
 .button {
-    -fx-font-family: 'Press Start 2P';
+    -fx-font-family: 'Press Start 2P', monospace;
     -fx-background-color: transparent;
     -fx-border-color: white;
     -fx-border-width: 2px;
@@ -33,37 +60,45 @@
     -fx-effect: null;
     -fx-padding: 10 20;
 }
+
 .button:hover {
     -fx-text-fill: white;
     -fx-effect: dropshadow(gaussian, white, 20, 0.6, 0, 0);
 }
+
 .button:focused {
     -fx-text-fill: white;
     -fx-effect: dropshadow(gaussian, white, 20, 0.6, 0, 0);
     -fx-border-color: white;
     -fx-border-width: 3px;
 }
+
 .button:pressed {
     -fx-effect: dropshadow(gaussian, white, 10, 0.3, 0, 0);
     -fx-translate-y: 2;
 }
+
 .text-field {
-    -fx-font-family: 'Press Start 2P';
+    -fx-font-family: 'Press Start 2P', monospace;
     -fx-background-color: transparent;
     -fx-border-color: white;
     -fx-border-width: 2px;
     -fx-text-fill: white;
     -fx-prompt-text-fill: gray;
 }
+
 .text-field:focused {
     -fx-effect: dropshadow(gaussian, white, 10, 0.4, 0, 0);
 }
+
 .scroll-pane {
     -fx-background-color: transparent;
 }
+
 .scroll-pane .viewport {
     -fx-background-color: transparent;
 }
+
 .vbox, .hbox, .stack-pane {
-    -fx-font-family: 'Press Start 2P';
+    -fx-font-family: 'Press Start 2P', monospace;
 }

@@ -1,6 +1,7 @@
 package game.engine;
 
 import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.image.PixelReader;
 import javafx.scene.image.WritableImage;
 import javafx.scene.canvas.Canvas;
@@ -18,6 +19,7 @@ import game.level.Tile;
 import game.level.Level;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 public class Renderer {
     private static final int SPRITE_WIDTH = 15;
@@ -475,7 +477,35 @@ public class Renderer {
         return SPRITE_HEIGHT;
     }
 
-    public int getTileSize() {
-        return tileSize;
+    public static ImageView createMuteButton(SoundPlayer sound, Runnable onMusicRestart) {
+        Image muteImage = new Image(Objects.requireNonNull(
+                Renderer.class.getResourceAsStream("/assets/mute.png")
+        ));
+        ImageView imageView = new ImageView(muteImage);
+        imageView.setPreserveRatio(false);
+        updateMuteButtonImage(imageView, sound);
+
+        imageView.setOnMouseClicked(_ -> {
+            sound.setSoundEnabled(!sound.isSoundEnabled());
+            updateMuteButtonImage(imageView, sound);
+            if (sound.isSoundEnabled() && onMusicRestart != null) {
+                onMusicRestart.run();
+            }
+        });
+
+        imageView.setStyle("-fx-cursor: hand;");
+        return imageView;
+    }
+
+    private static void updateMuteButtonImage(ImageView imageView, SoundPlayer sound) {
+        if (sound.isSoundEnabled()) {
+            imageView.setFitWidth(30);
+            imageView.setFitHeight(50);
+            imageView.setViewport(new javafx.geometry.Rectangle2D(0, 0, 30, 50));
+        } else {
+            imageView.setFitWidth(50);
+            imageView.setFitHeight(50);
+            imageView.setViewport(new javafx.geometry.Rectangle2D(0, 0, 50, 50));
+        }
     }
 }

@@ -5,6 +5,7 @@ import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.List;
 import game.engine.Coord;
+import game.engine.SoundPlayer;
 import game.entities.*;
 import game.items.*;
 
@@ -17,6 +18,7 @@ public class Level {
     private final List<Entity> entities = new ArrayList<>();
     private int itemsCollected = 0;
     private Boolean levelStatus;
+    private final SoundPlayer SOUND = SoundPlayer.getInstance();
 
     public Level(final String filePath) throws FileNotFoundException {
         LevelLoader.loadLevel(filePath, this);
@@ -93,6 +95,7 @@ public class Level {
                 || item instanceof Gate || item instanceof Bomb) {
             return;
         } else if (item instanceof Door door && door.onInteraction()) {
+            SOUND.playSound("door_open");
             levelStatus = (groundMover instanceof Player);
         }
 
@@ -101,6 +104,7 @@ public class Level {
         targetTile.setOccupant(groundMover);
 
         if (occupant instanceof FlyingAssassin) {
+            SOUND.playSound("entity_die");
             entities.remove(groundMover);
             return;
         }
@@ -125,8 +129,10 @@ public class Level {
 
     private void handlePlayerCollection(final Item item, final Tile tile) {
         if (item instanceof Jewel) {
+            SOUND.playSound("jewel_collect");
             score += item.getValue();
         } else if (item instanceof Clock) {
+            SOUND.playSound("clock_collect");
             addTime(item.getValue());
         } else if (item instanceof Lever) {
             removeGatesOfType(item.getValue());
@@ -136,6 +142,7 @@ public class Level {
     }
 
     private void handleThiefCollection(final Item item, final Tile tile) {
+        SOUND.playSound("entity_collect");
         if (item instanceof Clock) {
             addTime(-item.getValue());
         } else if (item instanceof Lever) {
@@ -146,15 +153,20 @@ public class Level {
     }
 
     private void removeGatesOfType(final int gateType) {
+        boolean gateRemoved = false;
         for (int y = 0; y < board.length; y++) {
             for (int x = 0; x < board[y].length; x++) {
                 Item item = board[y][x].getItem();
                 if (item instanceof Gate gate) {
                     if (gate.getGateType() == gateType) {
                         board[y][x].removeItem();
+                        gateRemoved = true;
                     }
                 }
             }
+        }
+        if (gateRemoved) {
+            SOUND.playSound("gate_open");
         }
     }
 
@@ -188,6 +200,7 @@ public class Level {
     }
 
     private void detonateBomb(final Coord bombPos) {
+        SOUND.playSound("bomb_explode");
         int x = bombPos.getX();
         int y = bombPos.getY();
 
@@ -221,8 +234,10 @@ public class Level {
         for (int y = 0; y < board.length; y++) {
             for (int x = 0; x < board[y].length; x++) {
                 Item item = board[y][x].getItem();
-                if (item instanceof Bomb bomb
-                        && bomb.isArmed()) {
+                if (item instanceof Bomb bomb && bomb.isArmed()) {
+                    if (bomb.getCountdown() > 0 && bomb.getCountdown() <= 3) {
+                        SOUND.playSound("bomb_tick");
+                    }
                     bomb.tick();
                     if (bomb.getCountdown() == 0) {
                         detonateBomb(new Coord(x, y));

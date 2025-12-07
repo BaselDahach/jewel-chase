@@ -7,24 +7,30 @@ import game.level.*;
 import game.entities.Player;
 import game.engine.Coord;
 import game.engine.Renderer;
+import game.engine.SoundPlayer;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.event.Event;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.control.Label;
 import javafx.scene.control.Button;
 import javafx.scene.text.Text;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import javafx.scene.input.KeyEvent;
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.util.Objects;
 
 public class Game {
 
@@ -53,6 +59,8 @@ public class Game {
     private Timeline tickTimeline;
     private Timeline animationTimeline;
     private final Renderer renderer;
+    private final SoundPlayer sound;
+    private ImageView muteButton;
 
     public Game(Stage stage, SaveProfile profile, int profileNum, Main mainMenu, int currentLevelNumber) {
         this.stage = stage;
@@ -61,6 +69,7 @@ public class Game {
         this.mainMenu = mainMenu;
         this.currentLevelNumber = currentLevelNumber;
         this.renderer = new Renderer(TILE_SIZE);
+        this.sound = SoundPlayer.getInstance();
     }
 
     public void start() throws FileNotFoundException {
@@ -83,6 +92,7 @@ public class Game {
         int windowHeight = level.getHeight() * TILE_SIZE + TOP_BAR_HEIGHT;
 
         Scene scene = new Scene(root, windowWidth, windowHeight);
+        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
         scene.setFill(javafx.scene.paint.Color.BLACK);
         scene.addEventFilter(KeyEvent.KEY_PRESSED, this::processKeyEvent);
 
@@ -90,6 +100,8 @@ public class Game {
         stage.setScene(scene);
         stage.centerOnScreen();
         stage.show();
+
+        sound.playLevelTheme(currentLevelNumber);
     }
 
     public void processKeyEvent(KeyEvent event) {
@@ -136,6 +148,7 @@ public class Game {
     private Pane buildGUI() {
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: black;");
+
         canvas = new Canvas();
         root.setCenter(canvas);
 
@@ -147,17 +160,23 @@ public class Game {
         VBox leftInfo = new VBox(5);
         scoreLabel = new Label("Score: 0");
         timeLabel = new Label("Time: 0");
-        scoreLabel.setStyle("-fx-text-fill: white; -fx-font-family: 'Press Start 2P'; -fx-font-size: 18px;");
-        timeLabel.setStyle("-fx-text-fill: white; -fx-font-family: 'Press Start 2P'; -fx-font-size: 18px;");
+        scoreLabel.getStyleClass().add("game-label");
+        timeLabel.getStyleClass().add("game-label");
         leftInfo.getChildren().addAll(scoreLabel, timeLabel);
         topBar.setLeft(leftInfo);
 
+        StackPane centerInfo = new StackPane();
+        centerInfo.setAlignment(Pos.CENTER);
+        muteButton = createMuteButton();
+        centerInfo.getChildren().add(muteButton);
+        topBar.setCenter(centerInfo);
+
         VBox rightInfo = new VBox(5);
-        rightInfo.setStyle("-fx-alignment: center-right;");
+        rightInfo.setAlignment(Pos.CENTER_RIGHT);
         levelLabel = new Label("Level: " + currentLevelNumber);
         profileLabel = new Label("Profile: " + profile.getPlayerName());
-        levelLabel.setStyle("-fx-text-fill: white; -fx-font-family: 'Press Start 2P'; -fx-font-size: 18px;");
-        profileLabel.setStyle("-fx-text-fill: white; -fx-font-family: 'Press Start 2P'; -fx-font-size: 18px;");
+        levelLabel.getStyleClass().add("game-label");
+        profileLabel.getStyleClass().add("game-label");
         rightInfo.getChildren().addAll(profileLabel, levelLabel);
         topBar.setRight(rightInfo);
 
@@ -170,6 +189,10 @@ public class Game {
         animationTimeline.play();
 
         return root;
+    }
+
+    private ImageView createMuteButton() {
+        return Renderer.createMuteButton(sound, () -> sound.playLevelTheme(currentLevelNumber));
     }
 
     private void updateUI() {
@@ -211,40 +234,59 @@ public class Game {
         menu.setStyle("-fx-background-color: black;");
 
         Text title = new Text("PAUSED");
-        title.setStyle("-fx-fill: white; -fx-font-family: 'Press Start 2P'; -fx-font-size: 42px;");
+        title.getStyleClass().add("title-text");
 
         Button resume = new Button("Resume");
         Button saveAndExit = new Button("Save & Exit");
         Button restart = new Button("Restart");
         Button mainMenuButton = new Button("Main Menu");
 
+        setupButtonSounds(resume);
+        setupButtonSounds(saveAndExit);
+        setupButtonSounds(restart);
+        setupButtonSounds(mainMenuButton);
+
         resume.setOnAction(_ -> {
+            sound.playSound("menu_click");
             pauseStage.close();
             tickTimeline.play();
             animationTimeline.play();
         });
 
         saveAndExit.setOnAction(_ -> {
+            sound.playSound("menu_click");
             pauseStage.close();
             level.saveGameState("saves/profile" + profileNum + "_level" + currentLevelNumber + "_save.txt");
             returnToMainMenu();
         });
 
         restart.setOnAction(_ -> {
+            sound.playSound("menu_click");
             pauseStage.close();
             restartLevel();
         });
 
         mainMenuButton.setOnAction(_ -> {
+            sound.playSound("menu_click");
             pauseStage.close();
             returnToMainMenu();
         });
 
         menu.getChildren().addAll(title, resume, restart, saveAndExit, mainMenuButton);
         Scene scene = new Scene(menu, POPUP_WIDTH, POPUP_HEIGHT);
+        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
         scene.setFill(javafx.scene.paint.Color.BLACK);
         pauseStage.setScene(scene);
         pauseStage.showAndWait();
+    }
+
+    private void setupButtonSounds(Button button) {
+        button.setOnMouseEntered(_ -> sound.playSound("menu_navigate"));
+        button.focusedProperty().addListener((obs, wasFocused, isNowFocused) -> {
+            if (isNowFocused) {
+                sound.playSound("menu_navigate");
+            }
+        });
     }
 
     private void restartLevel() {
@@ -308,6 +350,8 @@ public class Game {
     }
 
     private void showWinScreen() {
+        sound.playSound("level_win");
+
         Stage winStage = new Stage();
         winStage.initOwner(stage);
         winStage.initModality(javafx.stage.Modality.APPLICATION_MODAL);
@@ -319,24 +363,31 @@ public class Game {
         menu.setStyle("-fx-background-color: black;");
 
         Text title = new Text("COMPLETE!");
-        title.setStyle("-fx-fill: white; -fx-font-family: 'Press Start 2P'; -fx-font-size: 42px;");
+        title.getStyleClass().add("title-text");
 
         Button nextLevel = new Button("Next Level");
         Button mainMenuButton = new Button("Main Menu");
 
+        setupButtonSounds(nextLevel);
+        setupButtonSounds(mainMenuButton);
+
         deleteSaveFile();
+
         nextLevel.setOnAction(_ -> {
+            sound.playSound("menu_click");
             winStage.close();
             loadNextLevel();
         });
 
         mainMenuButton.setOnAction(_ -> {
+            sound.playSound("menu_click");
             winStage.close();
             returnToMainMenu();
         });
 
         menu.getChildren().addAll(title, nextLevel, mainMenuButton);
         Scene scene = new Scene(menu, POPUP_WIDTH, POPUP_HEIGHT);
+        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
         scene.setFill(javafx.scene.paint.Color.BLACK);
         winStage.setScene(scene);
         winStage.showAndWait();
@@ -360,6 +411,8 @@ public class Game {
     }
 
     private void showLoseScreen() {
+        sound.playSound("level_lose");
+
         Stage loseStage = new Stage();
         loseStage.initOwner(stage);
         loseStage.initModality(javafx.stage.Modality.APPLICATION_MODAL);
@@ -371,23 +424,29 @@ public class Game {
         menu.setStyle("-fx-background-color: black;");
 
         Text title = new Text("GAME OVER");
-        title.setStyle("-fx-fill: white; -fx-font-family: 'Press Start 2P'; -fx-font-size: 42px;");
+        title.getStyleClass().add("title-text");
 
         Button restart = new Button("Restart");
         Button mainMenuButton = new Button("Main Menu");
 
+        setupButtonSounds(restart);
+        setupButtonSounds(mainMenuButton);
+
         restart.setOnAction(_ -> {
+            sound.playSound("menu_click");
             loseStage.close();
             restartLevel();
         });
 
         mainMenuButton.setOnAction(_ -> {
+            sound.playSound("menu_click");
             loseStage.close();
             returnToMainMenu();
         });
 
         menu.getChildren().addAll(title, restart, mainMenuButton);
         Scene scene = new Scene(menu, POPUP_WIDTH, POPUP_HEIGHT);
+        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
         scene.setFill(javafx.scene.paint.Color.BLACK);
         loseStage.setScene(scene);
         loseStage.showAndWait();
