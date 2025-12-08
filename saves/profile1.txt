@@ -1,6 +1,12 @@
-test
-5
+Basel
+10
+Level8 510
+Level10 155
+Level9 655
+Level6 235
+Level7 145
 Level4 175
+Level5 105
 Level2 90
 Level3 160
 Level1 55

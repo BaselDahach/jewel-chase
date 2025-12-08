@@ -1,7 +1,4 @@
-test
-4
-Level4 90
-Level5 90
-Level2 90
-Level3 90
-Level1 55
+cs230
+3
+Level2 82
+Level1 15

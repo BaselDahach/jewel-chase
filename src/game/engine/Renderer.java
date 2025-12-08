@@ -41,12 +41,47 @@ public class Renderer {
     private static final int EXPLOSION_WIDTH = 40;
     private static final int EXPLOSION_HEIGHT = 33;
     private static final int EXPLOSION_FRAMES = 9;
-    private static final int FRAMES_PER_DIRECTION = 4;
+    private static final int PLAYER_IDLE_THRESHOLD = 10;
+    private static final int PLAYER_GRACE_PERIOD = 10;
+    private static final int ENEMY_IDLE_THRESHOLD = 60;
+    private static final int ENEMY_GRACE_PERIOD = 60;
     private static final int STANDING_FRAME = 0;
     private static final int ANIMATION_SPEED = 15;
     private static final int EXPLOSION_ANIMATION_SPEED = 8;
     public static final int MUTE_WIDTH_HEIGHT = 50;
     public static final int MUTE_WIDTH = 30;
+    public static final int CLOCK_15 = 15;
+    public static final int CLOCK_20 = 20;
+    public static final int CLOCK_30 = 30;
+    public static final int TWO_FRAMES = 2;
+    public static final int FOUR_FRAMES = 4;
+    public static final int COUNTDOWN_3 = 3;
+    public static final int COUNTDOWN_2 = 2;
+    public static final int COUNTDOWN_1 = 1;
+    public static final double SCALE_OF_COLLECTABLES = 0.6;
+    public static final String RED_HEX = "#E50000";
+    public static final String YELLOW_HEX = "#FFD800";
+    public static final String GREEN_HEX = "#37B700";
+    public static final String CYAN_HEX = "#3DAEFF";
+    public static final String BLUE_HEX = "#0026FF";
+    public static final String MAGENTA_HEX = "#ED2BFF";
+    public static final double TILE_DIMENSION_DIVIDED_BY = 2.0;
+    public static final int SPRITESHEET_COLUMNS = 4;
+    public static final int ROTATE_LEFT = -90;
+    public static final int ROTATE_LEFT_270 = -270;
+    public static final int ROTATE_180 = 180;
+    public static final String PLAYER_SPRITESHEET_PATH = "/assets/entities/player_spritesheet.png";
+    public static final String FLYINGASSASSIN_SPRITESHEET_PATH = "/assets/entities/flyingassassin_spritesheet.png";
+    public static final String FLOORTHIEF_SPRITESHEET_PATH = "/assets/entities/floorthief_spritesheet.png";
+    public static final String SMARTTHIEF_SPRITESHEET_PATH = "/assets/entities/smartthief_spritesheet.png";
+    public static final String ITEMS_PATH = "/assets/items/";
+    public static final String SPRITESHEET_PNG = "_spritesheet.png";
+    public static final String CLOCK_SPRITESHEET_PATH = "/assets/items/clock_spritesheet.png";
+    public static final String DOOR_SPRITESHEET_PATH = "/assets/items/door_spritesheet.png";
+    public static final String GATE_SPRITESHEET_PATH = "/assets/items/gate_spritesheet.png";
+    public static final String LEVER_SPRITESHEET_PATH = "/assets/items/lever_spritesheet.png";
+    public static final String MUTE_ICON_PATH = "/assets/mute.png";
+    public static final String MUTE_CSS_STYLE = "-fx-cursor: hand;";
 
     private final int tileSize;
     private final Map<Entity, EntityAnimationState> entityAnimations
@@ -118,11 +153,11 @@ public class Renderer {
          */
         void loadSpriteSheet(String spriteSheetPath) {
             Image spriteSheet = new Image(spriteSheetPath);
-            sprites = new Image[4][FRAMES_PER_DIRECTION];
+            sprites = new Image[4][FOUR_FRAMES];
             PixelReader reader = spriteSheet.getPixelReader();
 
-            for (int col = 0; col < 4; col++) {
-                for (int row = 0; row < FRAMES_PER_DIRECTION; row++) {
+            for (int col = 0; col < SPRITESHEET_COLUMNS; col++) {
+                for (int row = 0; row < FOUR_FRAMES; row++) {
                     int x = col * SPRITE_WIDTH;
                     int y = row * SPRITE_HEIGHT;
                     sprites[col][row] = new WritableImage(reader, x, y,
@@ -159,7 +194,7 @@ public class Renderer {
             animationCounter++;
             if (animationCounter >= ANIMATION_SPEED) {
                 animationCounter = 0;
-                currentFrame = (currentFrame + 1) % 4;
+                currentFrame = (currentFrame + 1) % SPRITESHEET_COLUMNS;
             }
 
             return sprites[directionIndex][currentFrame];
@@ -222,7 +257,7 @@ public class Renderer {
                            int staticFrameIndex, int spriteWidth,
                            int spriteHeight, Item item) {
             this.staticFrame = (staticFrameIndex >= 0);
-            this.currentFrame = staticFrameIndex >= 0 ? staticFrameIndex : 0;
+            this.currentFrame = Math.max(staticFrameIndex, 0);
             this.item = item;
             loadSpriteSheet(spriteSheetPath, frameCount, spriteWidth,
                     spriteHeight);
@@ -331,19 +366,19 @@ public class Renderer {
      */
     private void renderTile(GraphicsContext gc, Tile tile, int x, int y) {
         Colour[] colours = tile.getColours();
-        double tileW = tileSize / 2.0;
-        double tileH = tileSize / 2.0;
+        double tileW = tileSize / TILE_DIMENSION_DIVIDED_BY;
+        double tileH = tileSize / TILE_DIMENSION_DIVIDED_BY;
         double baseX = x * tileSize;
         double baseY = y * tileSize;
 
         drawColouredTileRotated(gc, colours[2], baseX, baseY + tileH, tileW,
                 tileH, 0);
         drawColouredTileRotated(gc, colours[3], baseX + tileW,
-                baseY + tileH, tileW, tileH, -90);
+                baseY + tileH, tileW, tileH, ROTATE_LEFT);
         drawColouredTileRotated(gc, colours[1], baseX + tileW, baseY, tileW,
-                tileH, 180);
+                tileH, ROTATE_180);
         drawColouredTileRotated(gc, colours[0], baseX, baseY, tileW, tileH,
-                -270);
+                ROTATE_LEFT_270);
     }
 
     /**
@@ -361,16 +396,16 @@ public class Renderer {
                                          double height, double rotation) {
         gc.save();
 
-        double centerX = x + width / 2.0;
-        double centerY = y + height / 2.0;
+        double centerX = x + width / TILE_DIMENSION_DIVIDED_BY;
+        double centerY = y + height / TILE_DIMENSION_DIVIDED_BY;
 
         gc.translate(centerX, centerY);
         gc.rotate(rotation);
-        gc.translate(-width / 2.0, -height / 2.0);
+        gc.translate(-width / TILE_DIMENSION_DIVIDED_BY, -height / TILE_DIMENSION_DIVIDED_BY);
 
         gc.drawImage(tileImage, 0, 0, width, height);
 
-        gc.setGlobalAlpha(0.6);
+        gc.setGlobalAlpha(SCALE_OF_COLLECTABLES);
         gc.setFill(getColourFromHex(colour));
         gc.fillRect(0, 0, width, height);
 
@@ -384,12 +419,12 @@ public class Renderer {
      */
     private Color getColourFromHex(Colour colour) {
         return switch (colour) {
-            case RED -> Color.web("#E50000");
-            case YELLOW -> Color.web("#FFD800");
-            case GREEN -> Color.web("#37B700");
-            case CYAN -> Color.web("#3DAEFF");
-            case BLUE -> Color.web("#0026FF");
-            case MAGENTA -> Color.web("#ED2BFF");
+            case RED -> Color.web(RED_HEX);
+            case YELLOW -> Color.web(YELLOW_HEX);
+            case GREEN -> Color.web(GREEN_HEX);
+            case CYAN -> Color.web(CYAN_HEX);
+            case BLUE -> Color.web(BLUE_HEX);
+            case MAGENTA -> Color.web(MAGENTA_HEX);
         };
     }
 
@@ -401,8 +436,8 @@ public class Renderer {
     private void renderEntity(GraphicsContext gc, Entity entity) {
         if (!entityAnimations.containsKey(entity)) {
             String spriteSheetPath = getSpriteSheetPath(entity);
-            int idleThreshold = (entity instanceof Player) ? 10 : 60;
-            int gracePeriod = (entity instanceof Player) ? 10 : 60;
+            int idleThreshold = (entity instanceof Player) ? PLAYER_IDLE_THRESHOLD : ENEMY_IDLE_THRESHOLD;
+            int gracePeriod = (entity instanceof Player) ? PLAYER_GRACE_PERIOD : ENEMY_GRACE_PERIOD;
             entityAnimations.put(entity, new EntityAnimationState(
                     spriteSheetPath,
                     entity.getPosition(),
@@ -430,13 +465,13 @@ public class Renderer {
      */
     private String getSpriteSheetPath(Entity entity) {
         if (entity instanceof Player) {
-            return "/assets/entities/player_spritesheet.png";
+            return PLAYER_SPRITESHEET_PATH;
         } else if (entity instanceof FlyingAssassin) {
-            return "/assets/entities/flyingassassin_spritesheet.png";
+            return FLYINGASSASSIN_SPRITESHEET_PATH;
         } else if (entity instanceof FloorFollowingThief) {
-            return "/assets/entities/floorthief_spritesheet.png";
+            return FLOORTHIEF_SPRITESHEET_PATH;
         } else if (entity instanceof SmartThief) {
-            return "/assets/entities/smartthief_spritesheet.png";
+            return SMARTTHIEF_SPRITESHEET_PATH;
         }
         return null;
     }
@@ -474,9 +509,8 @@ public class Renderer {
         int y = item.getCoord().getY();
 
         if (item instanceof Collectable) {
-            double scale = 0.6;
-            double scaledSize = tileSize * scale;
-            double offset = (tileSize - scaledSize) / 2;
+            double scaledSize = tileSize * SCALE_OF_COLLECTABLES;
+            double offset = (tileSize - scaledSize) / TILE_DIMENSION_DIVIDED_BY;
             gc.setImageSmoothing(false);
             gc.drawImage(image, x * tileSize + offset, y * tileSize + offset,
                     scaledSize, scaledSize);
@@ -507,9 +541,9 @@ public class Renderer {
      */
     private void renderBombTicking(GraphicsContext gc, Bomb bomb) {
         int frameIndex = bomb.isArmed() ? switch (bomb.getCountdown()) {
-            case 3 -> 1;
-            case 2 -> 2;
-            case 1 -> 3;
+            case COUNTDOWN_3 -> 1;
+            case COUNTDOWN_2 -> 2;
+            case COUNTDOWN_1 -> 3;
             default -> 0;
         } : 0;
 
@@ -556,37 +590,37 @@ public class Renderer {
     private String getItemSpriteSheetPath(Item item) {
         if (item instanceof Jewel jewel) {
             String type = jewel.getJewelType().toLowerCase();
-            return "/assets/items/" + type + "_spritesheet.png";
+            return ITEMS_PATH + type + SPRITESHEET_PNG;
         }
         if (item instanceof Clock) {
-            return "/assets/items/clock_spritesheet.png";
+            return CLOCK_SPRITESHEET_PATH;
         }
         if (item instanceof Door) {
-            return "/assets/items/door_spritesheet.png";
+            return DOOR_SPRITESHEET_PATH;
         }
         if (item instanceof Gate) {
-            return "/assets/items/gate_spritesheet.png";
+            return GATE_SPRITESHEET_PATH;
         }
         if (item instanceof Lever) {
-            return "/assets/items/lever_spritesheet.png";
+            return LEVER_SPRITESHEET_PATH;
         }
         return null;
     }
 
     /**
-     * Gets the frame count for an items animation.
+     * Gets the frame count for an items' animation.
      * @param item the item
      * @return number of frames
      */
     private int getItemFrameCount(Item item) {
         if (item instanceof Door || item instanceof Gate
                 || item instanceof Lever) {
-            return 2;
+            return TWO_FRAMES;
         }
         if (item instanceof Clock) {
-            return 4;
+            return FOUR_FRAMES;
         }
-        return 4;
+        return FOUR_FRAMES;
     }
 
     /**
@@ -597,10 +631,9 @@ public class Renderer {
     private int getStaticFrameIndex(Item item) {
         if (item instanceof Clock clock) {
             return switch (clock.getValue()) {
-                case 10 -> 0;
-                case 15 -> 1;
-                case 20 -> 2;
-                case 30 -> 3;
+                case CLOCK_15 -> 1;
+                case CLOCK_20 -> 2;
+                case CLOCK_30 -> 3;
                 default -> 0;
             };
         }
@@ -661,7 +694,7 @@ public class Renderer {
     public static ImageView createMuteButton(SoundPlayer sound,
                                              Runnable onMusicRestart) {
         Image muteImage = new Image(Objects.requireNonNull(
-                Renderer.class.getResourceAsStream("/assets/mute.png")
+                Renderer.class.getResourceAsStream(MUTE_ICON_PATH)
         ));
         ImageView imageView = new ImageView(muteImage);
         imageView.setPreserveRatio(false);
@@ -675,7 +708,7 @@ public class Renderer {
             }
         });
 
-        imageView.setStyle("-fx-cursor: hand;");
+        imageView.setStyle(MUTE_CSS_STYLE);
         return imageView;
     }
 

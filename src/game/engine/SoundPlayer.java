@@ -200,7 +200,9 @@ public class SoundPlayer {
      */
     private String getLevelTheme(int levelNumber) {
         return switch (levelNumber) {
-            case 1 -> "level_theme_1";
+            case 1, 2, 3 -> "level_theme_3";
+            case 4, 5 -> "level_theme_1";
+            case 6, 7, 8 -> "level_theme_4";
             default -> "level_theme_2";
         };
     }
