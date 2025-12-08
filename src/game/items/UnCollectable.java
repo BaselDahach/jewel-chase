@@ -3,7 +3,8 @@ package game.items;
 import game.engine.Coord;
 
 /**
- * Abstract base class for items that cannot be collected but can be interacted with.
+ * Abstract base class for items that cannot be collected but can be
+ * interacted with.
  * Uncollectable items block movement or have other interactive effects
  * @author James Alfonsi
  * @author Mohammed Almarri

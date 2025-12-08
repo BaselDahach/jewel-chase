@@ -16,6 +16,7 @@ import java.util.Map;
  */
 public class SoundPlayer {
 
+    public static final float DEFAULT_VOLUME = -10.0f;
     private static SoundPlayer instance;
     private final Map<String, byte[]> soundCache = new HashMap<>();
     private Clip backgroundMusicClip;
@@ -68,11 +69,15 @@ public class SoundPlayer {
      * @param soundName the name of the sound to play
      */
     public void playSound(String soundName) {
-        if (!soundEnabled) return;
+        if (!soundEnabled) {
+            return;
+        }
 
         byte[] soundData = soundCache.computeIfAbsent(soundName + ".wav",
                 this::loadSound);
-        if (soundData == null) return;
+        if (soundData == null) {
+            return;
+        }
 
         try {
             AudioInputStream audioStream = AudioSystem.getAudioInputStream(
@@ -147,10 +152,15 @@ public class SoundPlayer {
 
         stopBackgroundMusic();
 
-        if (!soundEnabled) return;
+        if (!soundEnabled) {
+            return;
+        }
 
-        byte[] soundData = soundCache.computeIfAbsent(soundName + ".wav", this::loadSound);
-        if (soundData == null) return;
+        byte[] soundData = soundCache.computeIfAbsent(soundName
+                + ".wav", this::loadSound);
+        if (soundData == null) {
+            return;
+        }
 
         try {
             AudioInputStream audioStream = AudioSystem.getAudioInputStream(
@@ -160,8 +170,9 @@ public class SoundPlayer {
             backgroundMusicClip.open(audioStream);
 
             FloatControl volumeControl = (FloatControl)
-                    backgroundMusicClip.getControl(FloatControl.Type.MASTER_GAIN);
-            volumeControl.setValue(-10.0f);
+                    backgroundMusicClip.getControl(FloatControl.
+                            Type.MASTER_GAIN);
+            volumeControl.setValue(DEFAULT_VOLUME);
 
             backgroundMusicClip.loop(Clip.LOOP_CONTINUOUSLY);
             backgroundMusicClip.start();

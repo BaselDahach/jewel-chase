@@ -14,7 +14,7 @@ public abstract class Collectable extends Item {
      * @param value The value or score provided when collected
      */
     public Collectable(Coord position, int value) {
-        super( position, value);
+        super(position, value);
     }
 
     /**

@@ -3,11 +3,13 @@ package game.entities;
 import game.engine.Coord;
 import game.items.*;
 import game.level.*;
+
 import java.util.*;
 
 /**
  * Smart Thief NPC that uses pathfinding to collect loot and reach the exit.
  * Prioritizes collecting loot/levers, then moves toward the door.
+ *
  * @author Oliver James
  * @author Allen Joshy
  */
@@ -15,8 +17,9 @@ public class SmartThief extends GroundMover implements AI {
 
     /**
      * Constructor for SmartThief.
-     * @param x X coordinate
-     * @param y Y coordinate
+     *
+     * @param x         X coordinate
+     * @param y         Y coordinate
      * @param direction Initial direction
      */
     public SmartThief(int x, int y, Direction direction) {
@@ -26,6 +29,7 @@ public class SmartThief extends GroundMover implements AI {
     /**
      * Update AI logic - called every tick.
      * Moves toward nearest loot/lever, or toward door if all collected.
+     *
      * @param level Current level
      */
     @Override
@@ -42,6 +46,7 @@ public class SmartThief extends GroundMover implements AI {
 
     /**
      * Find the nearest target (prioritizes collectables, then doors).
+     *
      * @param level Current level
      * @return Coordinate of nearest target, or null if none reachable
      */
@@ -61,10 +66,10 @@ public class SmartThief extends GroundMover implements AI {
                 }
             }
         }
-
-        if (!collectablePositions.isEmpty()) { // If any collectables were found, find nearest one
+        // If any collectables were found, find nearest one
+        if (!collectablePositions.isEmpty()) {
             return getFirstDirection(level, collectablePositions);
-        } else if (!doorPositions.isEmpty()) { // If not, look for doors
+        } else if (!doorPositions.isEmpty()) {
             return getFirstDirection(level, doorPositions);
         } else {
             return getRandomValidDirection(level, position);
@@ -73,7 +78,8 @@ public class SmartThief extends GroundMover implements AI {
 
     /**
      * Use BFS to find direction toward nearest target.
-     * @param level Current level
+     *
+     * @param level   Current level
      * @param targets List of target positions
      * @return First direction to move, or null if unreachable
      */
@@ -132,8 +138,9 @@ public class SmartThief extends GroundMover implements AI {
 
     /**
      * Get the move direction of the first tile in the path from BFS parent map.
+     *
      * @param parent Parent 2D array from BFS
-     * @param start Start position
+     * @param start  Start position
      * @param target Target position
      * @return First direction to move
      */
@@ -180,8 +187,9 @@ public class SmartThief extends GroundMover implements AI {
 
     /**
      * Check if a tile is passable.
+     *
      * @param level Current level
-     * @param pos Position to check
+     * @param pos   Position to check
      * @return true if passable, false otherwise
      */
     private boolean isTilePassable(Level level, Coord pos) {
@@ -197,7 +205,8 @@ public class SmartThief extends GroundMover implements AI {
 
     /**
      * Get a random valid direction to move.
-     * @param level Current level
+     *
+     * @param level      Current level
      * @param currentPos Current position
      * @return Random valid direction, or null if none
      */
@@ -223,7 +232,8 @@ public class SmartThief extends GroundMover implements AI {
 
     /**
      * Get coordinate in a given direction.
-     * @param pos Current position
+     *
+     * @param pos       Current position
      * @param direction Direction to move
      * @return New coordinate
      */

@@ -1,7 +1,7 @@
 package game.items;
 
 import game.engine.Coord;
-import javafx.scene.image.Image;
+
 /**
  * Represents a clock item that adds time when collected by the player.
  * @author Haotian Zhao

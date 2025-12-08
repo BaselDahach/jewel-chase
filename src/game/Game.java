@@ -44,6 +44,8 @@ public class Game {
     private static final int POPUP_INSET = 50;
     private static final int POPUP_WIDTH = 450;
     private static final int POPUP_HEIGHT = 500;
+    public static final int VBOX_SPACING = 5;
+    public static final int ANIMATION_TIME = 16;
 
     private final Stage stage;
     private Canvas canvas;
@@ -91,8 +93,8 @@ public class Game {
         if (saveFilePath != null) {
             level = LevelLoader.loadFromSave(saveFilePath);
         } else {
-            level = new Level("levels/level" + currentLevelNumber +
-                    ".txt");
+            level = new Level("levels/level" + currentLevelNumber
+                    + ".txt");
         }
 
         for (Entity entity : level.getEntities()) {
@@ -122,7 +124,7 @@ public class Game {
     }
 
     /**
-     * On a specific key press, case statement to do an actoin
+     * On a specific key press, case statement to do an action.
      * @param event Key press event
      */
     public void processKeyEvent(KeyEvent event) {
@@ -167,7 +169,7 @@ public class Game {
     }
 
     /**
-     * Builds a front-end GUI for the user to interact with
+     * Builds a front-end GUI for the user to interact with.
      * @return Pane that is shown the user
      */
     private Pane buildGUI() {
@@ -182,7 +184,7 @@ public class Game {
         topBar.setStyle("-fx-background-color: black;");
         root.setTop(topBar);
 
-        VBox leftInfo = new VBox(5);
+        VBox leftInfo = new VBox(VBOX_SPACING);
         scoreLabel = new Label("Score: 0");
         timeLabel = new Label("Time: 0");
         scoreLabel.getStyleClass().add("game-label");
@@ -196,7 +198,7 @@ public class Game {
         centerInfo.getChildren().add(muteButton);
         topBar.setCenter(centerInfo);
 
-        VBox rightInfo = new VBox(5);
+        VBox rightInfo = new VBox(VBOX_SPACING);
         rightInfo.setAlignment(Pos.CENTER_RIGHT);
         levelLabel = new Label("Level: " + currentLevelNumber);
         profileLabel = new Label("Profile: " + profile.getPlayerName());
@@ -210,7 +212,8 @@ public class Game {
         tickTimeline.setCycleCount(Animation.INDEFINITE);
         tickTimeline.play();
 
-        animationTimeline = new Timeline(new KeyFrame(Duration.millis(16),
+        animationTimeline = new Timeline(new KeyFrame(Duration
+                .millis(ANIMATION_TIME),
                 _ -> animationUpdate()));
         animationTimeline.setCycleCount(Animation.INDEFINITE);
         animationTimeline.play();
@@ -223,7 +226,8 @@ public class Game {
      * @return Mute Button
      */
     private ImageView createMuteButton() {
-        return Renderer.createMuteButton(sound, () -> sound.playLevelTheme(currentLevelNumber));
+        return Renderer.createMuteButton(sound, () -> sound
+                .playLevelTheme(currentLevelNumber));
     }
 
     /**
@@ -300,7 +304,8 @@ public class Game {
         saveAndExit.setOnAction(_ -> {
             sound.playSound("menu_click");
             pauseStage.close();
-            level.saveGameState("saves/profile" + profileNum + "_level" + currentLevelNumber + "_save.txt");
+            level.saveGameState("saves/profile" + profileNum
+                    + "_level" + currentLevelNumber + "_save.txt");
             returnToMainMenu();
         });
 
@@ -316,9 +321,12 @@ public class Game {
             returnToMainMenu();
         });
 
-        menu.getChildren().addAll(title, resume, restart, saveAndExit, mainMenuButton);
+        menu.getChildren().addAll(title, resume, restart,
+                saveAndExit, mainMenuButton);
         Scene scene = new Scene(menu, POPUP_WIDTH, POPUP_HEIGHT);
-        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
+        scene.getStylesheets().add(Objects.requireNonNull(getClass()
+                .getResource("/assets/styles/jewelchase.css"))
+                .toExternalForm());
         scene.setFill(javafx.scene.paint.Color.BLACK);
         pauseStage.setScene(scene);
         pauseStage.showAndWait();
@@ -329,8 +337,11 @@ public class Game {
      * @param button Button pressed by user
      */
     private void setupButtonSounds(Button button) {
-        button.setOnMouseEntered(_ -> sound.playSound("menu_navigate"));
-        button.focusedProperty().addListener((obs, wasFocused, isNowFocused) -> {
+        button.setOnMouseEntered(_ -> sound
+                .playSound("menu_navigate"));
+        button.focusedProperty().addListener((obs,
+                                              wasFocused,
+                                              isNowFocused) -> {
             if (isNowFocused) {
                 sound.playSound("menu_navigate");
             }
@@ -344,7 +355,8 @@ public class Game {
         try {
             tickTimeline.stop();
             animationTimeline.stop();
-            Game newGame = new Game(stage, profile, profileNum, mainMenu, currentLevelNumber);
+            Game newGame = new Game(stage, profile, profileNum,
+                    mainMenu, currentLevelNumber);
             newGame.start();
         } catch (FileNotFoundException e) {
             e.printStackTrace();
@@ -384,7 +396,8 @@ public class Game {
 
             if (currentLevelNumber == profile.getLastLevel()) {
                 int nextLevel = profile.getLastLevel() + 1;
-                File nextLevelFile = new File("levels/Level" + nextLevel + ".txt");
+                File nextLevelFile = new File("levels/Level"
+                        + nextLevel + ".txt");
 
                 if (!nextLevelFile.exists()) {
                     nextLevel = 4;
@@ -447,7 +460,9 @@ public class Game {
 
         menu.getChildren().addAll(title, nextLevel, mainMenuButton);
         Scene scene = new Scene(menu, POPUP_WIDTH, POPUP_HEIGHT);
-        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
+        scene.getStylesheets().add(Objects.requireNonNull(getClass()
+                .getResource("/assets/styles/jewelchase.css"))
+                .toExternalForm());
         scene.setFill(javafx.scene.paint.Color.BLACK);
         winStage.setScene(scene);
         winStage.showAndWait();
@@ -457,7 +472,8 @@ public class Game {
      * Deletes a save file when delete button pressed.
      */
     private void deleteSaveFile() {
-        String saveFileName = "saves/profile" + profileNum + "_level" + currentLevelNumber + "_save.txt";
+        String saveFileName = "saves/profile" + profileNum + "_level"
+                + currentLevelNumber + "_save.txt";
         File saveFile = new File(saveFileName);
         if (saveFile.exists()) {
             saveFile.delete();
@@ -469,7 +485,8 @@ public class Game {
      */
     private void loadNextLevel() {
         try {
-            Game newGame = new Game(stage, profile, profileNum, mainMenu, currentLevelNumber + 1);
+            Game newGame = new Game(stage, profile, profileNum,
+                    mainMenu, currentLevelNumber + 1);
             newGame.start();
         } catch (FileNotFoundException e) {
             returnToMainMenu();
@@ -515,7 +532,9 @@ public class Game {
 
         menu.getChildren().addAll(title, restart, mainMenuButton);
         Scene scene = new Scene(menu, POPUP_WIDTH, POPUP_HEIGHT);
-        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
+        scene.getStylesheets().add(Objects.requireNonNull(getClass()
+                .getResource("/assets/styles/jewelchase.css"))
+                .toExternalForm());
         scene.setFill(javafx.scene.paint.Color.BLACK);
         loseStage.setScene(scene);
         loseStage.showAndWait();

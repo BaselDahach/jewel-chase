@@ -1,7 +1,7 @@
 package game.entities;
 
 /**
- * Represents the player in the game
+ * Represents the player in the game.
  * @author Basel Dahach
  */
 public class Player extends GroundMover {
@@ -18,7 +18,7 @@ public class Player extends GroundMover {
     }
 
     /**
-     * Reset the player to the origin (0, 0)
+     * Reset the player to the origin (0, 0).
      */
     public void reset() {
         position.setPosition(0, 0);

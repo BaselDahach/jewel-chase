@@ -2,7 +2,6 @@ package game.entities;
 
 import game.engine.Coord;
 import game.level.*;
-import javafx.scene.image.Image;
 
 /**
  * Class to represent the Floor Following Thief.
@@ -13,7 +12,7 @@ public class FloorFollowingThief extends GroundMover implements AI {
     private final Colour COLOUR;
 
     /**
-     * Constructs a FloorFollowingThief at the specified position
+     * Constructs a FloorFollowingThief at the specified position.
      * @param x The x-coordinate of the starting position
      * @param y The y-coordinate of the starting position
      * @param direction The initial direction the thief is facing
@@ -43,6 +42,8 @@ public class FloorFollowingThief extends GroundMover implements AI {
                 case DOWN -> dy = 1;
                 case LEFT -> dx = -1;
                 case RIGHT -> dx = 1;
+                default ->  throw new
+                        IllegalArgumentException("Invalid direction");
             }
             Coord currentPos = position;
             Coord newPos = new Coord(position.getX() + dx,
@@ -63,7 +64,7 @@ public class FloorFollowingThief extends GroundMover implements AI {
     }
 
     /**
-     * Ensures thief follows the left hand rule in functional specification
+     * Ensures thief follows the left hand rule in functional specification.
      * @return array of directions for the movement method to try in order
      */
     private Direction[] getLeftHandRuleOrder() {

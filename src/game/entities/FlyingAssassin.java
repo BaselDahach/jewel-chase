@@ -1,10 +1,9 @@
 package game.entities;
 
 import game.level.*;
-import javafx.scene.image.Image;
 
 /**
- * Class to represent the FlyingAssassin
+ * Class to represent the FlyingAssassin.
  * @author Jacob Langley
  * @author Allen Joshy
  */
@@ -22,8 +21,8 @@ public class FlyingAssassin extends Entity implements AI {
     }
 
     /**
-     * Method implemented from AI interface, makes FlyingAssassin check/update its position based
-     * on ticks in the Main class.
+     * Method implemented from AI interface, makes FlyingAssassin check/update
+     * its position based on ticks in the Main class.
      *
      * @param level Current level the Game is running
      */
@@ -39,6 +38,8 @@ public class FlyingAssassin extends Entity implements AI {
             case DOWN -> dy = 1;
             case LEFT -> dx = -1;
             case RIGHT -> dx = 1;
+            default ->   throw new
+                    IllegalArgumentException("Invalid direction");
         }
 
         // Apply movement to nextX/Y
@@ -49,7 +50,8 @@ public class FlyingAssassin extends Entity implements AI {
         if (nextX < 0 || nextX >= level.getWidth()
                 || nextY < 0 || nextY >= level.getHeight()) {
             // Reverse directions
-            setCurrentDirection(Direction.values()[getCurrentDirection().ordinal() ^ 1]);
+            setCurrentDirection(Direction.values()
+                    [getCurrentDirection().ordinal() ^ 1]);
             dx = -dx;
             dy = -dy;
         }
@@ -62,8 +64,10 @@ public class FlyingAssassin extends Entity implements AI {
         position.setY(position.getY() + dy);
 
         // Check kill
-        if (board[getPosition().getY()][getPosition().getX()].getOccupant() != null) {
-            level.getEntities().remove(board[getPosition().getY()][getPosition().getX()].getOccupant());
+        if (board[getPosition().getY()][getPosition().getX()]
+                .getOccupant() != null) {
+            level.getEntities().remove(board[getPosition().getY()]
+                    [getPosition().getX()].getOccupant());
         }
 
         //update occupying tile

@@ -7,7 +7,8 @@ import game.items.Collectable;
 import game.items.Item;
 
 /**
- * Stores items and can be occupied by Entities, holding logic for interactions between them.
+ * Stores items and can be occupied by Entities, holding logic for interactions
+ * between them.
  * @author Basel Dahach
  * @author Jacob Langley
  */

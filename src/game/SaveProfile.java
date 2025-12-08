@@ -3,7 +3,8 @@ package game;
 import java.util.*;
 
 /**
- * Save profile template that stores player name, scores for each level, and last level they were on.
+ * Save profile template that stores player name, scores for each level,
+ * and last level they were on.
  * @author Basel Dahach
  */
 public class SaveProfile {

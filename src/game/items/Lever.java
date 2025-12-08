@@ -3,8 +3,9 @@ package game.items;
 import game.engine.Coord;
 
 /**
- * Represents a lever that when collected, removes all gates of the corresponding color
- * Levers are collectable items that affect gate objects in the level
+ * Represents a lever that when collected, removes all gates of the
+ * corresponding color
+ * Levers are collectable items that affect gate objects in the level.
  * @author James Alfonsi
  */
 public class Lever extends Collectable {

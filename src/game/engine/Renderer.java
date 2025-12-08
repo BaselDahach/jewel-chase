@@ -47,9 +47,12 @@ public class Renderer {
     private static final int EXPLOSION_ANIMATION_SPEED = 8;
 
     private final int tileSize;
-    private final Map<Entity, EntityAnimationState> entityAnimations = new HashMap<>();
-    private final Map<Item, ItemAnimationState> itemAnimations = new HashMap<>();
-    private final Map<Bomb, BombExplosionState> explosionStates = new HashMap<>();
+    private final Map<Entity, EntityAnimationState> entityAnimations
+            = new HashMap<>();
+    private final Map<Item, ItemAnimationState> itemAnimations
+            = new HashMap<>();
+    private final Map<Bomb, BombExplosionState> explosionStates
+            = new HashMap<>();
     private final Image tileImage;
     private final Image explosionSheet;
     private final Image bombSheet;

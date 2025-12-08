@@ -3,7 +3,8 @@ package game.items;
 import game.engine.Coord;
 
 /**
- * Represents a colored gate that blocks movement until the corresponding lever is collected.
+ * Represents a colored gate that blocks movement until the corresponding
+ * lever is collected.
  * Gates are removed from the level when their matching lever is collected
  * @author James Alfonsi
  */

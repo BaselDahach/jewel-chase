@@ -21,6 +21,7 @@ public class Level {
     private static final int GOLD_COIN_VALUE = 10;
     private static final int RUBY_VALUE = 25;
     private static final int DIAMOND_VALUE = 50;
+    public static final int STARTING_COUNTDOWN = 3;
 
     private int score;
     private int timeRemaining;
@@ -313,7 +314,7 @@ public class Level {
             for (int x = 0; x < board[y].length; x++) {
                 Item item = board[y][x].getItem();
                 if (item instanceof Bomb bomb && bomb.isArmed()) {
-                    if (bomb.getCountdown() > 0 && bomb.getCountdown() <= 3) {
+                    if (bomb.getCountdown() > 0 && bomb.getCountdown() <= STARTING_COUNTDOWN) {
                         SOUND.playSound("bomb_tick");
                     }
                     bomb.tick();
@@ -490,10 +491,12 @@ public class Level {
 
             switch (entity) {
                 case Player player -> dir = player.getCurrentDirection();
-                case FlyingAssassin flyingAssassin -> dir = flyingAssassin.getCurrentDirection();
+                case FlyingAssassin flyingAssassin -> dir = flyingAssassin
+                        .getCurrentDirection();
                 case FloorFollowingThief floorFollowingThief ->
                         dir = floorFollowingThief.getCurrentDirection();
-                case SmartThief smartThief -> dir = smartThief.getCurrentDirection();
+                case SmartThief smartThief -> dir = smartThief
+                        .getCurrentDirection();
                 default -> {
                 }
             }
