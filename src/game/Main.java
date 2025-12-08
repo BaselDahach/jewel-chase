@@ -36,6 +36,14 @@ public class Main extends Application {
     private static final int VBOX_INSET = 50;
     private static final int SCENE_WIDTH = 1000;
     private static final int SCENE_HEIGHT = 900;
+    public static final int FONT_SIZE = 12;
+    public static final int VBOX_SPACING = 20;
+    public static final int HBOX_SPACING = 10;
+    public static final int LEVELS = 10;
+    public static final int NAME_WIDTH = 300;
+    public static final int PROFILE_WIDTH = 600;
+    public static final int PROFILE_SPACING = 10;
+    public static final int ROOT_SPACING = 10;
 
     private List<SaveProfile> allProfiles;
     private List<Integer> profileNumbers;
@@ -48,12 +56,13 @@ public class Main extends Application {
      */
     @Override
     public void start(Stage stage) {
-        Font.loadFont(getClass().getResourceAsStream("/assets/styles/PressStart2P.ttf"), 12);
+        Font.loadFont(getClass().getResourceAsStream(
+                "/assets/styles/PressStart2P.ttf"), FONT_SIZE);
 
         sound = SoundPlayer.getInstance();
         loadAllProfiles();
 
-        VBox rootBox = new VBox(20);
+        VBox rootBox = new VBox(VBOX_SPACING);
         rootBox.setAlignment(Pos.CENTER);
 
         ImageView logoView = new ImageView(new Image("/assets/logo.png"));
@@ -89,9 +98,9 @@ public class Main extends Application {
 
         ImageView muteButton = createMuteButton();
 
-        HBox topRight = new HBox(10);
+        HBox topRight = new HBox(HBOX_SPACING);
         topRight.setAlignment(Pos.TOP_RIGHT);
-        topRight.setPadding(new Insets(20));
+        topRight.setPadding(new Insets(VBOX_SPACING));
         topRight.getChildren().add(muteButton);
 
         BorderPane root = new BorderPane();
@@ -121,7 +130,9 @@ public class Main extends Application {
         );
 
         Scene scene = new Scene(root, SCENE_WIDTH, SCENE_HEIGHT);
-        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
+        scene.getStylesheets().add(Objects.requireNonNull(getClass()
+                .getResource("/assets/styles/jewelchase.css"))
+                .toExternalForm());
         stage.setScene(scene);
         stage.show();
 
@@ -134,8 +145,11 @@ public class Main extends Application {
      * @param button the button to set up the sounds for
      */
     private void setupButtonSounds(Button button) {
-        button.setOnMouseEntered(_ -> sound.playSound("menu_navigate"));
-        button.focusedProperty().addListener((obs, wasFocused, isNowFocused) -> {
+        button.setOnMouseEntered(_ -> sound
+                .playSound("menu_navigate"));
+        button.focusedProperty().addListener((obs,
+                                              wasFocused,
+                                              isNowFocused) -> {
             if (isNowFocused) {
                 sound.playSound("menu_navigate");
             }
@@ -148,7 +162,8 @@ public class Main extends Application {
      * @return the mute button as an image view
      */
     private ImageView createMuteButton() {
-        return Renderer.createMuteButton(sound, () -> sound.playBackgroundMusic("menu_music"));
+        return Renderer.createMuteButton(sound, () -> sound
+                .playBackgroundMusic("menu_music"));
     }
 
     /**
@@ -170,7 +185,8 @@ public class Main extends Application {
         if (files != null) {
             for (File file : files) {
                 String filename = file.getName();
-                String numStr = filename.replace("profile", "").replace(".txt", "");
+                String numStr = filename.replace("profile",
+                        "").replace(".txt", "");
                 try {
                     int profileNum = Integer.parseInt(numStr);
                     SaveProfile profile = loadProfile(profileNum);
@@ -204,7 +220,7 @@ public class Main extends Application {
      * @throws FileNotFoundException if credits.txt is not found
      */
     private void showCredits(Stage stage) throws FileNotFoundException {
-        VBox root = new VBox(10);
+        VBox root = new VBox(ROOT_SPACING);
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(VBOX_INSET));
 
@@ -217,7 +233,8 @@ public class Main extends Application {
             String line = scanner.nextLine().trim();
             if (!line.isEmpty()) {
                 Text creditLine = new Text(line);
-                creditLine.setStyle("-fx-fill: white; -fx-font-family: 'Press Start 2P'; -fx-font-size: 12px;");
+                creditLine.setStyle("-fx-fill: white; -fx-font-family: "
+                        + "'Press Start 2P'; -fx-font-size: 12px;");
                 root.getChildren().add(creditLine);
             }
         }
@@ -232,7 +249,9 @@ public class Main extends Application {
         root.getChildren().add(backButton);
 
         Scene scene = new Scene(root, SCENE_WIDTH, SCENE_HEIGHT);
-        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
+        scene.getStylesheets().add(Objects.requireNonNull(getClass()
+                .getResource("/assets/styles/jewelchase.css"))
+                .toExternalForm());
         stage.setScene(scene);
     }
 
@@ -302,7 +321,9 @@ public class Main extends Application {
         root.setBottom(bottomBox);
 
         Scene scene = new Scene(root, SCENE_WIDTH, SCENE_HEIGHT);
-        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
+        scene.getStylesheets().add(Objects.requireNonNull(getClass()
+                .getResource("/assets/styles/jewelchase.css"))
+                .toExternalForm());
         stage.setScene(scene);
     }
 
@@ -320,12 +341,12 @@ public class Main extends Application {
             int profileNum = profileNumbers.get(i);
             SaveProfile profile = allProfiles.get(i);
 
-            HBox profileRow = new HBox(10);
+            HBox profileRow = new HBox(PROFILE_SPACING);
             profileRow.setAlignment(Pos.CENTER);
 
             Button profileButton = new Button("Profile "
                     + profileNum + ": " + profile.getPlayerName());
-            profileButton.setPrefWidth(600);
+            profileButton.setPrefWidth(PROFILE_WIDTH);
 
             Button deleteButton = new Button("Delete");
 
@@ -359,7 +380,7 @@ public class Main extends Application {
     private ScrollPane createScrollableProfileList(Stage stage) {
         ScrollPane scrollPane = new ScrollPane(createProfileListContent(stage));
         scrollPane.setFitToWidth(true);
-        scrollPane.setPadding(new Insets(20, 0, 0, 0));
+        scrollPane.setPadding(new Insets(VBOX_SPACING, 0, 0, 0));
         return scrollPane;
     }
 
@@ -384,7 +405,8 @@ public class Main extends Application {
      * @param profileNum the profile number to delete
      */
     private void deleteProfile(Stage stage, int profileNum) {
-        File saveFile = new File("saves/profile" + profileNum + ".txt");
+        File saveFile = new File("saves/profile" + profileNum
+                + ".txt");
         if (saveFile.exists()) {
             saveFile.delete();
         }
@@ -411,7 +433,8 @@ public class Main extends Application {
      * @param profileNum the profile number to select
      */
     private void selectProfile(Stage stage, int profileNum) {
-        File saveFile = new File("saves/profile" + profileNum + ".txt");
+        File saveFile = new File("saves/profile" + profileNum
+                + ".txt");
         SaveProfile profile = getProfile(profileNum);
 
         if (!saveFile.exists()) {
@@ -428,7 +451,8 @@ public class Main extends Application {
      * @param profile the selected profile
      * @param profileNum the profile number
      */
-    private void showLevelSelection(Stage stage, SaveProfile profile, int profileNum) {
+    private void showLevelSelection(Stage stage, SaveProfile profile,
+                                    int profileNum) {
         VBox root = new VBox(VBOX_INIT);
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(VBOX_INSET));
@@ -444,14 +468,15 @@ public class Main extends Application {
         int lastLevel = profile.getLastLevel();
         for (int i = 1; i <= lastLevel; i++) {
             int levelNum = i;
-            File levelFile = new File("levels/Level" + levelNum + ".txt");
+            File levelFile = new File("levels/Level" + levelNum
+                    + ".txt");
 
             if (levelFile.exists()) {
                 String levelKey = "Level" + levelNum;
                 int levelScore = profile.getLevelScore(levelKey);
 
-                Button levelButton = new Button("Level " + levelNum +
-                        " (High Score: " + levelScore + ")");
+                Button levelButton = new Button("Level " + levelNum
+                        + " (High Score: " + levelScore + ")");
 
                 setupButtonSounds(levelButton);
 
@@ -473,7 +498,9 @@ public class Main extends Application {
         root.getChildren().add(backButton);
 
         Scene scene = new Scene(root, SCENE_WIDTH, SCENE_HEIGHT);
-        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
+        scene.getStylesheets().add(Objects.requireNonNull(getClass()
+                .getResource("/assets/styles/jewelchase.css"))
+                .toExternalForm());
         stage.setScene(scene);
     }
 
@@ -540,10 +567,12 @@ public class Main extends Application {
             showLevelSelection(stage, profile, profileNum);
         });
 
-        root.getChildren().addAll(title, continueButton, newGameButton, backButton);
+        root.getChildren().addAll(title, continueButton, newGameButton,
+                backButton);
         Scene scene = new Scene(root, SCENE_WIDTH, SCENE_HEIGHT);
         scene.getStylesheets().add(Objects.requireNonNull(
-                getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
+                getClass().getResource("/assets/styles/jewelchase.css"))
+                .toExternalForm());
         stage.setScene(scene);
     }
 
@@ -563,7 +592,7 @@ public class Main extends Application {
 
         TextField nameField = new TextField();
         nameField.setPromptText("Player Name");
-        nameField.setMaxWidth(300);
+        nameField.setMaxWidth(NAME_WIDTH);
 
         Button confirmButton = new Button("Start Game");
         Button cancelButton = new Button("Cancel");
@@ -593,7 +622,8 @@ public class Main extends Application {
 
         Scene scene = new Scene(root, SCENE_WIDTH, SCENE_HEIGHT);
         scene.getStylesheets().add(Objects.requireNonNull(
-                getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
+                getClass().getResource("/assets/styles/jewelchase.css"))
+                .toExternalForm());
         stage.setScene(scene);
     }
 
@@ -676,9 +706,10 @@ public class Main extends Application {
         instruction.getStyleClass().add("text");
         root.getChildren().add(instruction);
 
-        for (int i = 1; i <= 10; i++) {
+        for (int i = 1; i <= LEVELS; i++) {
             int levelNum = i;
-            File levelFile = new File("levels/Level" + levelNum + ".txt");
+            File levelFile = new File("levels/Level" + levelNum
+                    + ".txt");
 
             if (levelFile.exists()) {
                 Button levelButton = new Button("Level " + levelNum);
@@ -703,7 +734,8 @@ public class Main extends Application {
 
         Scene scene = new Scene(root, SCENE_WIDTH, SCENE_HEIGHT);
         scene.getStylesheets().add(Objects.requireNonNull(
-                getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
+                getClass().getResource("/assets/styles/jewelchase.css"))
+                .toExternalForm());
         stage.setScene(scene);
     }
 
@@ -753,7 +785,8 @@ public class Main extends Application {
 
         Scene scene = new Scene(root, SCENE_WIDTH, SCENE_HEIGHT);
         scene.getStylesheets().add(Objects.requireNonNull(
-                getClass().getResource("/assets/styles/jewelchase.css")).toExternalForm());
+                getClass().getResource("/assets/styles/jewelchase.css"))
+                .toExternalForm());
         stage.setScene(scene);
     }
 
@@ -769,7 +802,8 @@ public class Main extends Application {
     private void startGame(Stage stage, SaveProfile profile, int profileNum,
                            int levelNum, String saveFilePath) {
         try {
-            Game game = new Game(stage, profile, profileNum, this, levelNum);
+            Game game = new Game(stage, profile, profileNum, this,
+                    levelNum);
             game.setSaveFilePath(saveFilePath);
             game.start();
         } catch (FileNotFoundException e) {

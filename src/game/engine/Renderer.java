@@ -45,6 +45,8 @@ public class Renderer {
     private static final int STANDING_FRAME = 0;
     private static final int ANIMATION_SPEED = 15;
     private static final int EXPLOSION_ANIMATION_SPEED = 8;
+    public static final int MUTE_WIDTH_HEIGHT = 50;
+    public static final int MUTE_WIDTH = 30;
 
     private final int tileSize;
     private final Map<Entity, EntityAnimationState> entityAnimations
@@ -523,7 +525,7 @@ public class Renderer {
     }
 
     /**
-     * Renders a bomb explosion
+     * Renders a bomb explosion.
      * @param gc the graphics context
      * @param bomb the exploding bomb
      */
@@ -577,7 +579,8 @@ public class Renderer {
      * @return number of frames
      */
     private int getItemFrameCount(Item item) {
-        if (item instanceof Door || item instanceof Gate || item instanceof Lever) {
+        if (item instanceof Door || item instanceof Gate
+                || item instanceof Lever) {
             return 2;
         }
         if (item instanceof Clock) {
@@ -681,15 +684,18 @@ public class Renderer {
      * @param imageView the imageView to update
      * @param sound the soundPlayer instance
      */
-    private static void updateMuteButtonImage(ImageView imageView, SoundPlayer sound) {
+    private static void updateMuteButtonImage(ImageView imageView,
+                                              SoundPlayer sound) {
         if (sound.isSoundEnabled()) {
-            imageView.setFitWidth(30);
-            imageView.setFitHeight(50);
-            imageView.setViewport(new javafx.geometry.Rectangle2D(0, 0, 30, 50));
+            imageView.setFitWidth(MUTE_WIDTH);
+            imageView.setFitHeight(MUTE_WIDTH_HEIGHT);
+            imageView.setViewport(new javafx.geometry.Rectangle2D(0,
+                    0, MUTE_WIDTH, MUTE_WIDTH_HEIGHT));
         } else {
-            imageView.setFitWidth(50);
-            imageView.setFitHeight(50);
-            imageView.setViewport(new javafx.geometry.Rectangle2D(0, 0, 50, 50));
+            imageView.setFitWidth(MUTE_WIDTH_HEIGHT);
+            imageView.setFitHeight(MUTE_WIDTH_HEIGHT);
+            imageView.setViewport(new javafx.geometry.Rectangle2D(0,
+                    0, MUTE_WIDTH_HEIGHT, MUTE_WIDTH_HEIGHT));
         }
     }
 }
