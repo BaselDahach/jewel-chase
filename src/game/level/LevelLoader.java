@@ -10,6 +10,7 @@ import java.util.Scanner;
 
 /**
  * Class to load levels into the Game.
+ * @author Jacob Langley
  */
 public class LevelLoader {
     private static final int TILE_SQUARES = 4;
