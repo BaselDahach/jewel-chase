@@ -1,8 +1,6 @@
 package game.entities;
 
 import game.engine.Coord;
-import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.image.Image;
 
 /**
  * Abstract base class for all entities in the game.
@@ -14,7 +12,6 @@ public abstract class Entity implements Movable {
 
     /**
      * Constructor for Entity.
-     *
      * @param x Initial x position on the grid
      * @param y Initial y position on the grid
      * @param direction current direction entity is facing.
@@ -25,8 +22,7 @@ public abstract class Entity implements Movable {
     }
 
     /**
-     * Get the entity's position
-     *
+     * Get the entity's position.
      * @return Coord object representing position
      */
     public Coord getPosition() {
@@ -34,7 +30,7 @@ public abstract class Entity implements Movable {
     }
 
     /**
-     * Set the entity's position
+     * Set the entity's position.
      * @param coord coordinate of entity
      */
     public void setPosition(Coord coord) {
@@ -42,7 +38,7 @@ public abstract class Entity implements Movable {
     }
 
     /**
-     * Get the entity's current direction
+     * Get the entity's current direction.
      * @return Current direction
      */
     @Override
@@ -52,7 +48,6 @@ public abstract class Entity implements Movable {
 
     /**
      * Set the entity's current direction.
-     *
      * @param direction The new direction
      */
     @Override
